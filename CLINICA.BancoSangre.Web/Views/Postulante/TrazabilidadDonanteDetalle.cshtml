@@ -1,0 +1,626 @@
+@using CLINICA.BancoSangre.Utilitarios
+@model CLINICA.BancoSangre.Entidades.Postulante
+@{
+    var pageSize = Util.Get<string>("Grilla.pageSize");
+    var grupoSanguineo = Convert.ToString(ViewBag.GrupoSanguineo);
+    var factorSanguineo = Convert.ToString(ViewBag.FactorSanguineo);
+    var tipoDocumento = Convert.ToString(ViewBag.TipoDocumento);
+    var grupoFactor = String.Concat(grupoSanguineo, " ", factorSanguineo).Trim();
+    ViewBag.Title = "Trazabilidad de donantes";
+}
+
+<main class="trazabilidad-detail-page donor-trace-detail-page" aria-labelledby="donorTraceDetailTitle">
+    <section class="maintenance-hero blood-output-hero trazabilidad-detail-hero">
+        <div class="maintenance-hero__intro">
+            <nav class="maintenance-breadcrumb" aria-label="Ruta de navegación">
+                <a href="@Url.Content("~/Mantenimiento/Bienvenido")" title="Ir al inicio"><i class="fa fa-home" aria-hidden="true"></i> Inicio</a>
+                <span class="maintenance-breadcrumb__separator" aria-hidden="true">/</span>
+                <a href="@Url.Action("ConsultaDonantes", "Postulante")">Trazabilidad de donantes</a>
+                <span class="maintenance-breadcrumb__separator" aria-hidden="true">/</span>
+                <span>Detalle del donante</span>
+            </nav>
+            <h1 id="donorTraceDetailTitle">Trazabilidad del donante</h1>
+            <p>Consulta los hemocomponentes donados, el receptor asignado y el recorrido completo de cada unidad.</p>
+        </div>
+        <div class="trazabilidad-detail-hero__actions">
+            <a href="@Url.Action("ConsultaDonantes", "Postulante")" class="btn maintenance-btn maintenance-btn--clear">
+                <i class="fa fa-arrow-left" aria-hidden="true"></i> Volver a donantes
+            </a>
+        </div>
+    </section>
+
+    <section class="trazabilidad-detail-layout" aria-label="Detalle de trazabilidad del donante">
+        <aside class="trace-receptor-card trace-donor-card" aria-labelledby="traceDonorTitle">
+            <header class="trace-receptor-card__header">
+                <div>
+                    <span class="trace-eyebrow">Donante</span>
+                    <h2 id="traceDonorTitle">@Model.NombreCompleto</h2>
+                    <p>@(String.IsNullOrWhiteSpace(Model.CodigoPostulante) ? "Sin código registrado" : Model.CodigoPostulante)</p>
+                </div>
+            </header>
+            <dl class="trace-receptor-data">
+                <div>
+                    <dt>Documento de identidad</dt>
+                    <dd>
+                        <span class="trace-receptor-data__document-type">@tipoDocumento</span>
+                        <span>@(String.IsNullOrWhiteSpace(Model.NumeroDocumento) ? "No registrado" : Model.NumeroDocumento)</span>
+                    </dd>
+                </div>
+                <div>
+                    <dt>Código del donante</dt>
+                    <dd>@(String.IsNullOrWhiteSpace(Model.CodigoPostulante) ? "No registrado" : Model.CodigoPostulante)</dd>
+                </div>
+                <div>
+                    <dt>Sexo</dt>
+                    <dd>@(String.IsNullOrWhiteSpace(Model.SexoStr) ? "No registrado" : Model.SexoStr)</dd>
+                </div>
+                <div>
+                    <dt>Fecha de nacimiento</dt>
+                    <dd>@(String.IsNullOrWhiteSpace(Model.FechaNacimientoStr) ? "No registrada" : Model.FechaNacimientoStr)</dd>
+                </div>
+                <div class="trace-donor-blood-data">
+                    <dt>G. S. / F.</dt>
+                    <dd>@(String.IsNullOrWhiteSpace(grupoSanguineo) ? "No registrado" : grupoFactor)</dd>
+                </div>
+                <div>
+                    <dt>Celular</dt>
+                    <dd>@(String.IsNullOrWhiteSpace(Model.Celular) ? "No registrado" : Model.Celular)</dd>
+                </div>
+            </dl>
+        </aside>
+
+        <div class="trace-history-workspace">
+            <section class="trace-history-section trace-clinical-history" aria-labelledby="donorClinicalHistoryTitle">
+                <header class="trace-history-section__header">
+                    <div>
+                        <span class="trace-section-icon trace-section-icon--clinical" aria-hidden="true"><i class="fa fa-heartbeat"></i></span>
+                        <div>
+                            <h2 id="donorClinicalHistoryTitle">Historial clínico del donante</h2>
+                            <p>Evaluaciones, restricciones y reacciones vasovagales registradas para el donante.</p>
+                        </div>
+                    </div>
+                    <span id="donorClinicalHistoryTotal" class="trace-integral-total" aria-live="polite">0 registros</span>
+                </header>
+                <div class="trace-table-wrap">
+                    <table id="tblHistorialClinicoDonante" class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th data-formatter="donorClinicalRowNumber" data-align="center" data-halign="center" data-width="42">#</th>
+                                <th data-field="FechaEvaluacion" data-align="left" data-halign="left" data-width="112">Fecha</th>
+                                <th data-field="Lote" data-formatter="donorClinicalLotFormatter" data-align="left" data-halign="left" data-width="62">Lote</th>
+                                <th data-field="NombreReceptor" data-formatter="donorClinicalReceiverFormatter" data-align="left" data-halign="left" data-width="205">Paciente / receptor</th>
+                                <th data-field="GrupoFactorDonante" data-formatter="donorClinicalGroupFactorFormatter" data-align="center" data-halign="center" data-width="82">G. S. / Factor</th>
+                                <th data-field="FenotipoRH" data-formatter="donorClinicalPhenotypeFormatter" data-align="center" data-halign="center" data-width="96">Fenotipo</th>
+                                <th data-formatter="donorClinicalEvaluationReportFormatter" data-align="center" data-halign="center" data-width="58">Ficha</th>
+                                <th data-field="EstadoEvaluacion" data-formatter="donorClinicalEvaluationFormatter" data-align="center" data-halign="center" data-width="88">Evaluación</th>
+                                <th data-field="ResultadoTamizaje" data-formatter="donorClinicalScreeningFormatter" data-align="center" data-halign="center" data-width="88">Tamizaje</th>
+                                <th data-formatter="donorClinicalDetailFormatter" data-align="center" data-halign="center" data-width="64">Detalle</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </section>
+
+        </div>
+    </section>
+</main>
+
+<div class="modal fade trace-screening-modal" id="donorTraceScreeningModal" tabindex="-1" role="dialog" aria-labelledby="donorTraceScreeningModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+                <div>
+                    <span class="trace-screening-modal__eyebrow"><i class="fa fa-flask" aria-hidden="true"></i> Trazabilidad de la donaci&oacute;n</span>
+                    <h4 class="modal-title" id="donorTraceScreeningModalTitle">Resultados de tamizaje</h4>
+                </div>
+            </div>
+            <div class="modal-body">
+                <dl class="trace-screening-modal__context">
+                    <div><dt>Bolsa</dt><dd id="donorTraceScreeningBag">&mdash;</dd></div>
+                    <div><dt>Lote</dt><dd id="donorTraceScreeningLot">&mdash;</dd></div>
+                    <div><dt>Donante</dt><dd id="donorTraceScreeningDonor">&mdash;</dd></div>
+                    <div><dt>Fecha de tamizaje</dt><dd id="donorTraceScreeningDate">&mdash;</dd></div>
+                </dl>
+                <div id="donorTraceScreeningResults" class="trace-screening-modal__results" aria-live="polite">
+                    <div class="trace-screening-modal__loading"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"></i> Cargando resultados...</div>
+                </div>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn trace-screening-modal__close" data-dismiss="modal">Cerrar</button></div>
+        </div>
+    </div>
+</div>
+
+@Html.Partial("~/Views/Shared/_TrazabilidadLoteModal.cshtml")
+
+<script>
+    (function ($) {
+        "use strict";
+
+        var donorDocument = '@Model.NumeroDocumento';
+        var pageSize = '@pageSize';
+        var traceApi = '@Url.Action("ListarTrazabilidadDonante", "Postulante")';
+        var clinicalHistoryApi = '@Url.Action("ListarHistorialClinicoDonante", "Postulante")';
+        var screeningApi = '@Url.Action("ObtenerDetalleTamizaje", "Trazabilidad")';
+        var evaluationReportApi = '@Url.Content("~/Reporte/Reporte2018")';
+        var evaluationReportViewer = '@Url.Content("~/Reporte/VerReporteFichaEval2018")';
+        var clinicalRows = {};
+        var clinicalSequence = 0;
+        var donorScreeningRequest = null;
+        var donorScreeningRequestVersion = 0;
+
+        $(function () {
+            $('#tblHistorialClinicoDonante').bootstrapTable({
+                url: clinicalHistoryApi,
+                method: 'post',
+                pagination: true,
+                sidePagination: 'server',
+                queryParamsType: 'Else',
+                pageSize: pageSize,
+                pageList: [10, 25, 50],
+                queryParams: function (params) {
+                    return {
+                        documento: donorDocument,
+                        pageNumber: params.pageNumber,
+                        pageSize: params.pageSize
+                    };
+                },
+                responseHandler: function (response) {
+                    var total = response && typeof response.total !== 'undefined' ? Number(response.total) : 0;
+                    $('#donorClinicalHistoryTotal').text(total + (total === 1 ? ' registro' : ' registros'));
+                    return response;
+                }
+            });
+
+            $(document).on('click.donorClinical', '.donor-clinical-detail-button', function () {
+                var key = $(this).attr('data-clinical-key');
+                toggleDonorClinicalDetail($(this), clinicalRows[key]);
+            });
+
+            $(document).on('click.donorEvaluationReport', '.trace-evaluation-report', function () {
+                openEvaluationReport($(this));
+            });
+
+            $(document).on('click.donorTraceScreening', '.donor-trace-screening-detail', function () {
+                openDonorTraceScreening($(this));
+            });
+
+            $(document).on('click.donorTraceLot', '.donor-trace-lot-button', function () {
+                if (!window.TrazabilidadLoteModal) { return; }
+                window.TrazabilidadLoteModal.open({
+                    documento: donorDocument,
+                    lote: $(this).attr('data-lote')
+                });
+            });
+        });
+
+        function openEvaluationReport($button) {
+            var evaluationId = Number($button.attr('data-evaluation-id'));
+            var evaluationCode = $button.attr('data-evaluation-code') || '';
+            var reportWindow;
+
+            if (!evaluationId) { return; }
+
+            reportWindow = window.open('about:blank', 'fichaEvaluacion', 'width=1100,height=780,resizable=yes,scrollbars=yes');
+            if (!reportWindow) {
+                window.alert('El navegador bloque&oacute; la apertura de la ficha de evaluaci&oacute;n. Habilita las ventanas emergentes e int&eacute;ntalo nuevamente.');
+                return;
+            }
+
+            $button.prop('disabled', true).addClass('is-loading');
+            $.ajax({
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                url: evaluationReportApi,
+                dataType: 'json',
+                data: JSON.stringify({ evaluacionId: evaluationId, codigoEvaluacion: evaluationCode })
+            }).done(function () {
+                reportWindow.location.href = evaluationReportViewer;
+            }).fail(function () {
+                if (!reportWindow.closed) {
+                    reportWindow.close();
+                }
+                window.alert('No fue posible generar la ficha de evaluaci&oacute;n del donante.');
+            }).always(function () {
+                $button.prop('disabled', false).removeClass('is-loading');
+            });
+        }
+
+        window.donorClinicalRowNumber = function (value, row, index) {
+            return index + 1;
+        };
+
+        window.donorClinicalLotFormatter = function (value) {
+            var lot = $.trim(String(value || ''));
+            if (!lot || /^no registrado$/i.test(lot)) {
+                return '<span class="trace-empty-cell">&mdash;</span>';
+            }
+            return '<button type="button" class="donor-trace-lot-button" data-lote="' + donorTraceEscape(lot) + '" title="Ver trazabilidad integral del lote">' + donorTraceEscape(lot) + '</button>';
+        };
+
+        window.donorClinicalReceiverFormatter = function (value, row) {
+            if (!value) return '<span class="trace-empty-cell">Sin receptor asociado</span>';
+            var detail = [];
+            if (row && row.HistoriaClinica) detail.push('H.C.: ' + row.HistoriaClinica);
+            if (row && row.CodigoReceptor) detail.push('Cód.: ' + row.CodigoReceptor);
+            return '<div class="trace-clinical-cell"><strong>' + donorTraceEscape(value) + '</strong>' +
+                (detail.length ? '<span>' + donorTraceEscape(detail.join(' · ')) + '</span>' : '') + '</div>';
+        };
+
+        window.donorClinicalEvaluationFormatter = function (value) {
+            var status = value || 'Pendiente';
+            var normalized = String(status).toUpperCase();
+            var cssClass = normalized.indexOf('NO APTO') >= 0 ? 'trace-status--warning' :
+                (normalized.indexOf('APTO') >= 0 ? 'trace-status--ok' : 'trace-status--neutral');
+            return '<span class="trace-status trace-status--compact ' + cssClass + '">' + donorTraceEscape(status) + '</span>';
+        };
+
+        window.donorClinicalScreeningFormatter = function (value) {
+            var status = $.trim(String(value || ''));
+            if (!status) return '<span class="trace-empty-cell">&mdash;</span>';
+            var normalized = String(status).toUpperCase();
+            var cssClass = normalized === 'APTO' ? 'trace-status--ok' :
+                (normalized.indexOf('NO APTO') >= 0 ? 'trace-status--warning' : 'trace-status--neutral');
+            return '<span class="trace-status trace-status--compact ' + cssClass + '">' + donorTraceEscape(status) + '</span>';
+        };
+
+        window.donorClinicalGroupFactorFormatter = function (value) {
+            return value
+                ? '<span class="trace-status trace-status--compact trace-blood-factor">' + donorTraceEscape(donorClinicalCompactFactor(value)) + '</span>'
+                : '<span class="trace-empty-cell">No registrado</span>';
+        };
+
+        window.donorClinicalPhenotypeFormatter = function (value) {
+            return value
+                ? '<span class="trace-phenotype-cell" title="' + donorTraceEscape(value) + '">' + donorTraceEscape(value) + '</span>'
+                : '<span class="trace-empty-cell">&mdash;</span>';
+        };
+
+        window.donorClinicalEvaluationReportFormatter = function (value, row) {
+            var evaluationId = row && row.EvaluacionId ? Number(row.EvaluacionId) : 0;
+            var evaluationCode = row && row.CodigoEvaluacion ? row.CodigoEvaluacion : '';
+            if (!evaluationId) {
+                return '<span class="trace-empty-cell">&mdash;</span>';
+            }
+            return '<button type="button" class="trace-evaluation-report trace-evaluation-report--icon" data-evaluation-id="' + donorTraceEscape(evaluationId) + '" data-evaluation-code="' + donorTraceEscape(evaluationCode) + '" title="Ver ficha de evaluaci&oacute;n" aria-label="Ver ficha de evaluaci&oacute;n"><i class="fa fa-file-text-o" aria-hidden="true"></i></button>';
+        };
+
+        function donorClinicalCompactFactor(value) {
+            var normalized = $.trim(String(value || '')).toUpperCase();
+            var groupMatch = normalized.match(/^(AB|A|B|O)\b/);
+            var factor = normalized.indexOf('NEGAT') >= 0 || /-\s*$/.test(normalized) ? '-' :
+                (normalized.indexOf('POSIT') >= 0 || /\+\s*$/.test(normalized) ? '+' : '');
+            return groupMatch ? groupMatch[1] + (factor ? ' ' + factor : '') : value;
+        }
+
+        window.donorClinicalRestrictionFormatter = function (value, row) {
+            var exclusion = row && row.TipoExclusion ? row.TipoExclusion : '';
+            var until = row && row.FechaRestriccion ? row.FechaRestriccion : '';
+            if (!exclusion && !until) return '<span class="trace-empty-cell">Sin restricción registrada</span>';
+            return '<div class="trace-clinical-cell"><strong>' + donorTraceEscape(exclusion || 'Restricción de donación') + '</strong>' +
+                (until ? '<span>Hasta: ' + donorTraceEscape(until) + '</span>' : '') + '</div>';
+        };
+
+        window.donorClinicalReactionFormatter = function (value, row) {
+            var reaction = row && row.ReaccionVasovagal ? row.ReaccionVasovagal : '';
+            var date = row && row.FechaReaccion ? row.FechaReaccion : '';
+            if (!reaction) return '<span class="trace-empty-cell">Sin reacción registrada</span>';
+            return '<div class="trace-clinical-cell trace-clinical-cell--reaction"><strong>' + donorTraceEscape(reaction) + '</strong>' +
+                (date ? '<span>Registrada: ' + donorTraceEscape(date) + '</span>' : '') + '</div>';
+        };
+
+        window.donorClinicalObservationFormatter = function (value, row) {
+            var restriction = row && row.Observacion ? row.Observacion : '';
+            var reaction = row && row.ObservacionReaccion ? row.ObservacionReaccion : '';
+            if (!restriction && !reaction) return '<span class="trace-empty-cell">Sin observación</span>';
+            return '<div class="trace-clinical-cell trace-clinical-cell--observation">' +
+                (restriction ? '<span><b>Evaluación:</b> ' + donorTraceEscape(restriction) + '</span>' : '') +
+                (reaction ? '<span><b>Reacción:</b> ' + donorTraceEscape(reaction) + '</span>' : '') + '</div>';
+        };
+
+        window.donorClinicalDetailFormatter = function (value, row) {
+            var key = 'donor-clinical-' + (++clinicalSequence);
+            clinicalRows[key] = row;
+            return '<button type="button" class="trace-integral-button donor-clinical-detail-button" data-clinical-key="' + key + '" title="Ver detalle de la donación" aria-label="Ver detalle de la donación" aria-expanded="false"><i class="fa fa-plus" aria-hidden="true"></i><span class="sr-only">Ver detalle de la donación</span></button>';
+        };
+
+        function toggleDonorClinicalDetail($button, row) {
+            var $row = $button.closest('tr');
+            var $table = $row.closest('table');
+            var $currentDetail = $row.next('.trace-clinical-subrow');
+            var columns = $row.children('td').length;
+
+            if (!row || !$row.length) return;
+
+            $table.find('.trace-clinical-subrow').remove();
+            $table.find('.donor-clinical-detail-button')
+                .removeClass('is-expanded')
+                .attr({ 'aria-expanded': 'false', title: 'Ver detalle de la donación', 'aria-label': 'Ver detalle de la donación' })
+                .find('i').removeClass('fa-minus').addClass('fa-plus');
+
+            if ($currentDetail.length) return;
+
+            $row.after('<tr class="trace-clinical-subrow"><td colspan="' + columns + '">' + donorClinicalDetailHtml(row) + '</td></tr>');
+            $button.addClass('is-expanded')
+                .attr({ 'aria-expanded': 'true', title: 'Ocultar detalle de la donación', 'aria-label': 'Ocultar detalle de la donación' })
+                .find('i').removeClass('fa-plus').addClass('fa-minus');
+            loadClinicalDonationTrace($row.next('.trace-clinical-subrow'), row);
+        }
+
+        function donorClinicalDetailHtml(row) {
+            return '<article class="trace-clinical-inline" aria-label="Detalle de la donación">' +
+                '<section class="trace-clinical-inline__donation"><h3>Datos de la donación</h3><dl>' +
+                donorClinicalDonationField('Lote de donación', row.Lote) +
+                donorClinicalDonationField('Clase de donante', row.ClaseDonante) +
+                donorClinicalDonationField('Tipo de donación', row.TipoDonacion) +
+                donorClinicalDonationField('Parentesco', row.Parentesco) +
+                donorClinicalDonationField('Evaluación', row.EstadoEvaluacion, 'evaluation') +
+                donorClinicalDonationField('Acepta donar', row.AceptaDonar) +
+                donorClinicalDonationField('Resultado de tamizaje', row.ResultadoTamizaje || '—', row.ResultadoTamizaje ? 'screening' : '') +
+                donorClinicalDonationField('Restricción', donorClinicalRestrictionText(row)) +
+                donorClinicalDonationField('Reacción vasovagal', row.ReaccionVasovagal) +
+                donorClinicalDonationField('Observación', donorClinicalObservationText(row)) +
+                '</dl>' + donorClinicalEvaluationAccess(row) + '</section>' +
+                '<section class="trace-clinical-inline__trace" aria-label="Trazabilidad de la donación">' +
+                '<header><div><h3>Trazabilidad de la donación</h3><p>Lote ' + donorTraceEscape(row.Lote || 'no registrado') + ' · Proceso y destino de sus hemocomponentes</p></div>' +
+                '<span class="trace-clinical-inline__trace-count" aria-live="polite">Cargando...</span></header>' +
+                '<div class="trace-clinical-inline__trace-content" aria-live="polite"><div class="trace-components-loading"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"></i> Cargando trazabilidad...</div></div>' +
+                '</section></article>';
+        }
+
+        function donorClinicalDonationField(label, value, modifier) {
+            var content = value ? donorTraceEscape(value) : 'No registrado';
+            return '<div><dt>' + donorTraceEscape(label) + '</dt><dd>' +
+                (modifier ? '<span class="trace-donor-context__status trace-donor-context__status--' + modifier + '">' + content + '</span>' : content) +
+                '</dd></div>';
+        }
+
+        function donorClinicalEvaluationAccess(row) {
+            var evaluationId = row && row.EvaluacionId ? Number(row.EvaluacionId) : 0;
+            var evaluationCode = row && row.CodigoEvaluacion ? row.CodigoEvaluacion : '';
+            if (!evaluationId) return '';
+            return '<footer class="trace-evaluation-access"><button type="button" class="trace-evaluation-report" data-evaluation-id="' + evaluationId + '" data-evaluation-code="' + donorTraceEscape(evaluationCode) + '">' +
+                '<i class="fa fa-file-text-o" aria-hidden="true"></i> Ver ficha de evaluaci&oacute;n</button></footer>';
+        }
+
+        function donorClinicalRestrictionText(row) {
+            var restriction = row && row.TipoExclusion ? row.TipoExclusion : '';
+            var until = row && row.FechaRestriccion ? row.FechaRestriccion : '';
+            if (!restriction && !until) return 'Sin restricción registrada';
+            return restriction + (until ? ' · Hasta: ' + until : '');
+        }
+
+        function donorClinicalObservationText(row) {
+            var restriction = row && row.Observacion ? row.Observacion : '';
+            var reaction = row && row.ObservacionReaccion ? row.ObservacionReaccion : '';
+            if (!restriction && !reaction) return 'Sin observación';
+            return (restriction ? 'Evaluación: ' + restriction : '') +
+                (restriction && reaction ? ' · ' : '') +
+                (reaction ? 'Reacción: ' + reaction : '');
+        }
+
+        function loadClinicalDonationTrace($detail, clinicalRow) {
+            var $content = $detail.find('.trace-clinical-inline__trace-content');
+            var $count = $detail.find('.trace-clinical-inline__trace-count');
+            var lot = clinicalRow && clinicalRow.Lote ? $.trim(String(clinicalRow.Lote)) : '';
+
+            if (!$content.length) return;
+            if (!lot || lot.toUpperCase() === 'NO REGISTRADO') {
+                $count.text('0 hemocomponentes');
+                $content.html(donorClinicalTraceEmpty('Esta evaluación no tiene un lote de donación asociado.'));
+                return;
+            }
+
+            $.ajax({
+                url: traceApi,
+                method: 'POST',
+                dataType: 'json',
+                data: {
+                    documento: donorDocument,
+                    lote: lot,
+                    pageNumber: 1,
+                    pageSize: 100,
+                    sortOrder: 'asc',
+                    sortName: 'AbreviaturaHemo'
+                }
+            }).done(function (response) {
+                var rows = response && $.isArray(response.rows) ? response.rows : [];
+                if (clinicalRow && clinicalRow.EvaluacionId) {
+                    rows = $.grep(rows, function (traceRow) {
+                        return Number(traceRow.EvaluacionId) === Number(clinicalRow.EvaluacionId);
+                    });
+                }
+                var components = donorClinicalUniqueComponents(rows);
+                if (!$.contains(document, $content[0])) return;
+                $count.text(components.length + (components.length === 1 ? ' hemocomponente' : ' hemocomponentes'));
+                $content.html(donorClinicalTraceMarkup(rows, components, clinicalRow));
+            }).fail(function () {
+                if (!$.contains(document, $content[0])) return;
+                $count.text('No disponible');
+                $content.html(donorClinicalTraceEmpty('No fue posible cargar la trazabilidad de esta donación.'));
+            });
+        }
+
+        function donorClinicalUniqueComponents(rows) {
+            var unique = {};
+            var order = [];
+
+            $.each(rows || [], function (_, row) {
+                var abbreviation = $.trim(String(row && row.AbreviaturaHemo || ''));
+                var name = $.trim(String(row && row.NombreHemocomponente || ''));
+                var key;
+
+                if (!abbreviation && !name) return;
+                key = (abbreviation || name).toUpperCase();
+                if (!unique[key]) {
+                    unique[key] = row;
+                    order.push(key);
+                    return;
+                }
+
+                unique[key] = donorClinicalPreferCompleteComponent(unique[key], row);
+            });
+
+            return $.map(order, function (key) { return unique[key]; });
+        }
+
+        function donorClinicalPreferCompleteComponent(current, candidate) {
+            var fields = ['NombreReceptor', 'FechaHemoSalidaStr', 'NombreUserSalida', 'FechaPruebaComStr', 'UsuarioPruebaComp', 'FechaVencimientoStr', 'SelloCalidadAlmacen'];
+            var currentScore = 0;
+            var candidateScore = 0;
+            $.each(fields, function (_, field) {
+                if (current && current[field]) currentScore++;
+                if (candidate && candidate[field]) candidateScore++;
+            });
+            return candidateScore > currentScore ? candidate : current;
+        }
+
+        function donorClinicalTraceMarkup(rows, components, clinicalRow) {
+            var primary = donorClinicalProcessRow(rows);
+            var bag = primary && primary.NroBolsa ? primary.NroBolsa : 'No registrada';
+            var lot = clinicalRow && clinicalRow.Lote ? clinicalRow.Lote : 'No registrado';
+            var tableRows;
+
+            if (!components.length) {
+                return donorClinicalTraceEmpty('No se generaron hemocomponentes para esta donación.');
+            }
+
+            tableRows = $.map(components, function (component) {
+                var name = component.NombreHemocomponente || component.AbreviaturaHemo || 'No registrado';
+                var expiry = component.FechaVencimientoStr || component.FechaVencimiento || 'No registrada';
+                var stock = donorTraceStorageValue(component.ValorAlmacen);
+                var seal = component.SelloCalidadAlmacen || 'No registrado';
+                var receiver = component.NombreReceptor || 'Sin receptor asignado';
+                var compatibility = donorClinicalMovementCell(component.FechaPruebaComStr, donorTraceUserName(component.UsuarioPruebaComp), 'Sin registro');
+                var delivery = donorClinicalMovementCell(component.FechaHemoSalidaStr, donorTraceUserName(component.NombreUserSalida), 'Sin entrega');
+
+                return '<tr><td><strong class="trace-clinical-components__name">' + donorTraceEscape(name) + '</strong>' +
+                    (component.AbreviaturaHemo && component.AbreviaturaHemo !== name ? '<span>' + donorTraceEscape(component.AbreviaturaHemo) + '</span>' : '') + '</td>' +
+                    '<td>' + donorTraceEscape(expiry) + '</td>' +
+                    '<td>' + donorTraceEscape(stock) + '</td>' +
+                    '<td>' + donorTraceEscape(seal) + '</td>' +
+                    '<td><span class="trace-clinical-components__receiver">' + donorTraceEscape(receiver) + '</span></td>' +
+                    '<td>' + compatibility + '</td><td>' + delivery + '</td></tr>';
+            }).join('');
+
+            return '<div class="trace-clinical-components-table-wrap"><table class="trace-clinical-components-table"><thead><tr>' +
+                '<th>Hemocomponente</th><th>Fecha vcto.</th><th>Valor almacén</th><th>Sello de calidad</th><th>Receptor</th><th>Compatibilidad</th><th>Entrega / movimiento</th>' +
+                '</tr></thead><tbody>' + tableRows + '</tbody></table></div>' +
+                '<footer class="trace-clinical-process-footer">' +
+                '<div class="trace-clinical-trace-summary"><span><b>Bolsa:</b> ' + donorTraceEscape(bag) + '</span><span><b>Lote:</b> ' + donorTraceEscape(lot) + '</span></div>' +
+                '<div class="trace-integral-timeline trace-clinical-process">' +
+                donorTraceTimelineItem('Extracción', 'fa-tint', donorTraceUserName(primary && primary.UsuarioExtraccion), primary && primary.FechaExtraccionStr, '') +
+                donorTraceTimelineItem('Tamizaje', 'fa-flask', donorTraceUserName(primary && primary.UsuarioTamizaje), primary && primary.FechaTamizajeStr, primary && primary.TamizajeAptoStr, primary, lot) +
+                donorTraceTimelineItem('Fraccionamiento', 'fa-random', donorTraceUserName(primary && primary.UsuarioFracciona), primary && primary.FechaFraccionaStr, '') +
+                donorTraceTimelineItem('Almacenamiento', 'fa-archive', donorTraceUserName(primary && primary.UsuarioAlmacena), primary && primary.FechaAlmacenadoStr, '') +
+                '</div></footer>';
+        }
+
+        function donorClinicalProcessRow(rows) {
+            var processRows = $.grep(rows || [], function (row) {
+                return row && (row.FechaExtraccionStr || row.FechaTamizajeStr || row.FechaFraccionaStr || row.FechaAlmacenadoStr);
+            });
+            return processRows.length ? processRows[0] : ((rows || [])[0] || {});
+        }
+
+        function donorClinicalMovementCell(date, user, emptyText) {
+            if (!date && !user) return '<span class="trace-empty-cell">' + donorTraceEscape(emptyText) + '</span>';
+            return '<div class="trace-clinical-components__movement"><strong>' + donorTraceEscape(date || 'Sin fecha') + '</strong>' +
+                (user ? '<span>' + donorTraceEscape(user) + '</span>' : '') + '</div>';
+        }
+
+        function donorClinicalTraceEmpty(message) {
+            return '<div class="trace-clinical-trace-empty"><i class="fa fa-info-circle" aria-hidden="true"></i><span>' + donorTraceEscape(message) + '</span></div>';
+        }
+
+        function donorTraceStorageValue(value) {
+            var numeric;
+            if (value === null || typeof value === 'undefined' || value === '') return 'No registrado';
+            numeric = Number(value);
+            return isNaN(numeric) ? String(value) : (numeric % 1 === 0 ? String(numeric) : numeric.toFixed(2).replace(/\.?0+$/, ''));
+        }
+
+        function donorTraceTimelineItem(title, icon, user, date, result, row, lot) {
+            var tone = {
+                'fa-tint': 'extraction', 'fa-flask': 'screening', 'fa-random': 'fractionation',
+                'fa-archive': 'storage', 'fa-check-circle': 'compatibility', 'fa-sign-out': 'output'
+            }[icon] || 'default';
+            var status = result ? '<span class="trace-timeline__status">' + donorTraceEscape(result) + '</span>' : '';
+            var canOpenScreening = icon === 'fa-flask' && row && row.BSAnalisisId;
+            var wrapper = canOpenScreening ? 'button' : 'div';
+            var attributes = canOpenScreening
+                ? ' type="button" title="Ver resultados de tamizaje" aria-label="Ver resultados de tamizaje" data-bsanalisis-id="' + donorTraceEscape(row.BSAnalisisId) + '" data-bolsa="' + donorTraceEscape(row.NroBolsa || '') + '" data-lote="' + donorTraceEscape(lot || '') + '" data-donante="' + donorTraceEscape(row.NombrePostulante || '') + '"'
+                : '';
+            return '<' + wrapper + ' class="trace-timeline__item trace-timeline__item--' + tone + (date ? ' is-complete' : '') + (canOpenScreening ? ' trace-screening-detail donor-trace-screening-detail' : '') + '"' + attributes + '><span class="trace-timeline__icon" aria-hidden="true"><i class="fa ' + icon + '"></i></span>' +
+                '<div><strong>' + donorTraceEscape(title) + '</strong><time>' + donorTraceEscape(date || 'Sin registro') + '</time><span>' + donorTraceEscape(user || 'Sin usuario registrado') + '</span>' + status + '</div></' + wrapper + '>';
+        }
+
+        function openDonorTraceScreening($button) {
+            var bsAnalisisId = Number($button.attr('data-bsanalisis-id'));
+            var requestVersion = ++donorScreeningRequestVersion;
+            var $modal = $('#donorTraceScreeningModal');
+
+            if (!bsAnalisisId) return;
+
+            $('#donorTraceScreeningBag').text($button.attr('data-bolsa') || '—');
+            $('#donorTraceScreeningLot').text($button.attr('data-lote') || '—');
+            $('#donorTraceScreeningDonor').text($button.attr('data-donante') || '—');
+            $('#donorTraceScreeningDate').text('—');
+            $('#donorTraceScreeningResults').html('<div class="trace-screening-modal__loading"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"></i> Cargando resultados...</div>');
+            $modal.modal('show');
+
+            if (donorScreeningRequest && donorScreeningRequest.readyState !== 4) donorScreeningRequest.abort();
+
+            donorScreeningRequest = $.ajax({
+                url: screeningApi,
+                method: 'POST',
+                dataType: 'json',
+                data: { bsAnalisisId: bsAnalisisId }
+            }).done(function (response) {
+                if (requestVersion !== donorScreeningRequestVersion) return;
+                $('#donorTraceScreeningDate').text(response && response.realizado && response.fechaTamizaje ? response.fechaTamizaje : '—');
+                $('#donorTraceScreeningResults').html(donorTraceScreeningMarkup(response));
+            }).fail(function (xhr, status) {
+                if (requestVersion !== donorScreeningRequestVersion || status === 'abort') return;
+                $('#donorTraceScreeningResults').html('<div class="trace-screening-modal__empty"><i class="fa fa-exclamation-circle" aria-hidden="true"></i> No fue posible cargar los resultados de tamizaje.</div>');
+            });
+        }
+
+        function donorTraceScreeningMarkup(response) {
+            var markers = [
+                { key: 'Anti VIH I/II', label: 'Anti VIH I/II' }, { key: 'Anti VHC', label: 'Anti VHC' },
+                { key: 'Anti HTLV I/II', label: 'Anti HTLV I/II' }, { key: 'Anti Core VHB', label: 'Anti Core VHB' },
+                { key: 'Anti Chagas', label: 'Anti Chagas' }, { key: 'Sifilis', label: 'S&iacute;filis' }, { key: 'HBsAg', label: 'HBsAg' }
+            ];
+            var values = {};
+            var results = response && response.realizado && $.isArray(response.marcadores) ? response.marcadores : [];
+
+            $.each(results, function (_, marker) {
+                if (marker && marker.nombre) values[marker.nombre] = marker.resultado || '';
+            });
+
+            return '<table class="trace-screening-table"><thead><tr><th>Marcador</th><th>Resultado</th></tr></thead><tbody>' +
+                $.map(markers, function (marker) {
+                    return '<tr><td>' + marker.label + '</td><td>' + donorTraceScreeningBadge(values[marker.key] || '') + '</td></tr>';
+                }).join('') + '</tbody></table>';
+        }
+
+        function donorTraceScreeningBadge(value) {
+            var normalized = $.trim(String(value || '')).toUpperCase();
+            if (normalized === 'REACTIVO') return '<span class="trace-screening-result trace-screening-result--reactive">Reactivo</span>';
+            if (normalized === 'NO REACTIVO') return '<span class="trace-screening-result trace-screening-result--safe">No reactivo</span>';
+            return '<span class="trace-screening-result trace-screening-result--empty">&mdash;</span>';
+        }
+
+        function donorTraceUserName(user) {
+            if (!user) return '';
+            if (typeof user === 'string') return user;
+            if (user.NombreCompletoAlt) return user.NombreCompletoAlt;
+            return $.grep([user.ApellidoPaterno, user.ApellidoMaterno, user.Nombres], function (part) { return !!part; }).join(' ');
+        }
+
+        function donorTraceEscape(value) {
+            return $('<div/>').text(value == null ? '' : value).html();
+        }
+    }(jQuery));
+</script>

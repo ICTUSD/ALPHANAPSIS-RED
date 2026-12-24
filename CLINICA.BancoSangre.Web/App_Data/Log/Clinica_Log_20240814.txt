@@ -1,0 +1,98 @@
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="EntityCommandExecutionException"
+Exception.Message="Calling 'Read' when the data reader is closed is not a valid operation."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="SqlException"
+Exception.InnerException1.Message="The operating system returned error 21(The device is not ready.) to SQL Server during a read at offset 0x0000000045e000 in file 'D:\ALP BD\BD\ClinicaBancoSangre.mdf'. Additional messages in the SQL Server error log and operating system error log may provide more detail. This is a severe system-level error condition that threatens database integrity and must be corrected immediately. Complete a full database consistency check (DBCC CHECKDB). This error can be caused by many factors; for more information, see SQL Server Books Online."
+Exception.InnerException1.Source=".Net SqlClient Data Provider"
+Exception.StackTrace="   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.HandleReaderException(Exception e)
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.StoreRead()
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.SimpleEnumerator.MoveNext()
+   en System.Data.Entity.Internal.LazyEnumerator`1.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.ListarEvaluaciones() en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 1754"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="EntityCommandExecutionException"
+Exception.Message="An error occurred while executing the command definition. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="SqlException"
+Exception.InnerException1.Message="The operating system returned error 21(The device is not ready.) to SQL Server during a read at offset 0x0000000031a000 in file 'D:\ALP BD\BD\ClinicaBancoSangre.mdf'. Additional messages in the SQL Server error log and operating system error log may provide more detail. This is a severe system-level error condition that threatens database integrity and must be corrected immediately. Complete a full database consistency check (DBCC CHECKDB). This error can be caused by many factors; for more information, see SQL Server Books Online."
+Exception.InnerException1.Source=".Net SqlClient Data Provider"
+Exception.StackTrace="   en System.Data.Entity.Core.EntityClient.Internal.EntityCommandDefinition.ExecuteStoreCommands(EntityCommand entityCommand, CommandBehavior behavior)
+   en System.Data.Entity.Core.Objects.Internal.ObjectQueryExecutionPlan.Execute[TResultType](ObjectContext context, ObjectParameterCollection parameterValues)
+   en System.Data.Entity.Core.Objects.ObjectQuery`1.<>c__DisplayClass7.<GetResults>b__6()
+   en System.Data.Entity.Core.Objects.ObjectContext.ExecuteInTransaction[T](Func`1 func, IDbExecutionStrategy executionStrategy, Boolean startLocalTransaction, Boolean releaseConnectionOnSuccess)
+   en System.Data.Entity.Core.Objects.ObjectQuery`1.<>c__DisplayClass7.<GetResults>b__5()
+   en System.Data.Entity.SqlServer.DefaultSqlExecutionStrategy.Execute[TResult](Func`1 operation)
+   en System.Data.Entity.Core.Objects.ObjectQuery`1.GetResults(Nullable`1 forMergeOption)
+   en System.Data.Entity.Core.Objects.ObjectQuery`1.<System.Collections.Generic.IEnumerable<T>.GetEnumerator>b__0()
+   en System.Data.Entity.Internal.LazyEnumerator`1.MoveNext()
+   en System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+   en System.Data.Entity.Core.Objects.ELinq.ObjectQueryProvider.<GetElementFunction>b__3[TResult](IEnumerable`1 sequence)
+   en System.Data.Entity.Core.Objects.ELinq.ObjectQueryProvider.ExecuteSingle[TResult](IEnumerable`1 query, Expression queryRoot)
+   en System.Data.Entity.Core.Objects.ELinq.ObjectQueryProvider.System.Linq.IQueryProvider.Execute[TResult](Expression expression)
+   en System.Data.Entity.Internal.Linq.DbQueryProvider.Execute[TResult](Expression expression)
+   en System.Linq.Queryable.Count[TSource](IQueryable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarFraccionamientoPostulante(Nullable`1 anio, String nroLote, String nombre, String nroBolsa, Nullable`1 estado, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1044"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="EntityCommandExecutionException"
+Exception.Message="Calling 'Read' when the data reader is closed is not a valid operation."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="SqlException"
+Exception.InnerException1.Message="The operating system returned error 21(The device is not ready.) to SQL Server during a read at offset 0x0000000045e000 in file 'D:\ALP BD\BD\ClinicaBancoSangre.mdf'. Additional messages in the SQL Server error log and operating system error log may provide more detail. This is a severe system-level error condition that threatens database integrity and must be corrected immediately. Complete a full database consistency check (DBCC CHECKDB). This error can be caused by many factors; for more information, see SQL Server Books Online."
+Exception.InnerException1.Source=".Net SqlClient Data Provider"
+Exception.StackTrace="   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.HandleReaderException(Exception e)
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.StoreRead()
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.SimpleEnumerator.MoveNext()
+   en System.Data.Entity.Internal.LazyEnumerator`1.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.ListarEvaluaciones() en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 1754"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="EntityCommandExecutionException"
+Exception.Message="An error occurred while executing the command definition. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="SqlException"
+Exception.InnerException1.Message="The operating system returned error 21(The device is not ready.) to SQL Server during a read at offset 0x0000000031a000 in file 'D:\ALP BD\BD\ClinicaBancoSangre.mdf'. Additional messages in the SQL Server error log and operating system error log may provide more detail. This is a severe system-level error condition that threatens database integrity and must be corrected immediately. Complete a full database consistency check (DBCC CHECKDB). This error can be caused by many factors; for more information, see SQL Server Books Online."
+Exception.InnerException1.Source=".Net SqlClient Data Provider"
+Exception.StackTrace="   en System.Data.Entity.Core.EntityClient.Internal.EntityCommandDefinition.ExecuteStoreCommands(EntityCommand entityCommand, CommandBehavior behavior)
+   en System.Data.Entity.Core.Objects.Internal.ObjectQueryExecutionPlan.Execute[TResultType](ObjectContext context, ObjectParameterCollection parameterValues)
+   en System.Data.Entity.Core.Objects.ObjectQuery`1.<>c__DisplayClass7.<GetResults>b__6()
+   en System.Data.Entity.Core.Objects.ObjectContext.ExecuteInTransaction[T](Func`1 func, IDbExecutionStrategy executionStrategy, Boolean startLocalTransaction, Boolean releaseConnectionOnSuccess)
+   en System.Data.Entity.Core.Objects.ObjectQuery`1.<>c__DisplayClass7.<GetResults>b__5()
+   en System.Data.Entity.SqlServer.DefaultSqlExecutionStrategy.Execute[TResult](Func`1 operation)
+   en System.Data.Entity.Core.Objects.ObjectQuery`1.GetResults(Nullable`1 forMergeOption)
+   en System.Data.Entity.Core.Objects.ObjectQuery`1.<System.Collections.Generic.IEnumerable<T>.GetEnumerator>b__0()
+   en System.Data.Entity.Internal.LazyEnumerator`1.MoveNext()
+   en System.Linq.Enumerable.Single[TSource](IEnumerable`1 source)
+   en System.Data.Entity.Core.Objects.ELinq.ObjectQueryProvider.<GetElementFunction>b__3[TResult](IEnumerable`1 sequence)
+   en System.Data.Entity.Core.Objects.ELinq.ObjectQueryProvider.ExecuteSingle[TResult](IEnumerable`1 query, Expression queryRoot)
+   en System.Data.Entity.Core.Objects.ELinq.ObjectQueryProvider.System.Linq.IQueryProvider.Execute[TResult](Expression expression)
+   en System.Data.Entity.Internal.Linq.DbQueryProvider.Execute[TResult](Expression expression)
+   en System.Linq.Queryable.Count[TSource](IQueryable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarFraccionamientoPostulante(Nullable`1 anio, String nroLote, String nombre, String nroBolsa, Nullable`1 estado, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1044"
+
+

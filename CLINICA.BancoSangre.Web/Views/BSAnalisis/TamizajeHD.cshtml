@@ -1,0 +1,822 @@
+﻿@using CLINICA.BancoSangre.Utilitarios;
+@{
+    var TODOS = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Todos");
+    var SELECCIONE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Seleccione");
+}
+
+<link href='@Url.Content("~/dist/css/bootstrap-multiselect.css")' rel="stylesheet" />
+<script src='@Url.Content("~/dist/js/bootstrap-multiselect.js")'></script>
+<script src="@Url.Content("~/dist/js/jquery-unified-export-file-1.0.js")" type="text/javascript"></script>
+<div id="view_list" class="tamizaje-page">
+    <form class="tamizaje-list-form">
+        <section class="maintenance-hero tamizaje-hero" aria-labelledby="tamizajeTitle">
+            <div class="maintenance-hero__intro">
+                <nav class="maintenance-breadcrumb" aria-label="Ruta de navegación">
+                    <a href="@Url.Content("~/Mantenimiento/Bienvenido")" title="Ir al inicio">
+                        <i class="fa fa-home" aria-hidden="true"></i>
+                        Inicio
+                    </a>
+                    <span class="maintenance-breadcrumb__separator" aria-hidden="true">/</span>
+                    <span>Banco de sangre</span>
+                </nav>
+                <h1 id="tamizajeTitle">Tamizaje</h1>
+                <p>Consulta y gestiona las evaluaciones de tamizaje registradas.</p>
+            </div>
+
+            <div class="maintenance-hero__controls tamizaje-hero__controls" aria-label="Filtros de tamizaje">
+                <div class="maintenance-filter-grid tamizaje-filter-grid">
+                    <div class="maintenance-field">
+                        <label for="ptxtBusquedaGeneral">Búsqueda general</label>
+                        <input type="text" placeholder="Nombre, DNI, código, bolsa o lote" id="ptxtBusquedaGeneral" maxlength="100" class="form-control" />
+                    </div>
+                    <div class="maintenance-field">
+                        <label for="ddlAnio">Año</label>
+                        <select id="ddlAnio" class="form-control"></select>
+                    </div>
+                </div>
+
+                <div class="tamizaje-preserved-filter" aria-hidden="true">
+                    <label for="pddlEstado">Estado</label>
+                    <select id="pddlEstado" class="form-control" tabindex="-1">
+                        <option value="" selected="selected">@TODOS</option>
+                        <option value="1">Activo</option>
+                        <option value="0">Inactivo</option>
+                    </select>
+                </div>
+
+                <div class="maintenance-actions tamizaje-actions">
+                    <button id="btnConsultar" type="button" class="btn maintenance-btn maintenance-btn--search close_after_search">
+                        <i class="fa fa-search" aria-hidden="true"></i> Consultar
+                    </button>
+                    <button id="btnLimpiar" type="button" class="btn maintenance-btn maintenance-btn--clear tamizaje-clear-button" title="Limpiar filtros" aria-label="Limpiar filtros">
+                        <i class="fa fa-eraser" aria-hidden="true"></i>
+                        <span>Limpiar</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <div id="alertBox" class="alert faded maintenance-alert" role="alert">&nbsp;</div>
+
+        <section class="maintenance-table-card modern-table-card tamizaje-table-card" aria-labelledby="tamizajeListTitle">
+            <header class="maintenance-table-card__header tamizaje-table-card__header">
+                <div>
+                    <h2 id="tamizajeListTitle">Registros de tamizaje</h2>
+                    <p>Resultados correspondientes a los filtros seleccionados.</p>
+                </div>
+                <span id="tamizajeResultCount" class="donor-result-count" aria-live="polite">0 registros</span>
+            </header>
+            <div class="maintenance-table-card__body tamizaje-table-scroll">
+                <table id="tblRegistros" data-row-style="rowStyleBS" class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="45">#</th>
+                            <th data-formatter="linkFormatter" data-field="CodigoPostulante" data-halign="center" data-align="center" data-valign="middle" data-width="110">Código</th>
+                            <th data-field="FechaCreacionStr" data-formatter="tamizajeDateFormatter" data-align="center" data-halign="center" data-valign="middle" data-width="110">Fecha de ingreso</th>
+                            <th data-field="NombreCompleto" data-align="left" data-halign="center" data-valign="middle" data-width="290">Nombre completo</th>
+                            <th data-field="NroLote" data-align="center" data-halign="center" data-valign="middle" data-width="105">N.° de lote</th>
+                            <th data-field="NroBolsa" data-align="center" data-halign="center" data-valign="middle" data-width="120">N.° de bolsa</th>
+                            <th data-field="TamizajeResultado" data-formatter="tamizajeResultFormatter" data-align="center" data-halign="center" data-valign="middle" data-width="135">Resultado</th>
+                            <th data-field="Estado" data-formatter="Opciones" data-align="center" data-halign="center" data-valign="middle" data-width="150">Opciones</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </section>
+    </form>
+</div>
+
+<form id="frm_registro" class="tamizaje-register-form">
+    <div id="view_register" class="tamizaje-register-card">
+        <header class="cargo-register-hero tamizaje-register-header" aria-labelledby="tamizajeRegisterTitle">
+            <div class="cargo-register-hero__content">
+                <nav class="cargo-register-breadcrumb" aria-label="Ruta de navegación">
+                    <a href='@Url.Content("~/Mantenimiento/Bienvenido")' title="Ir al inicio">
+                        <i class="fa fa-home" aria-hidden="true"></i> Inicio
+                    </a>
+                    <span aria-hidden="true">/</span>
+                    <button type="button" onclick="IrListado()">Banco de sangre</button>
+                    <span aria-hidden="true">/</span>
+                    <span>Tamizaje</span>
+                </nav>
+                <h2 id="tamizajeRegisterTitle">Evaluación de tamizaje</h2>
+                <p>Registra los marcadores serológicos de la unidad para determinar su aptitud.</p>
+            </div>
+            <span class="cargo-register-hero__icon" aria-hidden="true"><i class="fa fa-flask"></i></span>
+        </header>
+
+        <div id="alertBoxModal" class="alert faded maintenance-alert" role="alert">&nbsp;</div>
+
+        <input type="hidden" id="hdfId" />
+        <input type="hidden" id="hdfIdEval" />
+        <input type="hidden" id="hdfIdBS" />
+
+        <div class="tamizaje-detail-workspace">
+        <section class="tamizaje-info-card" aria-labelledby="tamizajeInfoTitle">
+            <header class="tamizaje-info-card__header">
+                <div class="tamizaje-info-card__heading">
+                    <span class="tamizaje-info-card__icon" aria-hidden="true"><i class="fa fa-tint"></i></span>
+                    <div>
+                        <h3 id="tamizajeInfoTitle">Información de la unidad</h3>
+                        <p>Datos asociados a la evaluación seleccionada.</p>
+                    </div>
+                </div>
+            </header>
+            <div class="tamizaje-info-card__body">
+                <div class="tamizaje-readonly-grid">
+                    <div class="maintenance-field">
+                        <label for="lblCodigo">Código</label>
+                        <input id="lblCodigo" type="text" class="form-control tamizaje-readonly-input" readonly="readonly" tabindex="-1" />
+                    </div>
+                    <div class="maintenance-field">
+                        <label for="lblNroBolsa">N.° de bolsa</label>
+                        <input id="lblNroBolsa" type="text" class="form-control tamizaje-readonly-input" readonly="readonly" tabindex="-1" />
+                    </div>
+                    <div class="maintenance-field">
+                        <label for="lblNroLote">N.° de lote</label>
+                        <input id="lblNroLote" type="text" class="form-control tamizaje-readonly-input" readonly="readonly" tabindex="-1" />
+                    </div>
+                    <div class="maintenance-field tamizaje-readonly-field--wide">
+                        <label for="lblNombres">Donante</label>
+                        <input id="lblNombres" type="text" class="form-control tamizaje-readonly-input" readonly="readonly" tabindex="-1" />
+                    </div>
+                    <div class="maintenance-field tamizaje-readonly-field--two">
+                        <label for="lblGrupo">Grupo sanguíneo</label>
+                        <input id="lblGrupo" type="text" class="form-control tamizaje-readonly-input" readonly="readonly" tabindex="-1" />
+                    </div>
+                    <div class="maintenance-field">
+                        <label for="lblFactor">Factor</label>
+                        <input id="lblFactor" type="text" class="form-control tamizaje-readonly-input" readonly="readonly" tabindex="-1" />
+                    </div>
+                </div>
+            </div>
+            <footer class="tamizaje-info-card__footer">
+                <div class="tamizaje-register-actions">
+                    <button id="btnCancelar" type="button" class="btn maintenance-btn maintenance-btn--clear btn_cancel">
+                        <i class="fa fa-arrow-left" aria-hidden="true"></i> Volver
+                    </button>
+                    <button id="btnGuardar" type="button" class="btn maintenance-btn maintenance-btn--add" data-loading-text="Procesando...">
+                        <i class="fa fa-check" aria-hidden="true"></i> Guardar evaluación
+                    </button>
+                </div>
+            </footer>
+        </section>
+
+        <div class="tamizaje-evaluation-grid" aria-label="Pruebas de tamizaje">
+            <section class="tamizaje-panel tamizaje-panel--viral" aria-labelledby="tamizajeViralTitle">
+                <header class="tamizaje-panel__header">
+                    <div>
+                        <h3 id="tamizajeViralTitle"><i class="fa fa-heartbeat" aria-hidden="true"></i> Marcadores virales</h3>
+                        <p>Resultados de las pruebas serológicas virales.</p>
+                    </div>
+                    <span class="tamizaje-panel__count">4 pruebas</span>
+                </header>
+                <div class="tamizaje-panel__body">
+                    <div class="tamizaje-test" role="group" aria-labelledby="tamizajeTest1">
+                        <span id="tamizajeTest1" class="tamizaje-test__label">Anti VIH I/II</span>
+                        <div class="tamizaje-options">
+                            <label class="tamizaje-choice tamizaje-choice--safe"><input type="radio" name="1" value="1" /><span>No reactivo</span></label>
+                            <label class="tamizaje-choice tamizaje-choice--reactive"><input type="radio" name="1" value="2" /><span>Reactivo</span></label>
+                        </div>
+                    </div>
+                    <div class="tamizaje-test" role="group" aria-labelledby="tamizajeTest2">
+                        <span id="tamizajeTest2" class="tamizaje-test__label">Anti VHC</span>
+                        <div class="tamizaje-options">
+                            <label class="tamizaje-choice tamizaje-choice--safe"><input type="radio" name="2" value="1" /><span>No reactivo</span></label>
+                            <label class="tamizaje-choice tamizaje-choice--reactive"><input type="radio" name="2" value="2" /><span>Reactivo</span></label>
+                        </div>
+                    </div>
+                    <div class="tamizaje-test" role="group" aria-labelledby="tamizajeTest3">
+                        <span id="tamizajeTest3" class="tamizaje-test__label">Anti HTLV I/II</span>
+                        <div class="tamizaje-options">
+                            <label class="tamizaje-choice tamizaje-choice--safe"><input type="radio" name="3" value="1" /><span>No reactivo</span></label>
+                            <label class="tamizaje-choice tamizaje-choice--reactive"><input type="radio" name="3" value="2" /><span>Reactivo</span></label>
+                        </div>
+                    </div>
+                    <div class="tamizaje-test" role="group" aria-labelledby="tamizajeTest4">
+                        <span id="tamizajeTest4" class="tamizaje-test__label">Anti Core VHB</span>
+                        <div class="tamizaje-options">
+                            <label class="tamizaje-choice tamizaje-choice--safe"><input type="radio" name="4" value="1" /><span>No reactivo</span></label>
+                            <label class="tamizaje-choice tamizaje-choice--reactive"><input type="radio" name="4" value="2" /><span>Reactivo</span></label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tamizaje-panel tamizaje-panel--complementary" aria-labelledby="tamizajeComplementaryTitle">
+                <header class="tamizaje-panel__header">
+                    <div>
+                        <h3 id="tamizajeComplementaryTitle"><i class="fa fa-shield" aria-hidden="true"></i> Marcadores complementarios</h3>
+                        <p>Pruebas complementarias para la decisión clínica.</p>
+                    </div>
+                    <span class="tamizaje-panel__count">3 pruebas</span>
+                </header>
+                <div class="tamizaje-panel__body">
+                    <div class="tamizaje-test" role="group" aria-labelledby="tamizajeTest5">
+                        <span id="tamizajeTest5" class="tamizaje-test__label">Anti Chagas</span>
+                        <div class="tamizaje-options">
+                            <label class="tamizaje-choice tamizaje-choice--safe"><input type="radio" name="5" value="1" /><span>No reactivo</span></label>
+                            <label class="tamizaje-choice tamizaje-choice--reactive"><input type="radio" name="5" value="2" /><span>Reactivo</span></label>
+                        </div>
+                    </div>
+                    <div class="tamizaje-test" role="group" aria-labelledby="tamizajeTest6">
+                        <span id="tamizajeTest6" class="tamizaje-test__label">Sífilis</span>
+                        <div class="tamizaje-options">
+                            <label class="tamizaje-choice tamizaje-choice--safe"><input type="radio" name="6" value="1" /><span>No reactivo</span></label>
+                            <label class="tamizaje-choice tamizaje-choice--reactive"><input type="radio" name="6" value="2" /><span>Reactivo</span></label>
+                        </div>
+                    </div>
+                    <div class="tamizaje-test" role="group" aria-labelledby="tamizajeTest7">
+                        <span id="tamizajeTest7" class="tamizaje-test__label">HBS Ag</span>
+                        <div class="tamizaje-options">
+                            <label class="tamizaje-choice tamizaje-choice--safe"><input type="radio" name="7" value="1" /><span>No reactivo</span></label>
+                            <label class="tamizaje-choice tamizaje-choice--reactive"><input type="radio" name="7" value="2" /><span>Reactivo</span></label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+        </div>
+    </div>
+</form>
+
+<script>
+    var $table = $('#tblRegistros');
+    var PAGE_URL = '@Url.Content("~/BSAnalisis")';
+    var PAGE_COMMON = '@Url.Content("~/Common")';
+    var TAMIZAJE_DEFAULT_PAGE_SIZE = 50;
+    $(function () {
+        CargarAnios();
+        ListarRegistros();
+        $("#btnGuardar").click(Registrar);
+        $("#btnConsultar").click(function () {
+            $table.bootstrapTable('refresh');
+        });
+        $("#btnLimpiar").click(function () {
+            $("#ptxtBusquedaGeneral").val("");
+            LimpiarControlesRegistro();
+            $table.bootstrapTable('refresh');
+        });
+        $("#btnCancelar").click(function () {
+            LimpiarControlesRegistro();
+        });
+
+        $('input').keyup(function (e) {
+            if (e.keyCode == 13) {
+                $('#btnConsultar').trigger('click');
+            }
+        });
+    });
+
+    $(document).on('keyup', "input[type=text]", function () {
+        $(this).val(function (_, val) {
+            return val.toUpperCase();
+        });
+    });
+
+    function ListarRegistros() {
+        $table.bootstrapTable({
+            url: PAGE_URL + "/ListarTamizajePostulante",
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageNumber: 1,
+            pageSize: TAMIZAJE_DEFAULT_PAGE_SIZE,
+            pageList: [10, 25, 50, 100],
+            sortName: 'ApellidoPaterno',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    busquedaGeneral: $("#ptxtBusquedaGeneral").val() == "" ? null : $("#ptxtBusquedaGeneral").val(),
+                    anio: $("#ddlAnio").val() == "" ? null : $("#ddlAnio").val(),
+                    estado: $("#pddlEstado").val() == "" ? null : ($("#pddlEstado").val() == "1" ? true : false),
+                    pageNumber: p.pageNumber,
+                    pageSize: normalizarTamizajePageSize(p.pageSize),
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                var total = res && typeof res.total !== "undefined" ? res.total : 0;
+                $("#tamizajeResultCount").text(total + (total === 1 ? " registro" : " registros"));
+                return res;
+            }
+        });
+    }
+
+    function normalizarTamizajePageSize(pageSize) {
+        var selectedPageSize = parseInt(pageSize, 10);
+        return selectedPageSize > 0 ? selectedPageSize : TAMIZAJE_DEFAULT_PAGE_SIZE;
+    }
+
+    function tamizajeEscape(value) {
+        return $("<div />").text(value == null ? "" : value).html();
+    }
+
+    function tamizajeDateFormatter(value) {
+        var texto = value == null || $.trim(value.toString()) === "" ? "—" : tamizajeEscape(value);
+        return "<span class='clinical-date'>" + texto + "</span>";
+    }
+
+    function tamizajeResultFormatter(value) {
+        var texto = value == null ? "" : $.trim(value.toString());
+        if (!texto || texto.toLowerCase() === "indeterminado") {
+            return "<span class='clinical-empty-value'>&mdash;</span>";
+        }
+        var resultado = texto.toLowerCase();
+        var clase = "clinical-badge--neutral";
+
+        if (resultado.indexOf("no apto") >= 0 || (resultado.indexOf("reactivo") >= 0 && resultado.indexOf("no reactivo") < 0)) {
+            clase = "clinical-badge--danger";
+        } else if (resultado.indexOf("apto") >= 0 || resultado.indexOf("no reactivo") >= 0 || resultado.indexOf("negativo") >= 0) {
+            clase = "clinical-badge--success";
+        }
+
+        return "<span class='clinical-badge " + clase + "'>" + tamizajeEscape(texto) + "</span>";
+    }
+
+    function linkFormatter(value, row, index) {
+
+        return String.Format('<a class="editable editable-click" href="javascript:IrModificarRegistro({0},{1},{2},{3},{4},{5},{6})" title="{7}">{7}</a>',
+                             row.PostulanteId, row.EvaluacionId, row.BSAnalisisId, "'" + row.CodigoPostulante + "'", "'" + row.NroBolsa + "'",
+                             "'" + row.NombreCompleto + "'", "'" + row.NroLote + "'", (value == null ? "" : value) );
+
+    }
+
+    function rowStyleBS(row, index) {
+        if (row.TipoEliminacionEId == 0 && row.TamizajeResultado != "NO APTO")
+            if (row.TipoDonanteId == 2)
+                return { css: { 'background-color': '#dcdcff', 'font-size': '12px', 'font-weight': 'bold', 'border-bottom': '0pt solid black' } };
+            else
+                return { css: { 'font-size': '12px', 'font-weight': 'bold', 'border-bottom': '0pt solid black' } };
+        else
+            return { css: { 'background-color': '#FFF3F3', 'font-size': '10px', 'font-weight': 'bold', 'border-bottom': '1pt solid black' } };
+        return {};
+    }
+
+    function IrModificarRegistro(id, idEvaluacion, idBSAnalisis, codPost, nroBolsa, nombre, nroLote) {
+
+        if (idBSAnalisis == 0) {
+            MostrarAlerta("alertBox", "alert-information", String.Format("No tiene un Nro de Bolsa."));
+            return false;
+        }
+
+        $("#hdfId").val(id);
+        $("#hdfIdBS").val(idBSAnalisis);
+        $("#hdfIdEval").val(idEvaluacion);
+        $("#lblCodigo").val(codPost);
+        $("#lblNroBolsa").val(nroBolsa == null || nroBolsa == 'null' ? "" : nroBolsa);
+        $("#lblNombres").val(nombre);
+        $("#lblNroLote").val(nroLote);
+
+        var params = {
+            id: parseInt($("#hdfIdBS").val())
+        };
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/ObtenerAnalisis",
+            dataType: "json",
+            data: JSON.stringify(params),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+
+                    data = dataObject;
+
+                    if (data != null) {
+
+                        if (data.NombreGrupo != null) {
+                            $("#lblGrupo").val(data.NombreGrupo);
+                        }
+
+                        if (data.NombreFactor != null) {
+                            $("#lblFactor").val(data.NombreFactor);
+                        }
+
+                        if (data.FechaTamizaje != null) {
+                            if (data.TamizajeAntiVIH != null) {
+                                if (data.TamizajeAntiVIH == false)
+                                    $('input[name=1][value=1]').prop('checked', true);
+
+                                else
+                                    $('input[name=1][value=2]').prop('checked', true);
+                            }
+                        }
+                        //else
+                        //    $('input[name=1][value=1]').prop('checked', true);
+
+                        if (data.FechaTamizaje != null) {
+                            if (data.TamizajeAntiVHC != null) {
+                                if (data.TamizajeAntiVHC == false)
+                                    $('input[name=2][value=1]').prop('checked', true);
+                                else
+                                    $('input[name=2][value=2]').prop('checked', true);
+                            }
+                        }
+                        //else
+                        //    $('input[name=2][value=1]').prop('checked', true);
+
+                        if (data.FechaTamizaje != null) {
+                            if (data.TamizajeAntiHTLV != null) {
+                                if (data.TamizajeAntiHTLV == false)
+                                    $('input[name=3][value=1]').prop('checked', true);
+                                else
+                                    $('input[name=3][value=2]').prop('checked', true);
+                            }
+                        }
+                        //else
+                        //    $('input[name=3][value=1]').prop('checked', true);
+
+                        if (data.FechaTamizaje != null) {
+                            if (data.TamizajeAntiCoreVHB != null) {
+                                if (data.TamizajeAntiCoreVHB == false)
+                                    $('input[name=4][value=1]').prop('checked', true);
+                                else
+                                    $('input[name=4][value=2]').prop('checked', true);
+                            }
+                        }
+                        //else
+                        //    $('input[name=4][value=1]').prop('checked', true);
+
+                        if (data.FechaTamizaje != null) {
+                            if (data.TamizajeAntiChagas != null) {
+                                if (data.TamizajeAntiChagas == false)
+                                    $('input[name=5][value=1]').prop('checked', true);
+                                else
+                                    $('input[name=5][value=2]').prop('checked', true);
+                            }
+                        }
+                        //else
+                        //    $('input[name=5][value=1]').prop('checked', true);
+
+                        if (data.FechaTamizaje != null) {
+                            if (data.TamizajeSifilis != null) {
+                                if (data.TamizajeSifilis == false)
+                                    $('input[name=6][value=1]').prop('checked', true);
+                                else
+                                    $('input[name=6][value=2]').prop('checked', true);
+                            }
+                        }
+                        //else
+                        //    $('input[name=6][value=1]').prop('checked', true);
+
+                        if (data.FechaTamizaje != null) {
+                            if (data.TamizajeHBSAg != null) {
+                                if (data.TamizajeHBSAg == false)
+                                    $('input[name=7][value=1]').prop('checked', true);
+                                else
+                                    $('input[name=7][value=2]').prop('checked', true);
+                            }
+                        }
+                        //else
+                        //    $('input[name=7][value=1]').prop('checked', true);
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+                irRegistro();
+            }
+        });
+
+    }
+
+    function Registrar() {
+        //LimpiarAlerta("alertBoxModal");
+
+        //if ($("#frm_registro").valid()) {
+        if (ValidarCampos())
+            GrabarDatos();
+        else
+            bootbox.alert("Debe Seleccionar los resultados del Tamizaje.");            
+        //}
+    }
+
+    function GrabarDatos() {
+        var $btn = $("#btnGuardar");
+        $btn.button('loading');
+
+        //$("#edad2").attr('checked', true);
+        var tamizajeApto = true;        
+
+        var objRegistro = {};
+        if ($('input:radio[name=1]:checked').val() == '1')
+            objRegistro.TamizajeAntiVIH = 0;
+        if ($('input:radio[name=1]:checked').val() == '2') {
+            objRegistro.TamizajeAntiVIH = 1;
+            tamizajeApto = false;
+        }
+        if ($('input:radio[name=2]:checked').val() == '1')
+            objRegistro.TamizajeAntiVHC = 0;
+        if ($('input:radio[name=2]:checked').val() == '2') {
+            objRegistro.TamizajeAntiVHC = 1;
+            tamizajeApto = false;
+        }
+        if ($('input:radio[name=3]:checked').val() == '1')
+            objRegistro.TamizajeAntiHTLV = 0;
+        if ($('input:radio[name=3]:checked').val() == '2') {
+            objRegistro.TamizajeAntiHTLV = 1;
+            tamizajeApto = false;
+        }
+        if ($('input:radio[name=4]:checked').val() == '1')
+            objRegistro.TamizajeAntiCoreVHB = 0;
+        if ($('input:radio[name=4]:checked').val() == '2') {
+            objRegistro.TamizajeAntiCoreVHB = 1;
+            tamizajeApto = false;
+        }
+        if ($('input:radio[name=5]:checked').val() == '1')
+            objRegistro.TamizajeAntiChagas = 0;
+        if ($('input:radio[name=5]:checked').val() == '2') {
+            objRegistro.TamizajeAntiChagas = 1;
+            tamizajeApto = false;
+        }
+        if ($('input:radio[name=6]:checked').val() == '1')
+            objRegistro.TamizajeSifilis = 0;
+        if ($('input:radio[name=6]:checked').val() == '2') {
+            objRegistro.TamizajeSifilis = 1;
+            tamizajeApto = false;
+        }
+        if ($('input:radio[name=7]:checked').val() == '1')
+            objRegistro.TamizajeHBSAg = 0;
+        if ($('input:radio[name=7]:checked').val() == '2') {
+            objRegistro.TamizajeHBSAg = 1;
+            tamizajeApto = false;
+        }
+        if (tamizajeApto == true)
+            objRegistro.TamizajeApto = 1;
+        else
+            objRegistro.TamizajeApto = 0;
+
+        objRegistro.BSAnalisisId = $("#hdfIdBS").val() == "" ? 0 : parseInt($("#hdfIdBS").val(), 10);
+        objRegistro.EvaluacionId = $("#hdfIdEval").val() == "" ? 0 : parseInt($("#hdfIdEval").val(), 10);
+
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL + "/RegistrarAnalisisTamizaje",
+            dataType: "json",
+            data: JSON.stringify({
+                bsAnalisis: objRegistro
+            }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    $("#btnCargaMasiva").show();
+                    IrListado();
+                    if (objRegistro.BSAnalisisId == 0) {
+                        MostrarAlerta("alertBox", "alert-success", "Se registró con éxito el Tamizaje.")
+                    } else {
+                        MostrarAlerta("alertBox", "alert-success", "Se modificó con éxito el Tamizaje.")
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+                $btn.button('reset');
+            }
+        });
+
+    }    
+
+    function ValidarCampos()
+    {
+        var result = true;
+        if ($('input:radio[name=1]:checked').val() == null ||
+            $('input:radio[name=2]:checked').val() == null ||
+            $('input:radio[name=3]:checked').val() == null ||
+            $('input:radio[name=4]:checked').val() == null ||
+            $('input:radio[name=5]:checked').val() == null ||
+            $('input:radio[name=6]:checked').val() == null ||
+            $('input:radio[name=7]:checked').val() == null)
+            result = false;
+
+        return result;
+    }
+
+    function IrListado() {
+        irListado();
+        $table.bootstrapTable('refresh');
+        LimpiarControlesRegistro();
+    }
+    function LimpiarControlesRegistro() {
+        LimpiarAlerta("alertBoxModal");
+        $("#view_register input[type=text]").val("");
+        $("#view_register input[type=hidden]").val("");
+        $("#view_register textarea").val("");
+        $("#view_register select").val("");
+        $("#view_register input[type=checkbox]").prop("checked", false);
+        $("#view_register input[type=checkbox]").parent().removeClass("checked");
+        $("#view_register input[type=radio]").prop("checked", false);
+
+        $("#ddlAnio").val("");
+
+        $("#frm_registro").validate().resetForm();
+    }
+
+    function Opciones(value, row, index) {
+        var estado = '';
+        var eliminar = '';
+
+        eliminar = String.Format("<a href='javascript:EliminarRegistro({0});' class='clinical-row-action clinical-row-action--delete' title='Eliminar registro' aria-label='Eliminar registro'><i class='fa fa-trash-o' aria-hidden='true'></i></a>", row.BSAnalisisId);
+        var iconoCartaDonante = "";
+        var iconoCartaResultado = "";
+        if (row.TamizajeApto) {
+            iconoCartaDonante = String.Format("<a href='javascript:DescargarCartaDonante({0});' class='clinical-row-action clinical-row-action--download' title='Descargar carta del donante' aria-label='Descargar carta del donante'><i class='fa fa-user' aria-hidden='true'></i></a>", row.BSAnalisisId);
+            iconoCartaResultado = String.Format("<a href='javascript:DescargarCartaResultado({0});' class='clinical-row-action clinical-row-action--download' title='Descargar carta de resultado' aria-label='Descargar carta de resultado'><i class='fa fa-file-text-o' aria-hidden='true'></i></a>", row.BSAnalisisId);
+        }
+        //if (row.FlagActivo) {
+        //    estado = String.Format("<a href='javascript:CambiarEstado({0}, {1});' class='editable' title='{2}'><i style='color: #ffca00; font-size: 16px' class='fa fa-lightbulb-o'></i></a>", row.BSAnalisisId, row.FlagActivo, "Desactivar registro");
+        //} else {
+        //    estado = String.Format("<a href='javascript:CambiarEstado({0}, {1});' class='editable' title='{2}'><i style='color: #BFBFBF; font-size: 16px' class='fa fa-lightbulb-o'></i></a>", row.BSAnalisisId, row.FlagActivo, "Activar registro");
+        //}
+
+        var printBC = "";
+        if (row.NumeroLoteDonante == null) {
+            printBC = String.Format("<a href=\"javascript:ModalPrintBC('{0}','{1}','{2}','{3}','{4}','{5}','{6}');\" class='clinical-row-action clinical-row-action--print' title='{7}' aria-label='{7}'><i class='fa fa-print' aria-hidden='true'></i></a>", row.CodigoPostulante, row.NombrePostulanteEtiqueta, row.NroLoteCodBarra, row.NroLoteCodEquipo, row.FechaCodBarra, row.NombreGrupo, row.NombreFactor, "Imprimir código");
+        }
+
+        return "<div class='clinical-row-actions'>" + estado + eliminar + iconoCartaDonante + iconoCartaResultado + printBC + "</div>";
+    }
+
+    function ModalPrintBC(codigoPostulante, nombreCompleto, NroLoteCodBarra, NroLoteCodEquipo, FechaCodBarra, GrupoSanguineo, NombreFactor) {
+        var PAGE_URL_BS = '@Url.Content("~/BSAnalisis")';
+        var data = { nroLote: NroLoteCodEquipo, codigoPostulante: codigoPostulante, FechaCodBarra: FechaCodBarra };
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL_BS + "/ObtenerBarcodePostulante",
+            dataType: "json",
+            async: false,
+            data: JSON.stringify(data),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var src = "data:image/png;base64," + dataObject.img;
+
+                    var body = "<div style='  padding: 0 0rem;margin: 0rem;border: 0px solid #ccc;text-align: left;width:80%'>"
+                    body = body + "<table border='0' style='width:100%'>";
+
+                    body = body + "<tr><td style='text-align:left;width:100%;font-size:14px' >" + NroLoteCodBarra + "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;G: " + GrupoSanguineo + "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;F: " + NombreFactor + "</td></tr>";
+                    body = body + "<tr><td style='text-align:left;width:100%;font-size:14px' >" + nombreCompleto + "</td></tr>";
+                    body = body + "<tr><td style='text-align:left;width:100%' ><img border='0' src='" + src + "' /></td></tr>";
+                    body = body + "</table>"
+                    body = body + "</div> ";
+
+
+                    var imagen = "<html><head><script>function step1(){\n" +
+                    "setTimeout('step2()', 10);}\n" +
+                    "function step2(){window.print();window.close()}\n" +
+                    "</scri" + "pt></head><body onload='step1()'>\n" +
+                    body + "</body></html>";
+
+                    Pagelink = "about:blank";
+                    var pwa = window.open(Pagelink, "_new");
+                    pwa.document.open();
+                    pwa.document.write(imagen);
+                    pwa.document.close();
+
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+            }
+        });
+    }
+
+    function DescargarCartaDonante(analisisId) {
+
+        var TIPO_REPORTE = "@((int)CLINICA.BancoSangre.Utilitarios.TipoReporte.CartaBS)";
+        var rutaHandler = '@Url.Content("~/Handler/DocumentManager.ashx")';
+        window.location.href = String.Format("{0}?&analisisId={1}&idTipoReporte={2}", rutaHandler, analisisId, TIPO_REPORTE);
+    }
+
+    function DescargarCartaResultado(analisisId) {
+
+        var TIPO_REPORTE = "@((int)CLINICA.BancoSangre.Utilitarios.TipoReporte.CartaResultadoTamizaje)";
+        var rutaHandler = '@Url.Content("~/Handler/DocumentManager.ashx")';
+        window.location.href = String.Format("{0}?&analisisId={1}&idTipoReporte={2}", rutaHandler, analisisId, TIPO_REPORTE);
+    }
+
+    function EliminarRegistro(id) {
+        bootbox.setLocale("es");
+        bootbox.confirm("¿Estás seguro que deseas <strong>eliminar</strong> el registro seleccionado?", function (result) {
+            if (result) {
+                var params = {
+                    id: id
+                };
+                $.ajax({
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    url: PAGE_URL + "/EliminarReceptor",
+                    dataType: "json",
+                    data: JSON.stringify(params),
+                    success: function (dataObject, textStatus) {
+                        if (textStatus == "success") {
+                            var result = dataObject;
+                            if (result) {
+                                $("#btnCargaMasiva").focus();
+                                MostrarAlerta("alertBox", "alert-success", String.Format("Se eliminó con éxito el registro."));
+                                $table.bootstrapTable('refresh');
+                            } else {
+                                $("#btnCargaMasiva").focus();
+                                MostrarAlerta("alertBox", "alert-danger", String.Format("<strong>Error!</strong> No está permitido eliminar al Receptor en sesión."));
+                            }
+                        }
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                        var error = JSON.parse(xhr.responseText);
+                        MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+                    },
+                    complete: function (data) {
+                    }
+                });
+            }
+        });
+    }
+    function CambiarEstado(id, estado) {
+        bootbox.setLocale("es");
+        var msg = "";
+        if (estado == false) {
+            msg = String.Format("¿Estás seguro que deseas <strong>{0}</strong> el registro seleccionado? <br> *Deberás indicar la fecha de ingreso nuevamente.", estado ? "desactivar" : "activar");
+        }
+        if (estado == true) {
+            msg = String.Format("¿Estás seguro que deseas <strong>{0}</strong> el registro seleccionado? <br> *La fecha de <b>cese</b> será igual a la fecha <b>actual</b>", estado ? "desactivar" : "activar");
+        }
+        bootbox.confirm(msg, function (result) {
+            if (result) {
+                var params = {
+                    id: id,
+                    estado: !estado
+                };
+                $.ajax({
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    url: PAGE_URL + "/CambiarEstado",
+                    dataType: "json",
+                    data: JSON.stringify(params),
+                    success: function (dataObject, textStatus) {
+                        if (textStatus == "success") {
+                            MostrarAlerta("alertBox", "alert-success", String.Format("Se cambió con éxito el estado del registro."));
+                            $table.bootstrapTable('refresh');
+                        }
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                        var error = JSON.parse(xhr.responseText);
+                        MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+                    },
+                    complete: function (data) {
+                    }
+                });
+            }
+        });
+    }
+
+    function CargarAnios() {
+        var comboAnio = $("#ddlAnio");
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarAnios",
+            dataType: "json",
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        comboAnio.html('');
+                        comboAnio.append($("<option />").val("").text('@TODOS'));
+                        $.each(data, function () {
+                            comboAnio.append($("<option />").val(this.Value).text(this.Text));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+
+    function ValNumber(evt) {
+        var theEvent = evt || window.event;
+        var key = theEvent.keyCode || theEvent.which;
+        key = String.fromCharCode(key);
+        var regex = /[0-9]|\./;
+        if (!regex.test(key)) {
+            theEvent.returnValue = false;
+            if (theEvent.preventDefault) theEvent.preventDefault();
+        }
+    }
+
+</script>

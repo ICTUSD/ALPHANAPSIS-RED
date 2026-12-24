@@ -1,0 +1,30 @@
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="EntityException"
+Exception.Message="An exception has been raised that is likely due to a transient failure. If you are connecting to a SQL Azure database consider using SqlAzureExecutionStrategy."
+Exception.Source="EntityFramework.SqlServer"
+Exception.InnerException1.Type="EntityCommandExecutionException"
+Exception.InnerException1.Message="An error occurred while executing the command definition. See the inner exception for details."
+Exception.InnerException1.Source="EntityFramework"
+Exception.InnerException2.Type="EntityCommandExecutionException"
+Exception.InnerException2.Message="An error occurred while executing the command definition. See the inner exception for details."
+Exception.InnerException2.Source="EntityFramework"
+Exception.InnerException3.Type="EntityCommandExecutionException"
+Exception.InnerException3.Message="An error occurred while executing the command definition. See the inner exception for details."
+Exception.InnerException3.Source="EntityFramework"
+Exception.StackTrace="   en System.Data.Entity.SqlServer.DefaultSqlExecutionStrategy.Execute[TResult](Func`1 operation)
+   en System.Data.Entity.Core.Objects.ObjectQuery`1.GetResults(Nullable`1 forMergeOption)
+   en System.Data.Entity.Core.Objects.ObjectQuery`1.<System.Collections.Generic.IEnumerable<T>.GetEnumerator>b__31_0()
+   en System.Data.Entity.Internal.LazyEnumerator`1.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.OpcionProvider.ListarOpciones(Int32 UsuarioId) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\OpcionProvider.cs:línea 25"
+
+
+45.236.44.110,1433 ClinicaBancoSangre sa sa$12345
+
+Command
+

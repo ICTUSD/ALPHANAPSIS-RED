@@ -1,0 +1,1118 @@
+﻿@using CLINICA.BancoSangre.Utilitarios;
+@{
+    var PAGESIZE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Grilla.pageSize");
+    var TODOS = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Todos");
+    var SELECCIONE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Seleccione");
+}
+
+<link href='@Url.Content("~/dist/css/bootstrap-multiselect.css")' rel="stylesheet" />
+<script src='@Url.Content("~/dist/js/bootstrap-multiselect.js")'></script>
+
+
+<div id="view_list">
+    <form class="maintenance-list-form user-list-form">
+        <section class="maintenance-hero user-hero" aria-labelledby="userTitle">
+            <div class="maintenance-hero__intro">
+                <nav class="maintenance-breadcrumb" aria-label="Ruta de navegación">
+                    <a href="@Url.Content("~/Mantenimiento/Bienvenido")" title="Ir al inicio">
+                        <i class="fa fa-home" aria-hidden="true"></i>
+                        Inicio
+                    </a>
+                    <span class="maintenance-breadcrumb__separator" aria-hidden="true">/</span>
+                    <a href="@Url.Content("~/Mantenimiento/CentroMantenimiento")" title="Ir al Centro de mantenimiento">Mantenimiento</a>
+                </nav>
+                <h1 id="userTitle">Usuarios</h1>
+            </div>
+
+            <div class="maintenance-hero__controls" aria-label="Filtros del listado de usuarios">
+                <div class="maintenance-filter-grid user-filter-grid">
+                    <div class="maintenance-field">
+                        <label for="ptxtCodigo">Código</label>
+                        <input type="text" placeholder="Ingresa un código" id="ptxtCodigo" maxlength="10" class="form-control" />
+                    </div>
+                    <div class="maintenance-field">
+                        <label for="ptxtNombres">Nombres y/o apellidos</label>
+                        <input type="text" placeholder="Ingresa nombres o apellidos" id="ptxtNombres" maxlength="100" class="form-control" />
+                    </div>
+                    <div class="maintenance-field">
+                        <label for="pddlEspecialidad">Especialidad</label>
+                        <select id="pddlEspecialidad" class="form-control"></select>
+                    </div>
+                    <div class="maintenance-field">
+                        <label for="pddlCargo">Cargo</label>
+                        <select id="pddlCargo" class="form-control"></select>
+                    </div>
+                </div>
+
+                <div class="maintenance-actions user-actions">
+                    <button id="btnConsultar" type="button" class="btn maintenance-btn maintenance-btn--search">
+                        <i class="fa fa-search" aria-hidden="true"></i> Consultar
+                    </button>
+                    <button id="btnLimpiar" type="button" class="btn maintenance-btn maintenance-btn--clear">
+                        <i class="fa fa-eraser" aria-hidden="true"></i> Limpiar
+                    </button>
+                    <a id="lnkAgregar" href="#" title="Agregar usuario" class="add_elements maintenance-btn maintenance-btn--add" role="button">
+                        <i class="fa fa-plus" aria-hidden="true"></i> Agregar
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <div id="alertBox" class="alert faded maintenance-alert" role="alert">&nbsp;</div>
+
+        <section class="maintenance-table-card user-table-card" aria-labelledby="userListTitle">
+            <header class="maintenance-table-card__header user-table-card__header">
+                <div>
+                    <h2 id="userListTitle">Listado de usuarios</h2>
+                    <p>Consulta y administra usuarios, accesos y permisos.</p>
+                </div>
+                <span id="userResultCount" class="donor-result-count" aria-live="polite">0 registros</span>
+            </header>
+            <div class="maintenance-table-card__body user-table-scroll">
+                <table id="tblRegistros" data-row-style="rowStyle" class="table table-striped table-responsive">
+                    <thead>
+                        <tr>
+                            <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="45">#</th>
+                            <th data-formatter="linkFormatter" data-field="Codigo" data-halign="left" data-align="left" data-valign="middle" data-width="105">Código</th>
+                            <th data-field="NombreCompleto" data-align="left" data-halign="left" data-valign="middle" data-width="280">Nombre completo</th>
+                            <th data-field="Especialidad.Nombre" data-align="left" data-halign="left" data-valign="middle" data-width="210">Especialidad</th>
+                            <th data-field="CargoNombre" data-align="left" data-halign="left" data-valign="middle" data-width="190">Cargo</th>
+                            <th data-field="Estado" data-formatter="estadoFormatter" data-align="center" data-halign="center" data-valign="middle" data-width="105">Estado</th>
+                            <th data-field="Estado" data-formatter="Opciones" data-align="center" data-halign="center" data-valign="middle" data-width="350">Opciones</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </section>
+    </form>
+</div>
+
+<form id="frm_registro">
+    <div id="view_register">
+        <div id="vistaRegistro" style="display:inline">
+            <div class="col-sm-12">
+                <div id="alertBoxModal" class="alert faded" role="alert">
+                    &nbsp;
+                </div>
+            </div>
+            <div class="col-sm-5">
+                <div class="form-group">
+                    <label for="txtCodigo">Código <span>(*)</span></label>
+                    <input id="txtCodigo" name="txtCodigo" readonly="readonly" type="text" placeholder="Código" class="form-control solo-numero" maxlength="20" />
+                    <input type="hidden" id="hdfId" />
+                    <input type="hidden" id="hdnCorrelativoId" />
+                </div>
+                <div class="form-group">
+                    <label for="txtUsername">Username <span>(*)</span></label>
+                    <input id="txtUsername" name="txtUsername" type="text" placeholder="Username" class="form-control" maxlength="40" />
+                    <input id="txtUserInterface" name="txtUserInterface" type="hidden" />
+                </div>
+                <div class="form-group">
+                    <label for="txtNombres">Nombres <span>(*)</span></label>
+                    <input id="txtNombres" name="txtNombres" type="text" placeholder="Nombres" class="form-control" maxlength="100" />
+                </div>
+                <div class="form-group">
+                    <label for="txtApellidoPaterno">Apellido Paterno <span>(*)</span></label>
+                    <input id="txtApellidoPaterno" name="txtApellidoPaterno" type="text" placeholder="Apellido Paterno" class="form-control" maxlength="100" />
+                </div>
+                <div class="form-group">
+                    <label for="txtApellidoMaterno">Apellido Materno </label>
+                    <input id="txtApellidoMaterno" name="txtApellidoMaterno" type="text" placeholder="Apellido Materno" class="form-control" maxlength="100" />
+                </div>
+            </div>
+            <div class="col-sm-5">
+                <div class="form-group">
+                    <label for="txtCorreoElectronico">Correo Electrónico <span>(*)</span></label>
+                    <input id="txtCorreoElectronico" name="txtCorreoElectronico" value="" type="text" placeholder="Correo Electrónico" class="form-control" maxlength="100" />
+                </div>
+                @*<div class="form-group">
+            <label for="ddlPerfil">Perfil <span>(*)</span></label><br />
+            <select id="ddlPerfil" name="ddlPerfil" class="form-control" multiple="multiple"></select>
+        </div>*@
+                <div class="form-group">
+                    <label for="ddlCargo">Cargo <span>(*)</span></label>
+                    <select id="ddlCargo" name="ddlCargo" class="form-control"></select>
+                    <input type="hidden" id="hdnCargoId" value="" />
+                </div>
+
+                <div class="form-group">
+                    <label for="ddlEspecialidad">Especialidad <span>(*)</span></label><br />
+                    <select id="ddlEspecialidad" name="ddlEspecialidad" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                    <label for="txtFechaIngreso">Fecha Ingreso <span>(*)</span></label>
+                    <div class='input-group date input_date_time'>
+                        <input type="text" class="form-control pull-right " value='' id="txtFechaIngreso" name="txtFechaIngreso" />
+                        <span class="input-group-addon">
+                            <span class="glyphicon glyphicon-calendar"></span>
+                        </span>
+                    </div>
+                </div>
+                <div class="form-group" id="fecha_cese">
+                    <label for="txtFechaCese">Fecha Cese</label>
+                    <div class='input-group date input_date_time'>
+                        <input type="text" class="form-control pull-right " value='' id="txtFechaCese" name="txtFechaCese" />
+                        <span class="input-group-addon">
+                            <span class="glyphicon glyphicon-calendar"></span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-2">
+                <div class="form-group btn_mod">
+                    <button id="btnGuardar" type="button" class="btn btn-primary" data-loading-text="Procesando...">Guardar</button>
+                </div>
+                <div class="form-group btn_mod">
+                    <button id="btnCancelar" type="button" class="btn btn-danger btn_cancel">Cancelar</button>
+                </div>
+            </div>
+        </div>
+        <div id="vistaOpciones" class="maintenance-permissions-view" style="display:none">
+            <section class="maintenance-permissions-card" aria-labelledby="permissionsTitle">
+                <header class="maintenance-permissions-heading">
+                    <div>
+                        <h3 id="permissionsTitle">Permisos y opciones del usuario</h3>
+                        <p>Selecciona las opciones del sistema que estarán disponibles para este usuario.</p>
+                    </div>
+                    <div class="maintenance-permissions-actions">
+                        <button id="btnCancelarOpciones" type="button" class="btn maintenance-btn maintenance-btn--clear btn_cancel"><i class="fa fa-arrow-left" aria-hidden="true"></i> Cancelar</button>
+                        <button id="btnGrabarOpciones" type="button" class="btn maintenance-btn maintenance-btn--add" data-loading-text="Procesando..."><i class="fa fa-save" aria-hidden="true"></i> Guardar permisos</button>
+                    </div>
+                </header>
+                <div class="maintenance-permissions-toolbar">
+                    <label class="maintenance-permissions-selectall" for="permissionsSelectAll">
+                        <input id="permissionsSelectAll" type="checkbox" />
+                        <span>Seleccionar todos los permisos</span>
+                    </label>
+                    <span id="permissionsSelectionCount" aria-live="polite">0 seleccionados</span>
+                </div>
+                <div id="permissionsGrid" class="maintenance-permissions-grid" aria-live="polite"></div>
+            </section>
+        </div>
+    </div>
+
+</form>
+
+<div class="modal fade password-change-modal" id="myModalEstado" tabindex="-1" role="dialog" data-keyboard="false" data-backdrop="static" aria-labelledby="passwordChangeTitle" aria-describedby="passwordChangeDescription">
+    <div class="modal-dialog password-change-modal__dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header password-change-modal__header">
+                <div class="password-change-modal__heading">
+                    <span class="password-change-modal__icon"><i class="fa fa-key" aria-hidden="true"></i></span>
+                    <div>
+                        <span class="password-change-modal__eyebrow">Seguridad de acceso</span>
+                        <h4 class="modal-title" id="passwordChangeTitle">Cambiar contraseña</h4>
+                        <p id="passwordChangeDescription">Define una nueva contraseña para el usuario seleccionado.</p>
+                    </div>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body password-change-modal__body">
+                <div class="password-change-modal__user">
+                    <span class="password-change-modal__user-icon"><i class="fa fa-user" aria-hidden="true"></i></span>
+                    <div>
+                        <label for="txtUser">Usuario seleccionado</label>
+                        <input type="text" value="" id="txtUser" class="form-control" readonly="readonly" aria-readonly="true" />
+                        <input type="hidden" value="" id="hdnUsuarioSeleccionado" />
+                    </div>
+                </div>
+                <div class="password-change-modal__field">
+                    <label for="txtPassword">Nueva contraseña <span aria-hidden="true">*</span></label>
+                    <div class="input-group password-change-modal__input">
+                        <input type="password" id="txtPassword" class="form-control" value="" autocomplete="new-password" aria-describedby="passwordChangeHint passwordChangeValidation" />
+                        <span class="input-group-btn">
+                            <button type="button" id="btnTogglePassword" class="btn password-change-modal__toggle" aria-label="Mostrar contraseña" aria-pressed="false" title="Mostrar contraseña">
+                                <i class="fa fa-eye" aria-hidden="true"></i><span class="sr-only">Mostrar contraseña</span>
+                            </button>
+                        </span>
+                    </div>
+                    <p id="passwordChangeHint">Usa una contraseña segura que el usuario pueda recordar.</p>
+                    <p id="passwordChangeValidation" class="password-change-modal__validation" role="status" aria-live="polite"></p>
+                </div>
+            </div>
+            <div class="modal-footer password-change-modal__footer">
+                <button type="button" id="btnCerrarModal" class="btn btn-default password-change-modal__cancel" data-dismiss="modal"><i class="fa fa-times" aria-hidden="true"></i><span>Cancelar</span></button>
+                <button type="button" id="btnGrabarModal" class="btn btn-primary password-change-modal__save"><i class="fa fa-floppy-o" aria-hidden="true"></i><span>Guardar contraseña</span></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var $table = $('#tblRegistros');
+    var permisosOpciones = [];
+    var PAGE_URL = '@Url.Content("~/Mantenimiento")';
+    var PAGE_COMMON = '@Url.Content("~/Common")';
+    var PAGESIZE = '@PAGESIZE';
+    var TIPO_CORRELATIVO = '@((int)TipoCorrelativo.USUARIO)';
+    $(function () {
+        //GenerarCodigo();
+        CargarComboCargos();
+        ListarRegistros();
+        ListarRegistrosOpciones();
+        ValidarCampos();
+        CargarComboEspecialidad();
+        $("#btnGuardar").click(Registrar);
+        $("#btnGrabarOpciones").click(GrabarOpcionesUsuario);
+        $(document).on('change', "#permissionsSelectAll", function () {
+            SeleccionarTodosLosPermisos($(this).is(':checked'));
+        });
+
+        $("#btnConsultar").click(function () {
+            MostrarSkeletonUsuarios();
+            $table.bootstrapTable('refresh');
+        });
+        $("#btnLimpiar").click(function () {
+            $("#ptxtCodigo, #ptxtNombres").val("");
+            $("#pddlEspecialidad, #pddlCargo").val("");
+            LimpiarControlesRegistro();
+            //GenerarCodigo();
+            MostrarSkeletonUsuarios();
+            $table.bootstrapTable('refresh');
+        });
+        $("#btnGrabarModal").click(CambiarContrasena);
+        $("#btnTogglePassword").on('click', AlternarVisibilidadContrasena);
+        $("#txtPassword").on('input', ActualizarEstadoContrasena);
+        $("#myModalEstado").on('shown.bs.modal', function () {
+            $("#txtPassword").focus();
+        }).on('hidden.bs.modal', RestablecerModalContrasena);
+    });
+
+    $("#lnkAgregar").click(function (event) {
+        event.preventDefault();
+        $("#hdnCorrelativoId").val('');
+        $("#hdfId").val('');
+        $("#txtCodigo").val('');
+        $("#txtNombres").val('');
+        GenerarCodigo();
+    });
+
+    $(document).on('keyup', "input[type=text]:not(#txtPassword)", function () {
+        $(this).val(function (_, val) {
+            return val.toUpperCase();
+        });
+    });
+
+    function GenerarCodigo() {
+        var data = { tipoCorrelativo: TIPO_CORRELATIVO };
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/GenerarCodigoParametrica",
+            data: JSON.stringify(data),
+            dataType: "json",
+            async: true,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    $("#hdnCorrelativoId").val(dataObject.CorrelativoId);
+                    $("#txtCodigo").val(dataObject.CodigoAutogenerado);
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+            },
+            complete: function (data) {
+            }
+        });
+    }
+    function ListarRegistrosOpciones() {
+        CargarPermisosUsuario();
+    }
+
+    function CargarPermisosUsuario() {
+        AsegurarPanelPermisos();
+        $('#permissionsGrid').html('<p class="maintenance-permissions-empty"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i> Cargando permisos...</p>');
+        $.ajax({
+            url: PAGE_URL + "/ListarOpcionesUsuario",
+            type: 'POST',
+            dataType: 'json',
+            data: {
+                UsuarioId: $("#hdfId").val() == "" ? 0 : $("#hdfId").val(),
+                pageNumber: 1,
+                pageSize: 200,
+                sortOrder: 'asc',
+                sortName: 'Opcion.Etiqueta'
+            }
+        }).done(function (res) {
+            permisosOpciones = (res && res.rows) ? res.rows : [];
+            RenderizarPermisos();
+        }).fail(function () {
+            permisosOpciones = [];
+            $('#permissionsGrid').html('<p class="maintenance-permissions-empty">No fue posible cargar los permisos. Inténtalo nuevamente.</p>');
+        });
+    }
+
+    function AsegurarPanelPermisos() {
+        if ($('#permissionsGrid').length) return;
+        var $tarjeta = $('#vistaOpciones .maintenance-permissions-card');
+        if (!$tarjeta.length) return;
+        $tarjeta.append(
+            '<div class="maintenance-permissions-toolbar">' +
+                '<label class="maintenance-permissions-selectall" for="permissionsSelectAll">' +
+                    '<input id="permissionsSelectAll" type="checkbox" />' +
+                    '<span>Seleccionar todos los permisos</span>' +
+                '</label>' +
+                '<span id="permissionsSelectionCount" aria-live="polite">0 seleccionados</span>' +
+            '</div>' +
+            '<div id="permissionsGrid" class="maintenance-permissions-grid" aria-live="polite"></div>'
+        );
+    }
+
+    function ObtenerGrupoPermiso(etiqueta) {
+        var texto = (etiqueta || '').toLowerCase();
+        if (/mantenimiento|cargo|consultorio|especialidad|estado civil|servicios|médico|medico|usuario|institución|institucion|procedencia/.test(texto)) return 'Organización y atención';
+        if (/factor|frecuencia|grupo|tipo documento|tipo donación|tipo donacion|tipo filiación|tipo filiacion|tipo instrucción|tipo instruccion|tipo postulante|tipo reposición|tipo reposicion|condición postulante|serología|serologia/.test(texto)) return 'Datos del donante';
+        if (/receptor|donantes por receptor|receptor transfusiones|receptor reposición|receptor reposicion/.test(texto)) return 'Receptores y compatibilidad';
+        if (/extracción|extraccion|fraccionamiento|almacenamiento|tamizaje|hemocomponente|entrega h|eliminar h|reingreso h|ingreso|egreso|unidades|muestras|reactividad|eliminación|eliminacion|impresión|impresion/.test(texto)) return 'Procesos de hemocomponentes';
+        if (/reporte|estadística|estadistica|trazabilidad|consulta donantes|postulante adm|postulante nueva/.test(texto)) return 'Consultas, trazabilidad y reportes';
+        return 'Otras opciones';
+    }
+
+    function EscapePermiso(valor) {
+        return String(valor == null ? '' : valor)
+            .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function RenderizarPermisos() {
+        var grupos = {}, orden = [
+            'Organización y atención', 'Datos del donante', 'Receptores y compatibilidad',
+            'Procesos de hemocomponentes', 'Consultas, trazabilidad y reportes', 'Otras opciones'
+        ];
+        $.each(permisosOpciones, function (_, item) {
+            var opcion = item.Opcion || {};
+            var grupo = ObtenerGrupoPermiso(opcion.Etiqueta);
+            (grupos[grupo] = grupos[grupo] || []).push(item);
+        });
+
+        var html = '';
+        $.each(orden, function (_, nombreGrupo) {
+            var items = grupos[nombreGrupo];
+            if (!items || !items.length) return;
+            html += '<section class="maintenance-permission-group"><h4>' + EscapePermiso(nombreGrupo) + '<small>' + items.length + ' opciones</small></h4><div class="maintenance-permission-group__items">';
+            $.each(items, function (index, item) {
+                var opcion = item.Opcion || {}, id = opcion.OpcionId, marcado = item.State === true ? ' checked="checked"' : '';
+                html += '<label class="maintenance-permission-option" for="permission-' + id + '"><input id="permission-' + id + '" type="checkbox" data-permission-id="' + id + '"' + marcado + ' /><span class="maintenance-permission-option__check"><i class="fa fa-check" aria-hidden="true"></i></span><span class="maintenance-permission-option__label">' + EscapePermiso(opcion.Etiqueta) + '</span></label>';
+            });
+            html += '</div></section>';
+        });
+        $('#permissionsGrid').html(html || '<p class="maintenance-permissions-empty">No hay permisos configurados.</p>');
+        $('#permissionsGrid input[type=checkbox]').off('change.permissions').on('change.permissions', function () {
+            CambiarPermiso($(this).data('permission-id'), this.checked);
+        });
+        ActualizarEstadoPermisos();
+    }
+
+    function CambiarPermiso(opcionId, seleccionado) {
+        $.each(permisosOpciones, function (_, fila) {
+            if (fila.Opcion && String(fila.Opcion.OpcionId) === String(opcionId)) fila.State = seleccionado;
+        });
+        ActualizarEstadoPermisos();
+    }
+
+    function SeleccionarTodosLosPermisos(seleccionado) {
+        $.each(permisosOpciones, function (_, fila) { fila.State = seleccionado; });
+        $('#permissionsGrid input[type=checkbox]').prop('checked', seleccionado);
+        ActualizarEstadoPermisos();
+    }
+
+    function ActualizarEstadoPermisos() {
+        var seleccionados = $.grep(permisosOpciones, function (fila) { return fila.State === true; }).length;
+        var total = permisosOpciones.length;
+        $('#permissionsSelectionCount').text(seleccionados + (seleccionados === 1 ? ' seleccionado' : ' seleccionados'));
+        $('#permissionsSelectAll').prop('checked', total > 0 && seleccionados === total).prop('indeterminate', seleccionados > 0 && seleccionados < total);
+        $('#permissionsGrid input[type=checkbox]').each(function () {
+            var id = $(this).data('permission-id');
+            var activo = $.grep(permisosOpciones, function (fila) {
+                return fila.Opcion && String(fila.Opcion.OpcionId) === String(id) && fila.State === true;
+            }).length > 0;
+            $(this).prop('checked', activo);
+        });
+    }
+
+    function ListarRegistros() {
+        $table.bootstrapTable({
+            url: PAGE_URL + "/ListarUsuarios",
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            pageList: [10, 25, 50, 100],
+            sortName: 'ApellidoPaterno',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    codigo: $("#ptxtCodigo").val() == "" ? null : $("#ptxtCodigo").val(),
+                    nombres: $("#ptxtNombres").val() == "" ? null : $("#ptxtNombres").val(),
+                    idEspecialidad: $("#pddlEspecialidad").val() == "" || $("#pddlEspecialidad").val() == null ? null : $("#pddlEspecialidad").val(),
+                    idCargo: $("#pddlCargo").val() == "" || $("#pddlCargo").val() == null ? null : $("#pddlCargo").val(),
+                    estado: null,
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                var total = res && typeof res.total !== "undefined" ? res.total : 0;
+                $("#userResultCount").text(total + (total === 1 ? " registro" : " registros"));
+                return res;
+            }
+        });
+        MostrarSkeletonUsuarios();
+    }
+
+    function MostrarSkeletonUsuarios() {
+        if (window.AlphanapsisTableSkeleton) {
+            window.AlphanapsisTableSkeleton.show("#tblRegistros");
+        }
+    }
+
+    function linkFormatter(value, row, index) {
+
+        return String.Format('<a class="editable editable-click" href="javascript:IrModificarRegistro({0})" title="{1}">{1}</a>',
+                                row.UsuarioId, value == null ? "" : value);
+
+    }
+    function estadoFormatter(value, row, index) {
+        var texto = value == null ? "" : value.toString();
+        var activo = row.FlagActivo === true || texto.toLowerCase() === "activo";
+        var clase = activo ? "maintenance-status--active" : "maintenance-status--inactive";
+        return '<span class="maintenance-status ' + clase + '">' + (activo ? "Activo" : "Inactivo") + '</span>';
+    }
+    function IrModificarRegistro(id) {
+        LimpiarControlesRegistro();
+
+        var params = {
+            id: id,
+        };
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ObtenerUsuario",
+            dataType: "json",
+            data: JSON.stringify(params),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+
+                    data = dataObject;
+
+                    if (data != null) {
+                        $("#hdfId").val(data.UsuarioId);
+
+                        $("#txtUsername").val(data.Username);
+                        $("#txtUserInterface").val(data.UsuarioInterface);
+                        $("#txtNombres").val(data.Nombres);
+                        $("#txtApellidoPaterno").val(data.ApellidoPaterno);
+                        $("#txtApellidoMaterno").val(data.ApellidoMaterno);
+                        $("#txtCodigo").val(data.Codigo);
+                        $("#txtCorreoElectronico").val(data.CorreoElectronico);
+                        $("#ddlCargo").val(data.CargoId);
+                        $("#hdnCargoId").val(data.CargoId);
+                        $("#txtFechaIngreso").val(data.FechaIngresoStr);
+                        $("#txtFechaCese").val(data.FechaCeseStr);
+                        $('#ddlPerfil option').each(function () {
+                            if ($.inArray(parseInt($(this).val()), data.ListaIdsPerfiles) != -1) {
+                                $(this).prop('selected', true);
+                            }
+                        })
+                        $('#ddlPerfil').multiselect('refresh');
+                        $('#ddlEspecialidad').val(data.EspecialidadId);
+                        $("#fecha_cese").show();
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+                $("#vistaRegistro").css("display", "inline");
+                $("#vistaOpciones").css("display", "none");
+                irRegistro();
+            }
+        });
+    }
+
+
+    function CargarComboEspecialidad() {
+        var comboFormulario;
+        var comboFiltro;
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarEspecialidad",
+            dataType: "json",
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+
+                        comboFormulario = $("#ddlEspecialidad");
+                        comboFormulario.html('');
+                        comboFormulario.append($("<option />").val("").text('@SELECCIONE'));
+                        comboFiltro = $("#pddlEspecialidad");
+                        comboFiltro.html('');
+                        comboFiltro.append($("<option />").val("").text('@TODOS'));
+
+                        $.each(data, function () {
+                            comboFormulario.append($("<option />").val(this.EspecialidadId).text(this.Nombre));
+                            comboFiltro.append($("<option />").val(this.EspecialidadId).text(this.Nombre));
+                        });
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            },
+            complete: function () {
+
+            }
+        });
+    }
+
+    function CargarComboCargos() {
+        var comboFormulario = $("#ddlCargo");
+        var comboBusqueda = $("#pddlCargo");
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarCargos",
+            dataType: "json",
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        comboFormulario.html('');
+                        comboBusqueda.html('');
+                        comboFormulario.append($("<option />").val("").text('@SELECCIONE'));
+                        comboBusqueda.append($("<option />").val("").text('@TODOS'));
+
+                        $.each(data, function () {
+                            comboFormulario.append($("<option />").val(this.CargoId).text(this.Nombre));
+                            comboBusqueda.append($("<option />").val(this.CargoId).text(this.Nombre));
+                        });
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+
+    function ValidarCodigoUsuario() {
+        var rpta = true;
+        var params = {
+            codigo: $("#txtCodigo").val(),
+            idUsuario: $("#hdfId").val() == "" ? 0 : parseInt($("#hdfId").val(), 10)
+        };
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ValidarCodigoUsuario",
+            dataType: "json",
+            data: JSON.stringify(params),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+
+                    rpta = dataObject;
+                }
+            },
+
+            async: false
+        });
+        return !rpta;
+    }
+    function ValidarCorreoUsuario() {
+        var rpta = true;
+        var params = {
+            correo: $("#txtCorreoElectronico").val(),
+            idUsuario: $("#hdfId").val() == "" ? 0 : parseInt($("#hdfId").val(), 10)
+        };
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ValidarCorreoUsuario",
+            dataType: "json",
+            data: JSON.stringify(params),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+
+                    rpta = dataObject;
+                }
+            },
+
+            async: false
+        });
+        return !rpta;
+    }
+    function ValidarUserName() {
+        var rpta = true;
+        var params = {
+            username: $("#txtUsername").val(),
+            idUsuario: $("#hdfId").val() == "" ? 0 : parseInt($("#hdfId").val(), 10)
+        };
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ValidarUserName",
+            dataType: "json",
+            data: JSON.stringify(params),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+
+                    rpta = dataObject;
+                }
+            },
+
+            async: false
+        });
+        return !rpta;
+    }
+    function compararfechas() {
+        var fechaInicial = $("#txtFechaIngreso").val();
+        var fechaFinal = $("#txtFechaCese").val();
+        if (fechaFinal != "" || fechaFinal != null) {
+            if (validate_fechaMayorQue(fechaInicial, fechaFinal)) {
+                return true;
+            } else {
+                return false;
+            }
+        }
+
+    }
+    function ValidarCampos() {
+
+        $.validator.addMethod("codigoCheck", function (value, element) {
+            return ValidarCodigoUsuario();
+        });
+
+        $.validator.addMethod("userCheck", function (value, element) {
+            return ValidarUserName();
+        });
+
+        $.validator.addMethod("correoCheck", function (value, element) {
+            return ValidarCorreoUsuario();
+        });
+
+        $.validator.addMethod("fechaCheck", function (value, element) {
+            return compararfechas();
+        });
+
+        $.validator.addMethod("email", function (value, element) {
+
+            if (value != "") {
+
+                var pattern = patronEmail;
+                return pattern.test(value);
+            }
+
+            return true;
+        });
+
+        $("#frm_registro").validate({
+            ignore: ".ignore",
+            errorClass: "my-error-class",
+            validClass: "my-valid-class",
+            rules: {
+                //FORMULARIO REGISTRO
+                txtCodigo: {
+                    required: true,
+                    minlength: 3,
+                    maxlength: $("#txtCodigo").prop("maxlength"),
+                    codigoCheck: true
+                },
+                txtUsername: {
+                    required: true,
+                    minlength: 3,
+                    maxlength: $("#txtUsername").prop("maxlength"),
+                    userCheck: true
+                },
+                txtNombres: {
+                    required: true,
+                    minlength: 2,
+                    maxlength: $("#txtNombres").prop("maxlength")
+                },
+                txtApellidoPaterno: {
+                    required: true,
+                    minlength: 2,
+                    maxlength: $("#txtApellidoPaterno").prop("maxlength")
+                },
+                txtApellidoMaterno: {
+                    minlength: 2,
+                    maxlength: $("#txtApellidoMaterno").prop("maxlength")
+                },
+                txtCorreoElectronico: {
+                    email: true,
+                    required: true,
+                    minlength: 4,
+                    maxlength: $("#txtCorreoElectronico").prop("maxlength"),
+                    correoCheck: true
+                },
+                txtFechaIngreso: {
+                    required: true
+                },
+                txtFechaCese: {
+                    fechaCheck: true
+                },
+                ddlCargo: {
+                    required: true
+                },
+                ddlPerfil: {
+                    required: true
+                },
+                ddlEspecialidad: {
+                    required: true
+                }
+            },
+            messages: {
+                txtCodigo: {
+                    required: "Debes ingresar el Código del Usuario.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres."),
+                    codigoCheck: "El Código del Usuario ingresado ya existe.",
+                },
+                txtUsername: {
+                    required: "Debes ingresar el Username del Usuario.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres."),
+                    userCheck: "Este Username ya está siendo utilizado.",
+                },
+                txtNombres: {
+                    required: "Debes ingresar los Nombres del Usuario.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                },
+                txtApellidoPaterno: {
+                    required: "Debes ingresar el Apellido Paterno del Usuario.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                },
+                txtApellidoMaterno: {
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                },
+                txtCorreoElectronico: {
+                    email: "El Correo Electrónico ingresado no tiene el formato correcto.",
+                    required: "Debes ingresar el Correo Electrónico del Usuario.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres."),
+                    correoCheck: "El correo de Usuario ingresado ya existe.",
+                },
+                txtFechaIngreso: {
+                    required: "Debes seleccionar una fecha de ingreso."
+                },
+                txtFechaCese: {
+                    fechaCheck: "La fecha de cese debe ser superior a la fecha de ingreso"
+                },
+                ddlCargo: {
+                    required: "Debes seleccionar el Cargo del Usuario."
+                },
+                ddlEspecialidad: {
+                    required: "Debes seleccionar por lo menos una Especialidad para el Usuario."
+                }
+            },
+
+        });
+    }
+
+    function Registrar() {
+        LimpiarAlerta("alertBoxModal");
+        if ($("#frm_registro").valid()) {
+            GrabarDatos();
+        }
+    }
+    function GrabarOpcionesUsuario() {
+        var listaOpciones = [];
+        $(permisosOpciones).each(function (index, option) {
+            if (option.State === true && option.Opcion) {
+                listaOpciones.push(option.Opcion.OpcionId);
+            }
+        });
+        //$("#hdfId").val(id);
+        var $btn = $("#btnGrabarOpciones");
+        $btn.button('loading');
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL + "/RegistrarOpcionUsuario",
+            dataType: "json",
+            data: JSON.stringify({
+                listaOpciones: listaOpciones,
+                UsuarioId: $("#hdfId").val()
+            }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    IrListado();
+                    MostrarAlerta("alertBox", "alert-success", "Se registró con éxito el Usuario.")
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+                $btn.button('reset');
+            }
+        });
+
+    }
+    function GrabarDatos() {
+        var $btn = $("#btnGuardar");
+        $btn.button('loading');
+
+        var objRegistro = {};
+        objRegistro.UsuarioId = $("#hdfId").val() == "" ? 0 : parseInt($("#hdfId").val(), 10);
+        objRegistro.Codigo = $("#txtCodigo").val();
+        objRegistro.CorrelativoId = $("#hdnCorrelativoId").val();
+        objRegistro.Username = $("#txtUsername").val().trim();
+        objRegistro.UsuarioInterface = $("#txtUserInterface").val() || objRegistro.Username;
+        objRegistro.Nombres = $("#txtNombres").val().trim();
+        objRegistro.ApellidoPaterno = $("#txtApellidoPaterno").val().trim();
+        objRegistro.ApellidoMaterno = $("#txtApellidoMaterno").val().trim();
+        objRegistro.CorreoElectronico = $("#txtCorreoElectronico").val().trim();
+        objRegistro.FechaIngreso = toDate($("#txtFechaIngreso").val());
+        objRegistro.FechaCese = $("#txtFechaCese").val() == "" ? null : toDate($("#txtFechaCese").val());
+        objRegistro.CargoId = $("#ddlCargo").val();
+        objRegistro.EspecialidadId = $("#ddlEspecialidad").val();
+
+        //var idsPerfiles = [];
+        //var perfilesSeleccionados = $('#ddlPerfil option:selected');
+        //$(perfilesSeleccionados).each(function (index, option) {
+        //    idsPerfiles.push(option.value)
+        //});
+
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL + "/RegistrarUsuario",
+            dataType: "json",
+            data: JSON.stringify({
+                objUsuario: objRegistro
+            }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    $("#btnCargaMasiva").show();
+                    IrListado();
+                    //GenerarCodigo();
+                    if (objRegistro.UsuarioId == 0) {
+                        MostrarAlerta("alertBox", "alert-success", "Se registró con éxito el Usuario.")
+                    } else {
+                        MostrarAlerta("alertBox", "alert-success", "Se modificó con éxito el Usuario.")
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+                $btn.button('reset');
+            }
+        });
+    }
+
+    function IrListado() {
+        irListado();
+        $table.bootstrapTable('refresh');
+        LimpiarControlesRegistro();
+    }
+    function LimpiarControlesRegistro() {
+        LimpiarAlerta("alertBoxModal");
+        $("#view_register input[type=text]").val("");
+        $("#view_register input[type=hidden]").val("");
+        $("#view_register textarea").val("");
+        $("#view_register select").val("");
+        $("#view_register input[type=checkbox]").prop("checked", false);
+        $("#view_register input[type=checkbox]").parent().removeClass("checked");
+
+        $('#ddlPerfil option:selected').each(function () {
+            $(this).prop('selected', false);
+        })
+        $('#ddlPerfil').multiselect('refresh');
+        $("#frm_registro").validate().resetForm();
+        $("#hdnCargoId").val("");
+    }
+
+    function ModalCambiarContrasena(UsuarioId, Username) {
+        $("#hdnUsuarioSeleccionado").val(UsuarioId);
+        $("#txtUser").val(Username);
+        RestablecerModalContrasena();
+        $("#myModalEstado").modal();
+    }
+
+    function RestablecerModalContrasena() {
+        var $password = $("#txtPassword"), $toggle = $("#btnTogglePassword");
+        $password.val("").attr('type', 'password').removeClass('is-invalid is-valid');
+        $toggle.attr('aria-label', 'Mostrar contraseña').attr('title', 'Mostrar contraseña').attr('aria-pressed', 'false');
+        $toggle.find('i').removeClass('fa-eye-slash').addClass('fa-eye');
+        $toggle.find('.sr-only').text('Mostrar contraseña');
+        $("#passwordChangeValidation").removeClass('is-error is-success').empty();
+    }
+
+    function AlternarVisibilidadContrasena() {
+        var $password = $("#txtPassword"), $toggle = $(this), mostrar = $password.attr('type') === 'password', texto = mostrar ? 'Ocultar contraseña' : 'Mostrar contraseña';
+        $password.attr('type', mostrar ? 'text' : 'password').focus();
+        $toggle.attr('aria-label', texto).attr('title', texto).attr('aria-pressed', mostrar ? 'true' : 'false');
+        $toggle.find('i').toggleClass('fa-eye', !mostrar).toggleClass('fa-eye-slash', mostrar);
+        $toggle.find('.sr-only').text(texto);
+    }
+
+    function ActualizarEstadoContrasena() {
+        var $password = $("#txtPassword"), $validation = $("#passwordChangeValidation"), tieneClave = $.trim($password.val()).length > 0;
+        $password.toggleClass('is-valid', tieneClave).removeClass('is-invalid');
+        $validation.toggleClass('is-success', tieneClave).removeClass('is-error').text(tieneClave ? 'Contraseña lista para guardar.' : '');
+    }
+
+    function Opciones(value, row, index) {
+        var activo = row.FlagActivo === true;
+        var accionEstado = activo ? "Desactivar" : "Activar";
+        var claseEstado = activo ? "maintenance-row-action--deactivate" : "maintenance-row-action--activate";
+        var iconoEstado = activo ? "fa-power-off" : "fa-check";
+        var username = (row.Username || "")
+            .replace(/\\/g, "\\\\")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/'/g, "&#39;")
+            .replace(/\"/g, "\\&quot;");
+        var password = String.Format("<a href='javascript:ModalCambiarContrasena({0},\"{1}\");' class='maintenance-row-action maintenance-row-action--password' title='Cambiar clave' aria-label='Cambiar clave'><i class='fa fa-key' aria-hidden='true'></i><span>Cambiar clave</span></a>", row.UsuarioId, username);
+        var estado = String.Format("<a href='javascript:CambiarEstado({0}, {1});' class='maintenance-row-action {2}' title='{3} registro' aria-label='{3} registro'><i class='fa {4}' aria-hidden='true'></i><span>{3}</span></a>", row.UsuarioId, row.FlagActivo, claseEstado, accionEstado, iconoEstado);
+        var eliminar = String.Format("<a href='javascript:EliminarRegistro({0});' class='maintenance-row-action maintenance-row-action--delete' title='Eliminar registro' aria-label='Eliminar registro'><i class='fa fa-trash-o' aria-hidden='true'></i><span>Eliminar</span></a>", row.UsuarioId);
+        var configurar = String.Format("<a href='javascript:ConfigurarRegistro({0});' class='maintenance-row-action maintenance-row-action--configure' title='Configurar permisos' aria-label='Configurar permisos'><i class='fa fa-cog' aria-hidden='true'></i><span>Permisos</span></a>", row.UsuarioId);
+
+        return "<div class='maintenance-row-actions'>" + password + estado + eliminar + configurar + "</div>";
+    }
+
+    function ConfigurarRegistro(id) {
+        $("#hdfId").val(id);
+        $("#vistaRegistro").css("display", "none");
+        $("#vistaOpciones").css("display", "inline");
+        AsegurarPanelPermisos();
+        CargarPermisosUsuario();
+        irRegistro();
+    }
+    function EliminarRegistro(id) {
+        bootbox.setLocale("es");
+        bootbox.confirm("¿Estás seguro que deseas <strong>eliminar</strong> el registro seleccionado?", function (result) {
+            if (result) {
+                var params = {
+                    id: id
+                };
+                $.ajax({
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    url: PAGE_URL + "/EliminarUsuario",
+                    dataType: "json",
+                    data: JSON.stringify(params),
+                    success: function (dataObject, textStatus) {
+                        if (textStatus == "success") {
+                            var result = dataObject;
+                            if (result) {
+                                $("#btnCargaMasiva").focus();
+                                MostrarAlerta("alertBox", "alert-success", String.Format("Se eliminó con éxito el registro."));
+                                $table.bootstrapTable('refresh');
+                            } else {
+                                $("#btnCargaMasiva").focus();
+                                MostrarAlerta("alertBox", "alert-danger", String.Format("<strong>Error!</strong> No está permitido eliminar al usuario en sesión."));
+                            }
+                        }
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                        var error = JSON.parse(xhr.responseText);
+                        MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+                    },
+                    complete: function (data) {
+                    }
+                });
+            }
+        });
+    }
+    function CambiarEstado(id, estado) {
+        bootbox.setLocale("es");
+        var msg = "";
+        if (estado == false) {
+            msg = String.Format("¿Estás seguro que deseas <strong>{0}</strong> el registro seleccionado? <br> *Deberás indicar la fecha de ingreso nuevamente.", estado ? "desactivar" : "activar");
+        }
+        if (estado == true) {
+            msg = String.Format("¿Estás seguro que deseas <strong>{0}</strong> el registro seleccionado? <br> *La fecha de <b>cese</b> será igual a la fecha <b>actual</b>", estado ? "desactivar" : "activar");
+        }
+        bootbox.confirm(msg, function (result) {
+            if (result) {
+                var params = {
+                    id: id,
+                    estado: !estado
+                };
+                $.ajax({
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    url: PAGE_URL + "/CambiarEstado",
+                    dataType: "json",
+                    data: JSON.stringify(params),
+                    success: function (dataObject, textStatus) {
+                        if (textStatus == "success") {
+                            MostrarAlerta("alertBox", "alert-success", String.Format("Se cambió con éxito el estado del registro."));
+                            $table.bootstrapTable('refresh');
+                        }
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                        var error = JSON.parse(xhr.responseText);
+                        MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+                    },
+                    complete: function (data) {
+                    }
+                });
+            }
+        });
+    }
+
+    function CambiarContrasena() {
+
+        if ($.trim($("#txtPassword").val()) == "") {
+            $("#txtPassword").addClass('is-invalid').focus();
+            $("#passwordChangeValidation").removeClass('is-success').addClass('is-error').text('Ingresa la nueva contraseña para continuar.');
+        } else {
+            bootbox.setLocale("es");
+            var msg = String.Format("¿Estás seguro que deseas cambiar la contraseña del usuario");
+            bootbox.confirm(msg, function (result) {
+                if (result) {
+                    var params = {
+                        id: $("#hdnUsuarioSeleccionado").val(),
+                        password: $("#txtPassword").val()
+                    };
+                    $.ajax({
+                        type: 'POST',
+                        contentType: 'application/json; charset=utf-8',
+                        url: PAGE_URL + "/CambiarContrasena",
+                        dataType: "json",
+                        data: JSON.stringify(params),
+                        success: function (dataObject, textStatus) {
+                            if (textStatus == "success") {
+                                $('#myModalEstado').modal('toggle');
+                                MostrarAlerta("alertBox", "alert-success", String.Format("Se cambió con éxito el password del usuario."));
+                                $table.bootstrapTable('refresh');
+                            }
+                        },
+                        error: function (xhr, ajaxOptions, thrownError) {
+                            var error = JSON.parse(xhr.responseText);
+                            MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+                        },
+                        complete: function (data) {
+                        }
+                    });
+                }
+            });
+
+
+        }
+
+    }
+</script>

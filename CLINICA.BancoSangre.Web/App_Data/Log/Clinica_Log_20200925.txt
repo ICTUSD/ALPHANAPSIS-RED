@@ -1,0 +1,44 @@
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Object reference not set to an instance of an object."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   at CLINICA.BancoSangre.Servicios.Bussiness.AlmacenHemocomponenteProvider.RegistrarHemoMovAlmacen(AlmacenRegistro almacenRegistro) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\AlmacenHemocomponenteProvider.cs:line 30"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Object reference not set to an instance of an object."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   at CLINICA.BancoSangre.Servicios.Bussiness.AlmacenHemocomponenteProvider.RegistrarHemoMovAlmacen(AlmacenRegistro almacenRegistro) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\AlmacenHemocomponenteProvider.cs:line 30"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Object reference not set to an instance of an object."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   at CLINICA.BancoSangre.Servicios.Bussiness.AlmacenHemocomponenteProvider.RegistrarHemoMovAlmacen(AlmacenRegistro almacenRegistro) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\AlmacenHemocomponenteProvider.cs:line 30"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Object reference not set to an instance of an object."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   at CLINICA.BancoSangre.Servicios.Bussiness.AlmacenHemocomponenteProvider.RegistrarHemoMovAlmacen(AlmacenRegistro almacenRegistro) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\AlmacenHemocomponenteProvider.cs:line 30"
+
+

@@ -1,0 +1,111 @@
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="DbUpdateException"
+Exception.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="UpdateException"
+Exception.InnerException1.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException1.Source="EntityFramework"
+Exception.InnerException2.Type="UpdateException"
+Exception.InnerException2.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException2.Source="EntityFramework"
+Exception.StackTrace="   at System.Data.Entity.Internal.InternalContext.SaveChanges()
+   at CLINICA.BancoSangre.Servicios.Bussiness.OpcionProvider.RegistrarOpcionUsuario(List`1 listaOpciones, Int32 UsuarioId, String usuarioActual) in C:\Work\USD\Projects\AlphanapsisRed\AlphanapsisHD\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\OpcionProvider.cs:line 83"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="DbUpdateException"
+Exception.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="UpdateException"
+Exception.InnerException1.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException1.Source="EntityFramework"
+Exception.InnerException2.Type="UpdateException"
+Exception.InnerException2.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException2.Source="EntityFramework"
+Exception.StackTrace="   at System.Data.Entity.Internal.InternalContext.SaveChanges()
+   at CLINICA.BancoSangre.Datos.EfRepositorio`1.Insert(T entity) in C:\Work\USD\Projects\AlphanapsisRed\AlphanapsisHD\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Datos\EfRepositorio.cs:line 35
+   at CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulante(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) in C:\Work\USD\Projects\AlphanapsisRed\AlphanapsisHD\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:line 307"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="DbUpdateException"
+Exception.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="UpdateException"
+Exception.InnerException1.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException1.Source="EntityFramework"
+Exception.InnerException2.Type="UpdateException"
+Exception.InnerException2.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException2.Source="EntityFramework"
+Exception.StackTrace="   at System.Data.Entity.Internal.InternalContext.SaveChanges()
+   at CLINICA.BancoSangre.Datos.EfRepositorio`1.Update(T entity) in C:\Work\USD\Projects\AlphanapsisRed\AlphanapsisHD\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Datos\EfRepositorio.cs:line 58
+   at CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulante(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) in C:\Work\USD\Projects\AlphanapsisRed\AlphanapsisHD\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:line 399"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NotSupportedException"
+Exception.Message="The specified type member 'NroLote' is not supported in LINQ to Entities. Only initializers, entity members, and entity navigation properties are supported."
+Exception.Source="EntityFramework"
+Exception.StackTrace="   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.MemberAccessTranslator.TypedTranslate(ExpressionConverter parent, MemberExpression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.TranslateExpression(Expression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.EqualsTranslator.TypedTranslate(ExpressionConverter parent, BinaryExpression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.TranslateExpression(Expression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.BinaryTranslator.TypedTranslate(ExpressionConverter parent, BinaryExpression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.TranslateExpression(Expression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.BinaryTranslator.TypedTranslate(ExpressionConverter parent, BinaryExpression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.TranslateExpression(Expression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.BinaryTranslator.TypedTranslate(ExpressionConverter parent, BinaryExpression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.TranslateExpression(Expression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.BinaryTranslator.TypedTranslate(ExpressionConverter parent, BinaryExpression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.TranslateExpression(Expression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.BinaryTranslator.TypedTranslate(ExpressionConverter parent, BinaryExpression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.TranslateExpression(Expression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.BinaryTranslator.TypedTranslate(ExpressionConverter parent, BinaryExpression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.TranslateExpression(Expression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.BinaryTranslator.TypedTranslate(ExpressionConverter parent, BinaryExpression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.TranslateExpression(Expression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.BinaryTranslator.TypedTranslate(ExpressionConverter parent, BinaryExpression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.TranslateExpression(Expression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.TranslateLambda(LambdaExpression lambda, DbExpression input)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.MethodCallTranslator.OneLambdaTranslator.Translate(ExpressionConverter parent, MethodCallExpression call, DbExpression& source, DbExpressionBinding& sourceBinding, DbExpression& lambda)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.MethodCallTranslator.OneLambdaTranslator.Translate(ExpressionConverter parent, MethodCallExpression call)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.MethodCallTranslator.TypedTranslate(ExpressionConverter parent, MethodCallExpression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.TranslateExpression(Expression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.MethodCallTranslator.OneLambdaTranslator.Translate(ExpressionConverter parent, MethodCallExpression call, DbExpression& source, DbExpressionBinding& sourceBinding, DbExpression& lambda)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.MethodCallTranslator.OneLambdaTranslator.Translate(ExpressionConverter parent, MethodCallExpression call)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.MethodCallTranslator.TypedTranslate(ExpressionConverter parent, MethodCallExpression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.TranslateExpression(Expression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.MethodCallTranslator.OneLambdaTranslator.Translate(ExpressionConverter parent, MethodCallExpression call, DbExpression& source, DbExpressionBinding& sourceBinding, DbExpression& lambda)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.MethodCallTranslator.SelectTranslator.Translate(ExpressionConverter parent, MethodCallExpression call)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.MethodCallTranslator.TypedTranslate(ExpressionConverter parent, MethodCallExpression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.TranslateExpression(Expression linq)
+   at System.Data.Entity.Core.Objects.ELinq.ExpressionConverter.Convert()
+   at System.Data.Entity.Core.Objects.ELinq.ELinqQueryState.GetExecutionPlan(Nullable`1 forMergeOption)
+   at System.Data.Entity.Core.Objects.ObjectQuery`1.<>c__DisplayClass7.<GetResults>b__6()
+   at System.Data.Entity.Core.Objects.ObjectContext.ExecuteInTransaction[T](Func`1 func, IDbExecutionStrategy executionStrategy, Boolean startLocalTransaction, Boolean releaseConnectionOnSuccess)
+   at System.Data.Entity.Core.Objects.ObjectQuery`1.<>c__DisplayClass7.<GetResults>b__5()
+   at System.Data.Entity.SqlServer.DefaultSqlExecutionStrategy.Execute[TResult](Func`1 operation)
+   at System.Data.Entity.Core.Objects.ObjectQuery`1.GetResults(Nullable`1 forMergeOption)
+   at System.Data.Entity.Core.Objects.ObjectQuery`1.<System.Collections.Generic.IEnumerable<T>.GetEnumerator>b__0()
+   at System.Data.Entity.Internal.LazyEnumerator`1.MoveNext()
+   at System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   at System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   at CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ObtenerHemoSalida(Nullable`1 anio, String nroBolsa) in C:\Work\USD\Projects\AlphanapsisRed\AlphanapsisHD\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:line 1991"
+
+

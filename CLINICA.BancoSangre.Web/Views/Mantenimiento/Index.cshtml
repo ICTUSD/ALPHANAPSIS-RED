@@ -1,0 +1,211 @@
+﻿
+@{
+    ViewBag.Title = "Centro de mantenimiento";
+
+    var catalogos = new[]
+    {
+        new { Grupo = "Organización y atención", Clave = "Usuario", Titulo = "Usuarios", Descripcion = "Accesos y perfiles", Icono = "fa-user", Ruta = "~/Mantenimiento/Usuario" },
+        new { Grupo = "Organización y atención", Clave = "Cargo", Titulo = "Cargos", Descripcion = "Roles del personal", Icono = "fa-briefcase", Ruta = "~/Mantenimiento/Cargo" },
+        new { Grupo = "Organización y atención", Clave = "Consultorio", Titulo = "Consultorios", Descripcion = "Puntos de atención", Icono = "fa-building-o", Ruta = "~/Mantenimiento/Consultorio" },
+        new { Grupo = "Organización y atención", Clave = "Especialidad", Titulo = "Especialidades", Descripcion = "Áreas clínicas", Icono = "fa-stethoscope", Ruta = "~/Mantenimiento/Especialidad" },
+        new { Grupo = "Organización y atención", Clave = "Servicios", Titulo = "Servicios", Descripcion = "Servicios asistenciales", Icono = "fa-medkit", Ruta = "~/Mantenimiento/Servicios" },
+        new { Grupo = "Organización y atención", Clave = "Medico", Titulo = "Médicos", Descripcion = "Profesionales registrados", Icono = "fa-user-md", Ruta = "~/Mantenimiento/Medico" },
+        new { Grupo = "Organización y atención", Clave = "Institucion", Titulo = "Instituciones", Descripcion = "Entidades vinculadas", Icono = "fa-university", Ruta = "~/Mantenimiento/Institucion" },
+
+        new { Grupo = "Datos del donante", Clave = "Procedencia", Titulo = "Procedencias", Descripcion = "Origen del donante", Icono = "fa-map-marker", Ruta = "~/Mantenimiento/Procedencia" },
+        new { Grupo = "Datos del donante", Clave = "EstadoCivil", Titulo = "Estado civil", Descripcion = "Situación civil", Icono = "fa-heart", Ruta = "~/Mantenimiento/EstadoCivil" },
+        new { Grupo = "Datos del donante", Clave = "TipoDocumento", Titulo = "Tipos de documento", Descripcion = "Identificación", Icono = "fa-file-text-o", Ruta = "~/Mantenimiento/TipoDocumento" },
+        new { Grupo = "Datos del donante", Clave = "TipoInstruccion", Titulo = "Nivel de instrucción", Descripcion = "Formación registrada", Icono = "fa-graduation-cap", Ruta = "~/Mantenimiento/TipoInstruccion" },
+        new { Grupo = "Datos del donante", Clave = "TipoFiliacion", Titulo = "Tipos de filiación", Descripcion = "Vínculo de donación", Icono = "fa-link", Ruta = "~/Mantenimiento/TipoFiliacion" },
+        new { Grupo = "Datos del donante", Clave = "TipoPostulante", Titulo = "Tipos de postulante", Descripcion = "Clasificación inicial", Icono = "fa-users", Ruta = "~/Mantenimiento/TipoPostulante" },
+        new { Grupo = "Datos del donante", Clave = "TipoDonante", Titulo = "Tipos de donante", Descripcion = "Perfil de donación", Icono = "fa-user-plus", Ruta = "~/Mantenimiento/TipoDonante" },
+        new { Grupo = "Datos del donante", Clave = "TipoDonacion", Titulo = "Tipos de donación", Descripcion = "Modalidades registradas", Icono = "fa-tint", Ruta = "~/Mantenimiento/TipoDonacion" },
+        new { Grupo = "Datos del donante", Clave = "TipoReposicion", Titulo = "Tipos de reposición", Descripcion = "Clasificación de reposición", Icono = "fa-refresh", Ruta = "~/Mantenimiento/TipoReposicion" },
+
+        new { Grupo = "Laboratorio y componentes", Clave = "Grupo", Titulo = "Grupos sanguíneos", Descripcion = "Clasificación ABO", Icono = "fa-circle-o", Ruta = "~/Mantenimiento/Grupo" },
+        new { Grupo = "Laboratorio y componentes", Clave = "Factor", Titulo = "Factores Rh", Descripcion = "Factor sanguíneo", Icono = "fa-plus-circle", Ruta = "~/Mantenimiento/Factor" },
+        new { Grupo = "Laboratorio y componentes", Clave = "Frecuencia", Titulo = "Frecuencias", Descripcion = "Periodos de control", Icono = "fa-calendar", Ruta = "~/Mantenimiento/Frecuencia" },
+        new { Grupo = "Laboratorio y componentes", Clave = "Hemocomponentes", Titulo = "Hemocomponentes", Descripcion = "Productos sanguíneos", Icono = "fa-cubes", Ruta = "~/Mantenimiento/Hemocomponentes" },
+        new { Grupo = "Laboratorio y componentes", Clave = "Prueba", Titulo = "Pruebas", Descripcion = "Pruebas de laboratorio", Icono = "fa-flask", Ruta = "~/Mantenimiento/Prueba" },
+        new { Grupo = "Laboratorio y componentes", Clave = "TipoEliminacion", Titulo = "Motivos de eliminación", Descripcion = "Bajas y descartes", Icono = "fa-trash-o", Ruta = "~/Mantenimiento/TipoEliminacion" }
+    };
+
+    var usuarioId = Session["UsuarioId"] == null ? 0 : Convert.ToInt32(Session["UsuarioId"]);
+    var opcionesUsuario = new CLINICA.BancoSangre.Web.MetodosUtiles().ObtenerOpcionesUsuario(usuarioId);
+    catalogos = catalogos
+        .Where(x => CLINICA.BancoSangre.Web.AutorizacionPermisos.TieneRuta(opcionesUsuario, x.Ruta))
+        .ToArray();
+
+    var grupos = catalogos.GroupBy(x => x.Grupo).ToList();
+    var iconosGrupo = new[] { "fa-building-o", "fa-user", "fa-flask" };
+}
+
+<style id="maintenanceOverviewFallbackStyles">
+    #maintenanceOverview { max-width: 1760px; margin: 0 auto; padding: 0 0 30px; color: #173f5b; }
+    #maintenanceOverview .maintenance-overview__hero { display: flex; min-height: 132px; align-items: center; justify-content: space-between; gap: 24px; padding: 21px 28px; overflow: hidden; background: linear-gradient(90deg, rgba(219,246,251,.96), rgba(219,246,251,.78) 48%, rgba(219,246,251,.18)), url('@Url.Content("~/dist/img/dashboard-hero-bloodbank.png")') center / cover; border: 1px solid #c9e7ee; border-radius: 17px; box-shadow: 0 11px 28px rgba(35,97,127,.06); }
+    #maintenanceOverview .maintenance-overview__breadcrumb { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; color: #3984a4; font-size: 10px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+    #maintenanceOverview .maintenance-overview__breadcrumb a { color: inherit; text-decoration: none; }
+    #maintenanceOverview .maintenance-overview__hero h1 { margin: 0; color: #154563; font-size: 29px; font-weight: 700; letter-spacing: -.04em; line-height: 1.08; }
+    #maintenanceOverview .maintenance-overview__hero p { max-width: 650px; margin: 8px 0 0; color: #66889b; font-size: 11px; line-height: 1.45; }
+    #maintenanceOverview .maintenance-overview__hero-summary { display: flex; min-width: 190px; align-items: center; gap: 11px; padding: 11px 15px; background: rgba(255,255,255,.76); border: 1px solid rgba(255,255,255,.96); border-radius: 12px; box-shadow: 0 9px 20px rgba(33,104,136,.09); }
+    #maintenanceOverview .maintenance-overview__hero-icon, #maintenanceOverview .maintenance-overview-card__icon { position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; color: #fff; background: linear-gradient(145deg,#5ec4d7 0%,#2a9fbd 53%,#18738f 100%); border-radius: 10px; box-shadow: inset 0 1px 0 rgba(255,255,255,.38),0 6px 11px rgba(29,142,174,.20); }
+    #maintenanceOverview .maintenance-overview__hero-icon::before, #maintenanceOverview .maintenance-overview__hero-icon::after, #maintenanceOverview .maintenance-overview-card__icon::before, #maintenanceOverview .maintenance-overview-card__icon::after { position: absolute; z-index: -1; content: ""; pointer-events: none; }
+    #maintenanceOverview .maintenance-overview__hero-icon::before, #maintenanceOverview .maintenance-overview-card__icon::before { top: -54%; left: -20%; width: 145%; height: 90%; background: linear-gradient(145deg,rgba(255,255,255,.44),rgba(255,255,255,0)); transform: rotate(-12deg); }
+    #maintenanceOverview .maintenance-overview__hero-icon::after, #maintenanceOverview .maintenance-overview-card__icon::after { right: -20%; bottom: -58%; left: -20%; height: 90%; background: linear-gradient(180deg,rgba(255,255,255,0),rgba(0,0,0,.22)); border-radius: 50% 50% 0 0; }
+    #maintenanceOverview .maintenance-overview__hero-icon { width: 39px; height: 39px; font-size: 18px; }
+    #maintenanceOverview .maintenance-overview__hero-summary strong { display: block; color: #164a68; font-size: 24px; line-height: 1; }
+    #maintenanceOverview .maintenance-overview__hero-summary span:last-child { display: block; margin-top: 4px; color: #6b8999; font-size: 9px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; }
+    #maintenanceOverview .maintenance-overview__section { margin-top: 18px; padding: 17px 18px 19px; background: #fff; border: 1px solid #d7e4ea; border-radius: 15px; box-shadow: 0 10px 25px rgba(30,82,109,.045); }
+    #maintenanceOverview .maintenance-overview__section-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 2px 13px; border-bottom: 1px solid #e9f0f3; }
+    #maintenanceOverview .maintenance-overview__section-header h2 { margin: 0; color: #1d4c68; font-size: 18px; font-weight: 700; }
+    #maintenanceOverview .maintenance-overview__section-header p { margin: 3px 0 0; color: #8aa0ad; font-size: 10px; }
+    #maintenanceOverview .maintenance-overview__section-header > span { color: #39906a; font-size: 10px; font-weight: 700; }
+    #maintenanceOverview .maintenance-overview__grid { display: grid; grid-template-columns: repeat(6, minmax(0,1fr)); gap: 12px; margin-top: 14px; }
+    #maintenanceOverview .maintenance-overview-card { display: flex; min-width: 0; min-height: 128px; flex-direction: column; justify-content: space-between; padding: 13px 14px 12px; color: #1d4a65; text-decoration: none !important; background: #fff; border: 1px solid #dce8ed; border-radius: 12px; box-shadow: 0 4px 11px rgba(28,80,108,.035); transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease; }
+    #maintenanceOverview .maintenance-overview-card:hover { color: #174d6b; border-color: #80cce0; box-shadow: 0 10px 20px rgba(31,136,170,.12); transform: translateY(-2px); }
+    #maintenanceOverview .maintenance-overview-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 9px; }
+    #maintenanceOverview .maintenance-overview-card__icon { width: 38px; height: 38px; font-size: 16px; }
+    #maintenanceOverview .maintenance-overview-card:nth-child(5n + 2) .maintenance-overview-card__icon { background: linear-gradient(145deg,#a28bdd 0%,#7d65bb 53%,#5b4798 100%); }
+    #maintenanceOverview .maintenance-overview-card:nth-child(5n + 3) .maintenance-overview-card__icon { background: linear-gradient(145deg,#d87891 0%,#bc4b69 53%,#922b4a 100%); }
+    #maintenanceOverview .maintenance-overview-card:nth-child(5n + 4) .maintenance-overview-card__icon { background: linear-gradient(145deg,#e7aa5e 0%,#cf842f 53%,#a55d16 100%); }
+    #maintenanceOverview .maintenance-overview-card:nth-child(5n) .maintenance-overview-card__icon { background: linear-gradient(145deg,#6fbc9d 0%,#409776 53%,#246e58 100%); }
+    #maintenanceOverview .maintenance-overview-card__metric { display: flex; min-width: 47px; flex-direction: column; align-items: flex-end; }
+    #maintenanceOverview .maintenance-overview-card__count { color: #184d6b; font-size: 20px; font-weight: 700; line-height: 1; }
+    #maintenanceOverview .maintenance-overview-card__metric em { margin-top: 4px; color: #93a5af; font-size: 8px; font-style: normal; font-weight: 700; text-transform: uppercase; }
+    #maintenanceOverview .maintenance-overview-card > strong { display: block; overflow: hidden; margin-top: 10px; color: #1c4a66; font-size: 13px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    #maintenanceOverview .maintenance-overview-card > small { display: flex; align-items: center; justify-content: space-between; gap: 7px; overflow: hidden; margin-top: 3px; color: #829aa8; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    #maintenanceOverview .maintenance-overview-card > small i { color: #2d9ab9; font-size: 13px; }
+    #maintenanceOverview .maintenance-overview__workspace { display: grid; grid-template-columns: 238px minmax(0,1fr); gap: 16px; margin-top: 18px; }
+    #maintenanceOverview .maintenance-overview__categories { align-self: start; padding: 12px; background: #fff; border: 1px solid #d7e4ea; border-radius: 15px; box-shadow: 0 10px 25px rgba(30,82,109,.045); }
+    #maintenanceOverview .maintenance-overview__categories-head { padding: 3px 5px 12px; color: #78909d; font-size: 9px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+    #maintenanceOverview .maintenance-overview__category-tab { display: flex; width: 100%; align-items: center; gap: 10px; padding: 11px 9px; color: #496a7f; text-align: left; background: transparent; border: 0; border-radius: 10px; cursor: pointer; transition: background .18s ease, color .18s ease; }
+    #maintenanceOverview .maintenance-overview__category-tab + .maintenance-overview__category-tab { margin-top: 5px; }
+    #maintenanceOverview .maintenance-overview__category-tab:hover, #maintenanceOverview .maintenance-overview__category-tab.is-active { color: #b52643; background: #fbedf0; outline: 0; }
+    #maintenanceOverview .maintenance-overview__category-tab.is-active { box-shadow: inset 3px 0 0 #bf2948; }
+    #maintenanceOverview .maintenance-overview__category-tab > span:first-child { display: inline-flex; width: 33px; height: 33px; flex: 0 0 33px; align-items: center; justify-content: center; color: #2f9ebb; font-size: 14px; background: #e9f7fa; border-radius: 9px; }
+    #maintenanceOverview .maintenance-overview__category-tab.is-active > span:first-child { position: relative; isolation: isolate; overflow: hidden; color: #fff; background: linear-gradient(145deg,#d96b86 0%,#c33759 53%,#941d3c 100%); box-shadow: inset 0 1px 0 rgba(255,255,255,.34),0 5px 10px rgba(182,35,65,.2); }
+    #maintenanceOverview .maintenance-overview__category-tab.is-active > span:first-child::before { position: absolute; z-index: -1; top: -50%; left: -20%; width: 145%; height: 90%; content: ""; pointer-events: none; background: linear-gradient(145deg,rgba(255,255,255,.44),rgba(255,255,255,0)); transform: rotate(-12deg); }
+    #maintenanceOverview .maintenance-overview__category-tab > span:nth-child(2) { min-width: 0; flex: 1; }
+    #maintenanceOverview .maintenance-overview__category-tab strong, #maintenanceOverview .maintenance-overview__category-tab small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #maintenanceOverview .maintenance-overview__category-tab strong { font-size: 11px; font-weight: 700; }
+    #maintenanceOverview .maintenance-overview__category-tab small { margin-top: 2px; color: #91a5b0; font-size: 8px; }
+    #maintenanceOverview .maintenance-overview__category-tab > i { color: #8eacba; font-size: 13px; }
+    #maintenanceOverview .maintenance-overview__panel { display: none; margin: 0; }
+    #maintenanceOverview .maintenance-overview__panel.is-active { display: block; animation: maintenancePanelIn .18s ease-out; }
+    @@keyframes maintenancePanelIn { from { opacity: .3; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+    @@media (max-width: 1450px) { #maintenanceOverview .maintenance-overview__grid { grid-template-columns: repeat(5,minmax(0,1fr)); } }
+    @@media (max-width: 1100px) { #maintenanceOverview .maintenance-overview__grid { grid-template-columns: repeat(4,minmax(0,1fr)); } }
+    @@media (max-width: 900px) { #maintenanceOverview .maintenance-overview__grid { grid-template-columns: repeat(3,minmax(0,1fr)); } }
+    @@media (max-width: 760px) { #maintenanceOverview .maintenance-overview__hero { align-items: flex-start; flex-direction: column; min-height: 0; padding: 20px; } #maintenanceOverview .maintenance-overview__workspace { grid-template-columns: 1fr; } #maintenanceOverview .maintenance-overview__categories { display: flex; gap: 6px; overflow-x: auto; } #maintenanceOverview .maintenance-overview__categories-head { display: none; } #maintenanceOverview .maintenance-overview__category-tab { min-width: 185px; } #maintenanceOverview .maintenance-overview__grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+    @@media (max-width: 500px) { #maintenanceOverview .maintenance-overview__hero { padding: 17px 15px; border-radius: 13px; } #maintenanceOverview .maintenance-overview__hero h1 { font-size: 24px; } #maintenanceOverview .maintenance-overview__section { padding: 14px 12px; } #maintenanceOverview .maintenance-overview__section-header { align-items: flex-start; flex-direction: column; gap: 6px; } #maintenanceOverview .maintenance-overview__grid { grid-template-columns: 1fr; gap: 9px; } }
+    @@media (orientation: landscape) and (max-width: 1366px) { #maintenanceOverview .maintenance-overview__panel { overflow-x: auto; overflow-y: hidden; padding-bottom: 7px; scrollbar-color: rgba(47,151,182,.46) transparent; scrollbar-width: thin; } #maintenanceOverview .maintenance-overview__panel::-webkit-scrollbar { height: 7px; } #maintenanceOverview .maintenance-overview__panel::-webkit-scrollbar-thumb { background: rgba(47,151,182,.38); border-radius: 999px; } #maintenanceOverview .maintenance-overview__grid { grid-template-columns: repeat(6,minmax(165px,1fr)); min-width: 1080px; } }
+</style>
+
+<div class="maintenance-overview" id="maintenanceOverview">
+    <section class="maintenance-overview__hero" aria-labelledby="maintenanceOverviewTitle">
+        <div>
+            <nav class="maintenance-overview__breadcrumb" aria-label="Ruta de navegación">
+                <a href="@Url.Content("~/Mantenimiento/Bienvenido")"><i class="fa fa-home" aria-hidden="true"></i> Inicio</a>
+                <i class="fa fa-angle-right" aria-hidden="true"></i>
+                <span>Mantenimiento</span>
+            </nav>
+            <h1 id="maintenanceOverviewTitle">Centro de mantenimiento</h1>
+            <p>Administra los catálogos que respaldan la atención, la donación y el procesamiento de hemocomponentes.</p>
+        </div>
+        <div class="maintenance-overview__hero-summary" aria-label="Resumen de catálogos">
+            <span class="maintenance-overview__hero-icon"><i class="fa fa-cogs" aria-hidden="true"></i></span>
+            <div><strong>@catalogos.Length</strong><span>catálogos disponibles</span></div>
+        </div>
+    </section>
+
+    <div class="maintenance-overview__workspace">
+        <aside class="maintenance-overview__categories" aria-label="Categorías de mantenimiento">
+            <div class="maintenance-overview__categories-head">Áreas de mantenimiento</div>
+            @for (var indice = 0; indice < grupos.Count; indice++)
+            {
+                var grupo = grupos[indice];
+                <button type="button" class="maintenance-overview__category-tab @(indice == 0 ? "is-active" : String.Empty)" data-maintenance-tab="maintenanceGroup@(indice)" role="tab" aria-selected="@(indice == 0 ? "true" : "false")" aria-controls="maintenanceGroup@(indice)">
+                    <span><i class="fa @iconosGrupo[indice]" aria-hidden="true"></i></span>
+                    <span><strong>@grupo.Key</strong><small>@grupo.Count() catálogos</small></span>
+                    <i class="fa fa-angle-right" aria-hidden="true"></i>
+                </button>
+            }
+        </aside>
+
+        <div class="maintenance-overview__panels">
+            @for (var indice = 0; indice < grupos.Count; indice++)
+            {
+                var grupo = grupos[indice];
+                <section id="maintenanceGroup@(indice)" class="maintenance-overview__section maintenance-overview__panel @(indice == 0 ? "is-active" : String.Empty)" role="tabpanel" aria-label="@grupo.Key">
+                    <header class="maintenance-overview__section-header">
+                        <div><h2>@grupo.Key</h2><p>@grupo.Count() catálogos configurables</p></div>
+                        <span><i class="fa fa-check-circle" aria-hidden="true"></i> Registros activos</span>
+                    </header>
+                    <div class="maintenance-overview__grid">
+                        @foreach (var catalogo in grupo)
+                        {
+                            <a class="maintenance-overview-card" href="@Url.Content(catalogo.Ruta)" aria-label="Administrar @catalogo.Titulo">
+                                <span class="maintenance-overview-card__top">
+                                    <span class="maintenance-overview-card__icon"><i class="fa @catalogo.Icono" aria-hidden="true"></i></span>
+                                    <span class="maintenance-overview-card__metric"><b class="maintenance-overview-card__count is-loading" data-maintenance-count="@catalogo.Clave" aria-live="polite">—</b><em>activos</em></span>
+                                </span>
+                                <strong>@catalogo.Titulo</strong>
+                                <small>@catalogo.Descripcion <i class="fa fa-angle-right" aria-hidden="true"></i></small>
+                            </a>
+                        }
+                    </div>
+                </section>
+            }
+        </div>
+    </div>
+</div>
+
+<script>
+    (function ($) {
+        function activarCategoria(idPanel) {
+            var $contenedor = $('#maintenanceOverview');
+            var $tab = $contenedor.find('[data-maintenance-tab="' + idPanel + '"]');
+
+            if (!$tab.length) return;
+
+            $contenedor.find('.maintenance-overview__category-tab')
+                .removeClass('is-active')
+                .attr('aria-selected', 'false');
+            $contenedor.find('.maintenance-overview__panel').removeClass('is-active');
+
+            $tab.addClass('is-active').attr('aria-selected', 'true');
+            $('#' + idPanel).addClass('is-active');
+        }
+
+        function cargarResumenMantenimiento() {
+            var $contadores = $('[data-maintenance-count]');
+
+            $.ajax({
+                url: '@Url.Action("ObtenerResumenMantenimiento", "Mantenimiento")',
+                type: 'GET',
+                dataType: 'json',
+                cache: false,
+                timeout: 10000
+            }).done(function (respuesta) {
+                var data = respuesta && respuesta.success ? respuesta.data : null;
+                $contadores.each(function () {
+                    var $contador = $(this);
+                    var valor = data && data[$contador.attr('data-maintenance-count')];
+                    $contador.text(typeof valor === 'number' && isFinite(valor) ? valor.toLocaleString('es-PE') : '—');
+                });
+            }).fail(function () {
+                $contadores.text('—').attr('title', 'No fue posible consultar el total.');
+            }).always(function () {
+                $contadores.removeClass('is-loading').removeAttr('aria-busy');
+            });
+        }
+
+        $(function () {
+            cargarResumenMantenimiento();
+            $('#maintenanceOverview').on('click', '.maintenance-overview__category-tab', function () {
+                activarCategoria($(this).attr('data-maintenance-tab'));
+            });
+        });
+    })(jQuery);
+</script>
+

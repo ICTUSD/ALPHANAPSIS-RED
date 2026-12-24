@@ -1,0 +1,210 @@
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c__DisplayClass25_1.<ListarHemoCrioAlmacenar>b__4(<>f__AnonymousType18`2 <>h__TransparentIdentifier0, <>f__AnonymousType73`18 q1) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1954
+   en System.Linq.Enumerable.<SelectManyIterator>d__22`3.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoCrioAlmacenar(Nullable`1 anio, String nroBolsa, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1951"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c__DisplayClass25_1.<ListarHemoCrioAlmacenar>b__4(<>f__AnonymousType18`2 <>h__TransparentIdentifier0, <>f__AnonymousType73`18 q1) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1954
+   en System.Linq.Enumerable.<SelectManyIterator>d__22`3.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoCrioAlmacenar(Nullable`1 anio, String nroBolsa, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1951"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c__DisplayClass25_1.<ListarHemoCrioAlmacenar>b__4(<>f__AnonymousType18`2 <>h__TransparentIdentifier0, <>f__AnonymousType73`18 q1) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1954
+   en System.Linq.Enumerable.<SelectManyIterator>d__22`3.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoCrioAlmacenar(Nullable`1 anio, String nroBolsa, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1951"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c__DisplayClass25_1.<ListarHemoCrioAlmacenar>b__4(<>f__AnonymousType18`2 <>h__TransparentIdentifier0, <>f__AnonymousType73`18 q1) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1954
+   en System.Linq.Enumerable.<SelectManyIterator>d__22`3.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoCrioAlmacenar(Nullable`1 anio, String nroBolsa, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1951"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c__DisplayClass25_1.<ListarHemoCrioAlmacenar>b__4(<>f__AnonymousType18`2 <>h__TransparentIdentifier0, <>f__AnonymousType73`18 q1) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1954
+   en System.Linq.Enumerable.<SelectManyIterator>d__22`3.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoCrioAlmacenar(Nullable`1 anio, String nroBolsa, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1951"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c__DisplayClass25_1.<ListarHemoCrioAlmacenar>b__4(<>f__AnonymousType18`2 <>h__TransparentIdentifier0, <>f__AnonymousType73`18 q1) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1954
+   en System.Linq.Enumerable.<SelectManyIterator>d__22`3.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoCrioAlmacenar(Nullable`1 anio, String nroBolsa, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1951"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c__DisplayClass25_1.<ListarHemoCrioAlmacenar>b__4(<>f__AnonymousType18`2 <>h__TransparentIdentifier0, <>f__AnonymousType73`18 q1) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1954
+   en System.Linq.Enumerable.<SelectManyIterator>d__22`3.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoCrioAlmacenar(Nullable`1 anio, String nroBolsa, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1951"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c__DisplayClass25_1.<ListarHemoCrioAlmacenar>b__4(<>f__AnonymousType18`2 <>h__TransparentIdentifier0, <>f__AnonymousType73`15 q1) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1957
+   en System.Linq.Enumerable.<SelectManyIterator>d__22`3.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoCrioAlmacenar(Nullable`1 anio, String nroBolsa, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1954"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c__DisplayClass25_1.<ListarHemoCrioAlmacenar>b__4(<>f__AnonymousType18`2 <>h__TransparentIdentifier0, <>f__AnonymousType73`15 q1) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1957
+   en System.Linq.Enumerable.<SelectManyIterator>d__22`3.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoCrioAlmacenar(Nullable`1 anio, String nroBolsa, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1954"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c__DisplayClass25_1.<ListarHemoCrioAlmacenar>b__4(<>f__AnonymousType18`2 <>h__TransparentIdentifier0, <>f__AnonymousType73`15 q1) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1957
+   en System.Linq.Enumerable.<SelectManyIterator>d__22`3.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoCrioAlmacenar(Nullable`1 anio, String nroBolsa, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1954"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c__DisplayClass25_1.<ListarHemoCrioAlmacenar>b__4(<>f__AnonymousType18`2 <>h__TransparentIdentifier0, <>f__AnonymousType73`15 q1) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1957
+   en System.Linq.Enumerable.<SelectManyIterator>d__22`3.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoCrioAlmacenar(Nullable`1 anio, String nroBolsa, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1954"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c__DisplayClass25_1.<ListarHemoCrioAlmacenar>b__4(<>f__AnonymousType18`2 <>h__TransparentIdentifier0, <>f__AnonymousType73`15 q1) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1957
+   en System.Linq.Enumerable.<SelectManyIterator>d__22`3.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoCrioAlmacenar(Nullable`1 anio, String nroBolsa, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1954"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c__DisplayClass25_1.<ListarHemoCrioAlmacenar>b__4(<>f__AnonymousType18`2 <>h__TransparentIdentifier0, <>f__AnonymousType73`15 q1) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1957
+   en System.Linq.Enumerable.<SelectManyIterator>d__22`3.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoCrioAlmacenar(Nullable`1 anio, String nroBolsa, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1954"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c__DisplayClass25_1.<ListarHemoCrioAlmacenar>b__4(<>f__AnonymousType18`2 <>h__TransparentIdentifier0, <>f__AnonymousType73`15 q1) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1957
+   en System.Linq.Enumerable.<SelectManyIterator>d__22`3.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoCrioAlmacenar(Nullable`1 anio, String nroBolsa, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1954"
+
+

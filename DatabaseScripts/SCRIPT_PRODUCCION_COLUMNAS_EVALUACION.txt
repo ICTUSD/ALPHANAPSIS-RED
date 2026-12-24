@@ -1,0 +1,77 @@
+USE [ClinicaBancoSangre];
+GO
+
+/*
+    COLUMNAS PARA REGISTRAR REACCIONES VASOVAGALES EN dbo.Evaluacion
+
+    Valores de DescarteDonacionNivelId:
+      1 = Reacción Vasovagal Leve
+      2 = Reacción Vasovagal Moderado
+      3 = Reacción Vasovagal Severo
+
+    El script es idempotente: puede ejecutarse más de una vez.
+*/
+
+IF COL_LENGTH(N'dbo.Evaluacion', N'DescarteDonacionNivelId') IS NULL
+BEGIN
+    ALTER TABLE dbo.Evaluacion
+        ADD DescarteDonacionNivelId INT NULL;
+END;
+GO
+
+IF COL_LENGTH(N'dbo.Evaluacion', N'DescarteDonacionObservacion') IS NULL
+BEGIN
+    ALTER TABLE dbo.Evaluacion
+        ADD DescarteDonacionObservacion NVARCHAR(1000) NULL;
+END;
+GO
+
+IF COL_LENGTH(N'dbo.Evaluacion', N'DescarteDonacionFecha') IS NULL
+BEGIN
+    ALTER TABLE dbo.Evaluacion
+        ADD DescarteDonacionFecha DATETIME NULL;
+END;
+GO
+
+IF COL_LENGTH(N'dbo.Evaluacion', N'DescarteDonacionUsuario') IS NULL
+BEGIN
+    ALTER TABLE dbo.Evaluacion
+        ADD DescarteDonacionUsuario VARCHAR(100) NULL;
+END;
+GO
+
+IF NOT EXISTS
+(
+    SELECT 1
+    FROM sys.check_constraints
+    WHERE name = N'CK_Evaluacion_DescarteDonacionNivel'
+      AND parent_object_id = OBJECT_ID(N'dbo.Evaluacion')
+)
+BEGIN
+    ALTER TABLE dbo.Evaluacion
+        ADD CONSTRAINT CK_Evaluacion_DescarteDonacionNivel
+        CHECK
+        (
+            DescarteDonacionNivelId IS NULL
+            OR DescarteDonacionNivelId BETWEEN 1 AND 3
+        );
+END;
+GO
+
+-- Verificación de las columnas instaladas.
+SELECT
+    c.name AS Columna,
+    TYPE_NAME(c.user_type_id) AS TipoDato,
+    c.max_length AS Longitud,
+    c.is_nullable AS PermiteNulos
+FROM sys.columns AS c
+WHERE c.object_id = OBJECT_ID(N'dbo.Evaluacion')
+  AND c.name IN
+  (
+      N'DescarteDonacionNivelId',
+      N'DescarteDonacionObservacion',
+      N'DescarteDonacionFecha',
+      N'DescarteDonacionUsuario'
+  )
+ORDER BY c.column_id;
+GO

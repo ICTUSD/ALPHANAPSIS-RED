@@ -1,0 +1,54 @@
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="Exception"
+Exception.Message="Property: CreadoPor Error: El campo CreadoPor es obligatorio.
+"
+Exception.Source="CLINICA.BancoSangre.Datos"
+Exception.InnerException1.Type="DbEntityValidationException"
+Exception.InnerException1.Message="Validation failed for one or more entities. See 'EntityValidationErrors' property for more details."
+Exception.InnerException1.Source="EntityFramework"
+Exception.StackTrace="   en CLINICA.BancoSangre.Datos.EfRepositorio`1.Insert(T entity) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Datos\EfRepositorio.cs:línea 47
+   en CLINICA.BancoSangre.Servicios.Bussiness.ReceptorProvider.RegistrarReceptor(Receptor Receptor) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\ReceptorProvider.cs:línea 608"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="DbUpdateException"
+Exception.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="UpdateException"
+Exception.InnerException1.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException1.Source="EntityFramework"
+Exception.InnerException2.Type="UpdateException"
+Exception.InnerException2.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException2.Source="EntityFramework"
+Exception.StackTrace="   en System.Data.Entity.Internal.InternalContext.SaveChanges()
+   en CLINICA.BancoSangre.Datos.EfRepositorio`1.Insert(T entity) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Datos\EfRepositorio.cs:línea 35
+   en CLINICA.BancoSangre.Servicios.Bussiness.ReceptorProvider.RegistrarReceptor(Receptor Receptor) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\ReceptorProvider.cs:línea 616"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="DbUpdateException"
+Exception.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="UpdateException"
+Exception.InnerException1.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException1.Source="EntityFramework"
+Exception.InnerException2.Type="UpdateException"
+Exception.InnerException2.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException2.Source="EntityFramework"
+Exception.StackTrace="   en System.Data.Entity.Internal.InternalContext.SaveChanges()
+   en CLINICA.BancoSangre.Datos.EfRepositorio`1.Insert(T entity) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Datos\EfRepositorio.cs:línea 35
+   en CLINICA.BancoSangre.Servicios.Bussiness.ReceptorProvider.RegistrarReceptorConsultorio(ReceptorConsultorio receptorConsultorio) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\ReceptorProvider.cs:línea 649"
+
+

@@ -1,0 +1,1113 @@
+﻿@using CLINICA.BancoSangre.Utilitarios;
+@{
+    var PAGESIZE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Grilla.pageSize");
+    var TODOS = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Todos");
+    var SELECCIONE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Seleccione");
+}
+
+@*<link href='@Url.Content("~/dist/css/bootstrap-multiselect.css")' rel="stylesheet" />
+    <script src='@Url.Content("~/dist/js/bootstrap-multiselect.js")'></script>*@
+
+<link href='@Url.Content("~/dist/css/jquery-ui.css")' rel="stylesheet" />
+<script src='@Url.Content("~/Scripts/jquery-ui.js")'></script>
+<script src='@Url.Content("~/Scripts/jquery.mask.js")'></script>
+
+<section class="content-header">
+    <h1>
+        Salida Hemocomponente
+        <small>Gestión Banco Sangre</small>
+    </h1>
+</section>
+
+@*<div id="view_list">*@
+<form id="frm_registro">
+    @*<div id="view_register">*@
+    <div class="col-sm-12">
+        <div id="alertBox" class="alert faded" role="alert">
+            &nbsp;
+        </div>
+    </div>
+
+    <div class="col-sm-12">
+        <div class="panel panel-default">
+            <div class="panel-heading">
+                <h3 class="panel-title">Datos Generales</h3>
+            </div>
+            <div class="panel-body">
+                <div class="col-sm-12">
+
+                    <table style="width:100%">
+                        <tr>
+                            <td width="13%">
+                                <label for="ddlAnio">Año</label>
+                            </td>
+                            <td width="2%"></td>
+                            <td width="18%">
+                                <label id="lbNroBolsa" for="txtNroBolsa">Nro Bolsa / Nro Lote :</label>
+                            </td>
+                            <td width="2%"></td>
+                            <td width="20%">
+                                <label for="txtHistClinica">Receptor HC / DNI : </label>
+                            </td>
+                            <td width="5%"></td>
+                            <td width="25%">
+                                <label for="txtNombres">Nombres :</label>
+                            </td>
+                            <td width="5%"></td>
+                            <td width="10%"></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <select id="ddlAnio" class="form-control"></select>
+                            </td>
+                            <td></td>
+                            <td>
+                                <input id="txtNroBolsa" name="txtNroBolsa" type="text" placeholder="Nro Bolsa / Nro Lote" class="form-control" maxlength="20" />
+                            </td>
+                            <td></td>
+                            <td>
+                                <input id="txtHistClinica" name="txtHistClinica" type="text" placeholder="Receptor HC / DNI" class="form-control" maxlength="20" />
+                                <input type="hidden" id="hdfId" />
+                                <input type="hidden" id="hdfIdEval" />
+                                <input type="hidden" id="hdfIdBS" />
+                                <input type="hidden" id="hdfIdAlmReg" />
+                            </td>
+                            <td></td>
+                            <td>
+                                <input id="txtNombres" name="txtNombres" readonly="readonly" type="text" placeholder="Nombres" class="form-control" maxlength="150" />
+                            </td>
+                            <td></td>
+                            <td>
+                                <button id="btnCancelar" type="button" class="btn btn-danger btn_cancel">Cancelar</button>
+                            </td>
+                        </tr>
+                        <tr></tr>
+                        <tr>
+                            <td width="13%"><label for="ddlTipoEntrega">Tipo Entrega</label></td>
+                            <td width="2%"></td>
+                            <td width="18%"><label for="ddlConsultorio">Consultorio</label></td>
+                            <td width="2%"></td>
+                            <td width="20%">
+                                <label for="txtCodMedico">Código Médico / DNI : </label>
+                            </td>
+                            <td width="5%"></td>
+                            <td width="25%">
+                                <label for="txtResponsable">Nombres Médico :</label>
+                            </td>
+                            <td width="5%"></td>
+                            <td width="10%"></td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <select class="form-control" id="ddlTipoEntrega">
+                                    <option value="">@SELECCIONE</option>
+                                    <option value="1">Programada</option>
+                                    <option value="2">Urgente</option>
+                                    <option value="3">Muy Urgente</option>
+                                </select>
+                            </td>
+                            <td></td>
+                            <td>
+                                <select id="ddlConsultorio" name="ddlConsultorio" class="form-control"></select>
+                            </td>
+                            <td></td>
+                            <td>
+                                <input id="txtCodMedico" name="txtCodMedico" type="text" placeholder="Nro Colegiatura / DNI" class="form-control" maxlength="20" />
+                                <input type="hidden" id="hdfMedId" />
+                            </td>
+                            <td></td>
+                            <td>
+                                <input id="txtResponsable" name="txtResponsable" type="text" placeholder="Nombres" class="form-control" maxlength="150" />
+                            </td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td>
+                            </td>
+                            <td></td>
+                            <td>
+                            </td>
+                            <td></td>
+                            <td>
+                                <input id="txtApePat" name="txtApePat" type="text" placeholder="Apellido Paterno" class="form-control" />
+                            </td>
+                            <td></td>
+                            <td>
+                                <input id="txtApeMat" name="txtApeMat" type="text" placeholder="Apeliido Materno" class="form-control" />
+                            </td>
+                            <td></td>
+                            <td></td>
+                        </tr>
+                        <tr>
+                            <td width="13%">
+                                <label for="txtObservacion">Observación :</label>
+                            </td>
+                            <td width="87%" colspan="8"></td>
+                        </tr>
+                        <tr>
+                            <td width="100%" colspan="7">
+                                <textarea id="txtObservacion" name="txtObservacion" rows="1" placeholder="Observación" class="form-control" maxlength="1000"></textarea>
+                            </td>
+                            <td></td>
+                            <td>
+                                @*//Descomentar para Lista Honorio*@
+                                <button id="btnGrabar" type="button" class="btn btn-primary">Grabar</button>
+                            </td>
+                        </tr>
+                    </table>
+
+                    <div class="form-group" id="divBolsa" style="display: none;">
+                    </div>
+                </div>
+
+                <div class="col-sm-2">
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-sm-12">
+        <table id="tblHemoSalidaAlm" data-row-style="rowStyle" class="table table-striped table-responsive">
+            <thead>
+                <tr>
+                    <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="30">#</th>
+                    <th data-field="NroBolsa" data-align="left" data-halign="center" data-valign="middle" data-width="100">Nro. Bolsa</th>
+                    <th data-field="CodigoHemocomponente" data-halign="center" data-align="left" data-valign="middle" data-width="50">Cod. Hemo.</th>
+                    <th data-field="NroLote" data-align="left" data-halign="center" data-valign="middle" data-width="100">Nro. Lote</th>
+                    <th data-field="NombreHemocomponente" data-align="left" data-halign="center" data-valign="middle" data-width="200">Hemocomponente</th>
+                    <th data-field="ValorAlmacen" data-formatter="ValorAlmacenadoHBS" data-align="left" data-halign="center" data-valign="middle" data-width="100">Valor Almacenado</th>
+                    <th data-field="ValorMovimiento" data-formatter="ValorHBS" data-halign="center" data-valign="middle" data-width="100">Valor Entrega</th>
+                    <th data-field="FechaVencimientoStr" data-align="left" data-halign="center" data-valign="middle" data-width="100">Fecha Vcto.</th>
+                    <th data-width="120" data-field="Estado" data-formatter="OpcionesHBS" data-align="center" data-halign="center" data-valign="middle">Opciones</th>
+                </tr>
+            </thead>
+
+        </table>
+    </div>
+    @*</div>*@
+</form>
+@*</div>*@
+
+<script>
+    var $tableHF = $('#tblHemoSalidaAlm');
+    var PAGE_URL = '@Url.Content("~/BSAnalisis")';
+    var PAGE_COMMON = '@Url.Content("~/Common")';
+    var PAGE_MANTENIMIENTO = '@Url.Content("~/Mantenimiento")';
+    var PAGE_COMPATIBILIDAD = '@Url.Content("~/PruebaCompatibilidad")';
+    var PAGESIZE = '@PAGESIZE';
+    var ALMACENADO = false;
+    var PRUEBACOMPATIBILIDAD = "";
+    var RESULTADOCOMPATIBILIDAD = "";
+
+    $(function () {
+        irRegistro();
+        CargarAnios();
+        CargarConsultorio();
+        BuscarReceptor();
+        BuscarMedico();
+        AgregarHemocomponente();
+
+        $('.number-only').keyup(function (e) {
+            if (this.value != '-')
+                while (isNaN(this.value))
+                    this.value = this.value.split('').reverse().join('').replace(/[\D]/i, '')
+                                           .split('').reverse().join('');
+        }).on("cut copy paste", function (e) {
+            e.preventDefault();
+        });
+
+        $("#btnCancelar").click(function () {
+            LimpiarControlesRegistro();
+        });
+
+        $("#btnGrabar").click(function () {
+            RegistrarSalidaHemo();
+        });
+
+        //ObtenerResponsable();
+
+        //$("#ddlAnio").change(function () {
+        //    ListarBolsaAlmacen();
+        //});
+
+        $("#txtNroBolsa").focus();
+
+    });
+
+    $(document).on('keyup', "input[type=text]", function () {
+        $(this).val(function (_, val) {
+            return val.toUpperCase();
+        });
+    });
+
+    function BuscarReceptor() {
+        $("#txtHistClinica").autocomplete({
+            source: function (request, response) {
+                $.ajax({
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    url: PAGE_COMMON + '/FiltrarReceptor',
+                    dataType: "json",
+                    data: JSON.stringify({
+                        "query": request.term
+                    }),
+                    success: function (data) {
+                        response($.map(data, function (item) {
+                            return item
+                        }))
+                    }
+                });
+            },
+            delay: 0,
+            minLength: 3,
+            open: function () {
+
+            },
+            close: function () {
+
+
+            },
+            select: function (event, ui) {
+                $("#divBolsa").show();
+                $(this).val(ui.item.NroHistoriaClinica + ' / ' + ui.item.CodigoInterno);
+                $("#hdfId").val(ui.item.ReceptorId);
+                $("#txtNombres").val(ui.item.NombreCompleto);
+                //$("#txtResponsable").val(ui.item.Responsable);
+                //$("#txtObservacion").text(ui.item.Diagnostico);                
+                return false;
+            },
+            change: function (event, ui) {
+                if (!ui.item) {
+                    $('#txtHistClinica').val('');
+                    $("#txtNombres").val('');
+                    //$("#txtResponsable").val('');
+                    //$("#txtObservacion").val('');
+                    //$("#txtNroBolsa").val('');
+                    ///$("#ddlTipoEntrega").val('');
+                    //$("#divBolsa").hide();
+                    return false;
+                }
+            }
+        }).focus(function (event, ui) {
+            $(this).autocomplete("search", "");
+        }).data("ui-autocomplete")._renderItem = function (ul, item) {
+            return $("<li>")
+                .append("<a><b>" + item.CodigoInterno + "</b> - <b>" + item.NombreCompleto + "</b></a>")
+                .appendTo(ul);
+        };
+    }
+
+    function BuscarMedico() {
+        $("#txtCodMedico").autocomplete({
+            source: function (request, response) {
+                $.ajax({
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    url: PAGE_COMMON + '/FiltrarMedico',
+                    dataType: "json",
+                    data: JSON.stringify({
+                        "query": request.term
+                    }),
+                    success: function (data) {
+                        response($.map(data, function (item) {
+                            return item
+                        }))
+                    }
+                });
+            },
+            delay: 0,
+            minLength: 3,
+            open: function () {
+
+            },
+            close: function () {
+
+
+            },
+            select: function (event, ui) {
+                $(this).val(ui.item.NroColegiatura == null ? ui.item.NroDocumento : ui.item.NroColegiatura);
+                $("#hdfMedId").val(ui.item.MedicoId);
+                $("#txtResponsable").val(ui.item.Nombres);
+                $("#txtApePat").val(ui.item.ApellidoPaterno);
+                $("#txtApeMat").val(ui.item.ApellidoMaterno);
+                return false;
+            },
+            change: function (event, ui) {
+                if (!ui.item) {
+                    $('#hdfMedId').val('');
+                    //$('#txtCodMedico').val('');
+                    $("#txtResponsable").val('');
+                    $("#txtApePat").val('');
+                    $("#txtApeMat").val('');
+                    return false;
+                }
+            }
+        }).focus(function (event, ui) {
+            $(this).autocomplete("search", "");
+        }).data("ui-autocomplete")._renderItem = function (ul, item) {
+            return $("<li>")
+                .append("<a><b>" + item.NroColegiatura + ' / ' + item.NroDocumento + "</b> - <b>" + item.NombreCompleto + "</b></a>")
+                .appendTo(ul);
+        };
+    }
+
+    $('#txtHistClinica').change(function () {
+        var dato = $('#txtHistClinica').val();
+
+        if ($('#txtHistClinica').val().length < 1) {
+            $("#txtNombres").val('');
+            //$("#txtResponsable").val('');
+            //$("#txtObservacion").val('');
+            //$("#txtNroBolsa").val('');
+            //$("#ddlTipoEntrega").val('');
+            //$("#divBolsa").hide();
+            //$tableHF.bootstrapTable('refresh');
+        }
+    });
+    //$('#txtNroBolsa').keyup(function () {
+
+    //    //if ($('#txtNroBolsa').val().length > 8) {
+    //    ListarBolsaAlmacen();
+    //    //}
+    //});
+
+    $('#txtNroBolsa').keypress(function (event) {
+        var keycode = (event.keyCode ? event.keyCode : event.which);
+        if (keycode == '13') {
+            $tableHF.bootstrapTable('refresh');
+            
+            $('#txtNroBolsa').val('');
+        }
+    });
+
+    function ValidarDatosLote() {
+        var bSalida = true; 
+        bootbox.setLocale("es");
+        //if ($("#txtNroBolsa").val() == "") {
+        //    MostrarAlerta("alertBox", "alert-error", "Ingrese un número Bolsa.");
+        //    bSalida = false;
+        //} else
+        if ($("#txtHistClinica").val() == "") {
+                MostrarAlerta("alertBox", "alert-error", "Ingrese un Receptor.");
+                bSalida = false;
+        } else if ($("#ddlTipoEntrega").val() == "") {
+            MostrarAlerta("alertBox", "alert-error", "Seleccione el Tipo de Entrega.");
+            bSalida = false;
+        } else if ($("#ddlConsultorio").val() == "") {
+            MostrarAlerta("alertBox", "alert-error", "Seleccione el Consultorio.");
+            bSalida = false;
+        }
+
+        return bSalida;
+    }
+
+    function ValidarSeleccionHemo(evalId, bsId, bsFraccId, almRegId, valAlm, hemoId, nomHemo) {
+        var bSalida = true;
+        var sumMov = 0;
+        var hemo = "";
+        bootbox.setLocale("es");
+
+        var valorCampo = String.Format('#{0}_{1}_{2}_{3}_{4}_{5}', evalId, bsId, bsFraccId, almRegId, hemoId, nomHemo);
+        var datoSplit = evalId + "|" + bsId + "|" + bsFraccId + "|" + almRegId + "|" + valAlm + "|" + hemoId + "|" + nomHemo;
+
+        //$("#tblHemoSalidaAlm tr :input").each(function () {
+        if (bSalida) {
+            var fields = datoSplit.split('|');
+
+            var valorMov = Number($(valorCampo).val());
+            sumMov += valorMov;
+
+            if (valorMov > Number(fields[4]) && valorMov > 0 && bSalida) {
+                MostrarAlerta("alertBox", "alert-danger", String.Format("<strong>Adventencia!</strong> {0}", "No puede Salir un valor Mayor al que se encuentra Almacenado."));
+                bSalida = false;
+                return;
+            }
+
+            var datoPrueba = ValidarPruebaCompatibilidad(Number($("#hdfId").val()), Number(fields[1]), Number(fields[5]));
+
+            if (valorMov > 0 && bSalida) {
+                if (hemo.length > 0)
+                    hemo += " / " + fields[6];
+                else
+                    hemo = fields[6];
+
+                if (datoPrueba == null) {
+                    MostrarAlerta("alertBox", "alert-warning", String.Format("<strong>Adventencia!</strong> {0}", "No se tiene una compatibilidad para estos hemocomponentes " + hemo + "."));
+                    bSalida = false;
+                    return;
+                }
+
+                if (datoPrueba.TipoPruebaCompatibilidadId == '@((int)TipoCompatibilidad.MetodoSinPrueba)' &&
+                    datoPrueba.ResultadoCompatibilidad == "SIN PRUEBA" && bSalida) {
+                    if ($("#ddlTipoEntrega").val() != '@((int)TipoEntrega.MuyUrgente)') {
+                        MostrarAlerta("alertBox", "alert-warning", String.Format("<strong>Adventencia!</strong> {0}", "Debe seleccionar el tipo de entrega <strong>MUY URGENTE</strong>, para el hemocomponente " + hemo + "."));
+                        bSalida = false;
+                        return;
+                    }
+                }
+            }
+        }
+        //});
+
+        if (sumMov == 0) {
+            MostrarAlerta("alertBox", "alert-danger", String.Format("<strong>Adventencia!</strong> {0}", "Debe seleccionar un Hemocomponente."));
+            bSalida = false;
+        }
+
+        return bSalida;
+    }
+
+    function ValidarPruebaCruzadaIncompatible(evalId, bsId, bsFraccId, almRegId, valAlm, hemoId, nomHemo) {
+        var bSalida = true;
+        var hemo = "";
+        bootbox.setLocale("es");
+
+        //$("#tblHemoSalidaAlm tr :input").each(function () {
+        var valorCampo = String.Format('#{0}_{1}_{2}_{3}_{4}_{5}', evalId, bsId, bsFraccId, almRegId, hemoId, nomHemo);
+        var datoSplit = evalId + "|" + bsId + "|" + bsFraccId + "|" + almRegId + "|" + valAlm + "|" + hemoId + "|" + nomHemo;
+
+        var fields = datoSplit.split('|');
+        var valorMov = Number($(valorCampo).val());
+
+        if (valorMov > 0) {
+            var datoPrueba = ValidarPruebaCompatibilidad(Number($("#hdfId").val()), Number(fields[1]), Number(fields[5]));
+
+            if ((datoPrueba.TipoPruebaCompatibilidadId == '@((int)TipoCompatibilidad.MetodoLISS)' ||
+                datoPrueba.TipoPruebaCompatibilidadId == '@((int)TipoCompatibilidad.MetodoTubo)') &&
+                datoPrueba.ResultadoCompatibilidad == "INCOMPATIBLE" && bSalida) {
+                PRUEBACOMPATIBILIDAD = datoPrueba.TipoPruebaCompatibilidadStr;
+                bSalida = false;
+                return;
+
+            }
+        }
+        //});
+
+        return bSalida;
+
+    }
+
+    function ValidarSinPruebaCruzada(evalId, bsId, bsFraccId, almRegId, valAlm, hemoId, nomHemo) {
+        var bSalida = true;
+        var hemo = "";
+        bootbox.setLocale("es");
+
+        //$("#tblHemoSalidaAlm tr :input").each(function () {
+        var valorCampo = String.Format('#{0}_{1}_{2}_{3}_{4}_{5}', evalId, bsId, bsFraccId, almRegId, hemoId, nomHemo);
+        var datoSplit = evalId + "|" + bsId + "|" + bsFraccId + "|" + almRegId + "|" + valAlm + "|" + hemoId + "|" + nomHemo;
+
+        var fields = datoSplit.split('|');
+        var valorMov = Number($(valorCampo).val());
+
+        if (valorMov > 0) {
+            var datoPrueba = ValidarPruebaCompatibilidad(Number($("#hdfId").val()), Number(fields[1]), Number(fields[5]));
+
+            if (datoPrueba.TipoPruebaCompatibilidadId == '@((int)TipoCompatibilidad.MetodoSinPrueba)' &&
+                datoPrueba.ResultadoCompatibilidad == "SIN PRUEBA") {
+                PRUEBACOMPATIBILIDAD = datoPrueba.TipoPruebaCompatibilidadStr;
+                bSalida = false;
+                return;
+
+            }
+        }
+        //});
+
+        return bSalida;
+
+    }
+
+    function ValidarSalida() {
+        var bSalida = true;
+        var sumMov = 0;
+        var hemo = "";
+        bootbox.setLocale("es");
+
+        $("#tblHemoSalidaAlm tr :input").each(function () {
+            if (bSalida) {
+                var fields = $(this).prop("id").split('|');
+
+                var valorMov = Number($(this).prop("value"));
+                sumMov += valorMov;
+                if (valorMov > 0)
+                    if (hemo.length > 0)
+                        hemo += " / " + fields[6];
+                    else
+                        hemo = fields[6];
+
+                if (valorMov > 0) {
+                    var datoPrueba = ValidarPruebaCompatibilidad(Number($("#hdfId").val()), Number(fields[1]), Number(fields[5]));
+
+                    if (datoPrueba == 'null') {
+                        MostrarAlerta("alertBox", "alert-warning", String.Format("<strong>Adventencia!</strong> {0}", "No se tiene una compatibilidad para estos hemocomponentes " + hemo + "."));
+                        bSalida = false;
+                        return;
+                    }
+                    else {
+                        console.log(datoPrueba.TipoPruebaCompatibilidadStr + " : " + datoPrueba.ResultadoCompatibilidad);
+                        if ((datoPrueba.TipoPruebaCompatibilidadId == '@((int)TipoCompatibilidad.MetodoLISS)' ||
+                            datoPrueba.TipoPruebaCompatibilidadId == '@((int)TipoCompatibilidad.MetodoTubo)') &&
+                            datoPrueba.ResultadoCompatibilidad == "INCOMPATIBLE") {
+                            bootbox.confirm("¿Estás seguro de entregar el hemocomponente con <strong>prueba cruzada incompatible</strong>?<br/>" + datoPrueba.TipoPruebaCompatibilidadStr + "", function (result) {
+                                if (!result) {
+                                    bSalida = false;
+                                    return;
+                                }
+                            });
+                        }
+                        else if (datoPrueba.TipoPruebaCompatibilidadId == '@((int)TipoCompatibilidad.MetodoSinPrueba)' &&
+                                 datoPrueba.ResultadoCompatibilidad == "SIN PRUEBA") {
+                            if ($("#ddlTipoEntrega").val() != "3") {
+                                bootbox.alert(String.Format("<strong>Adventencia!</strong> {0}", "Debe seleccionar el tipo de entrega <strong>MUY URGENTE</strong>, para el hemocomponente " + hemo + "."));
+                                bSalida = false;
+                                return;
+                            }
+                            bootbox.confirm("¿Estás seguro de entregar el hemocomponente <strong>sin prueba cruzada</strong>?<br/>" + datoPrueba.TipoPruebaCompatibilidadStr + "", function (result) {
+                                if (!result) {
+                                    bSalida = false;
+                                    return;
+                                }
+                            });
+                        }
+                    }
+                }
+
+                if (valorMov != Number(fields[4]) && valorMov > 0 && bSalida) {
+                    MostrarAlerta("alertBox", "alert-danger", String.Format("<strong>Adventencia!</strong> {0}", "No puede Salir un valor diferente al que se encuentra Almacenado."));
+                    bSalida = false;
+                    return;
+                }
+            }
+        });
+
+        if (sumMov == 0) {
+            MostrarAlerta("alertBox", "alert-danger", String.Format("<strong>Adventencia!</strong> {0}", "Debe seleccionar un Hemocomponente."));
+            bSalida = false;
+        }
+
+        return bSalida;
+
+    }
+
+    //Cuando es Lista
+    function GrabarDatos() {
+
+        var listEntrega = [];
+
+        $("#tblHemoSalidaAlm tr :input").each(function () {
+            var fields = $(this).prop("id").split('_');
+
+            var evalId = Number(fields[0]);
+            var bsId = Number(fields[1])
+            var bsFraccId = Number(fields[2]);
+            var almRegId = Number(fields[3]);
+            var hemoId = Number(fields[4]);
+            var nomHemo = Number(fields[5]);
+            var valAlm = $(this).prop("value");
+
+            var valorCampo = String.Format('#{0}_{1}_{2}_{3}_{4}_{5}', evalId, bsId, bsFraccId, almRegId, hemoId, nomHemo);
+            var datoSplit = evalId + "|" + bsId + "|" + bsFraccId + "|" + almRegId + "|" + valAlm + "|" + hemoId + "|" + nomHemo;
+
+            var fields = datoSplit.split('|'); // $(this).prop("id").split('|');
+
+            var valorMov = Number($(valorCampo).val());  //Number($(this).prop("value"));
+
+            var singleObj = {}
+            singleObj['ReceptorId'] = Number($("#hdfId").val());
+            singleObj['EvaluacionId'] = Number(fields[0]);
+            singleObj['BSAnalisisId'] = Number(fields[1]);
+            singleObj['BSFraccionamientoId'] = Number(fields[2]);
+            singleObj['AlmacenRegistroId'] = Number(fields[3]);
+            singleObj['ValorMovimiento'] = valorMov;
+            singleObj['MotivoSalida'] = $("#txtObservacion").val();
+            singleObj['TipoEntregaId'] = $("#ddlTipoEntrega").val();
+            singleObj['ConsultorioId'] = $("#ddlConsultorio").val();
+            singleObj['MedicoId'] = Number($("#hdfMedId").val());
+            singleObj['Colegiatura'] = $("#txtCodMedico").val();
+            singleObj['Nombres'] = $("#txtResponsable").val();
+            singleObj['ApellidoPaterno'] = $("#txtApePat").val();
+            singleObj['ApellidoMaterno'] = $("#txtApeMat").val();
+
+            listEntrega.push(singleObj);
+
+            //console.log(fields[0] + ' :: ' + fields[1] + ' :: ' + fields[2] + ' :: ' + fields[3] + ' :: ' + $(this).prop("value"));
+
+        });
+
+
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL + "/RegistrarHemoSalidaAlmacen",
+            dataType: "json",
+            data: JSON.stringify({
+                almacenRegistro: listEntrega
+            }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    IrListado();
+
+                    MostrarAlerta("alertBox", "alert-success", "Se registró con éxito la Entrega de Hemocomponente.")
+
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+                LimpiarControlesRegistro();
+                $("#txtNroBolsa").focus();
+            }
+        });
+
+    }
+
+    ////Cuando es Individual
+    //function GrabarDatos(evalId, bsId, bsFraccId, almRegId, valAlm, hemoId, nomHemo) {
+
+    //    var listEntrega = [];
+
+    //    //$("#tblHemoSalidaAlm tr :input").each(function () {
+    //    var valorCampo = String.Format('#{0}_{1}_{2}_{3}_{4}_{5}', evalId, bsId, bsFraccId, almRegId, hemoId, nomHemo);
+    //    var datoSplit = evalId + "|" + bsId + "|" + bsFraccId + "|" + almRegId + "|" + valAlm + "|" + hemoId + "|" + nomHemo;
+
+    //    var fields = datoSplit.split('|'); // $(this).prop("id").split('|');
+
+    //    var valorMov = Number($(valorCampo).val());  //Number($(this).prop("value"));
+
+    //    var singleObj = {}
+    //    singleObj['ReceptorId'] = Number($("#hdfId").val());
+    //    singleObj['EvaluacionId'] = Number(fields[0]);
+    //    singleObj['BSAnalisisId'] = Number(fields[1]);
+    //    singleObj['BSFraccionamientoId'] = Number(fields[2]);
+    //    singleObj['AlmacenRegistroId'] = Number(fields[3]);
+    //    singleObj['ValorMovimiento'] = valorMov;
+    //    singleObj['MotivoSalida'] = $("#txtObservacion").val();
+    //    singleObj['TipoEntregaId'] = $("#ddlTipoEntrega").val();
+    //    singleObj['ConsultorioId'] = $("#ddlConsultorio").val();
+
+    //    listEntrega.push(singleObj);
+
+    //    //console.log(fields[0] + ' :: ' + fields[1] + ' :: ' + fields[2] + ' :: ' + fields[3] + ' :: ' + $(this).prop("value"));
+
+    //    //});
+
+
+    //    $.ajax({
+    //        type: 'POST',
+    //        contentType: 'application/json; charset=utf-8',
+    //        url: PAGE_URL + "/RegistrarHemoSalidaAlmacen",
+    //        dataType: "json",
+    //        data: JSON.stringify({
+    //            almacenRegistro: listEntrega
+    //        }),
+    //        success: function (dataObject, textStatus) {
+    //            if (textStatus == "success") {
+    //                IrListado();
+
+    //                MostrarAlerta("alertBox", "alert-success", "Se registró con éxito la Entrega de Hemocomponente.")
+
+    //            }
+    //        },
+    //        error: function (xhr, ajaxOptions, thrownError) {
+    //            var error = JSON.parse(xhr.responseText);
+    //            MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+    //        },
+    //        complete: function (data) {
+    //            LimpiarControlesRegistro();
+    //        }
+    //    });
+
+    //}
+
+    function IrListado() {
+        irListado();
+        LimpiarControlesRegistro();
+    }
+    function LimpiarControlesRegistro() {
+        LimpiarAlerta("alertBoxModal");
+        $("#frm_registro input[type=text]").val("");
+        $("#frm_registro input[type=hidden]").val("");
+        $("#frm_registro textarea").val("");
+        $("#frm_registro select").val("");
+        $("#frm_registro input[type=checkbox]").prop("checked", false);
+        $("#frm_registro input[type=checkbox]").parent().removeClass("checked");
+
+        $("#frm_registro").validate().resetForm();
+
+        $tableHF.bootstrapTable('refresh');
+        //$("#divBolsa").hide();
+        CargarAnios();
+    }
+
+    function AgregarHemocomponente()
+    {
+        $tableHF.bootstrapTable({
+            url: PAGE_URL + "/AgregarHemoSalida",
+            idField: 'Valor',
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            sortName: 'CodigoHemocomponente',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    anio: $("#ddlAnio").val() == "" ? null : $("#ddlAnio").val(),
+                    nroBolsa: $("#txtNroBolsa").val() == "" ? null : $("#txtNroBolsa").val(),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            onLoadSuccess: function (status, res) {
+                $("#txtNroBolsa").val('');
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                return res;
+            }
+        });
+    }
+
+    @*function ListarBolsaAlmacen() {
+        //$('#txtNroBolsa').val()
+        $tableHF.bootstrapTable({
+            url: PAGE_URL + "/ListarHemoAlmacenado",
+            idField: 'Valor',
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            sortName: 'CodigoHemocomponente',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    anio: $("#ddlAnio").val() == "" ? null : $("#ddlAnio").val(),
+                    nroBolsa: Number($("#txtNroBolsa").val()),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            onLoadSuccess: function (status, res) {
+                $("#txtNroBolsa").val('');
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                return res;
+            }
+        });
+       
+        irRegistro();
+    }*@
+
+    function ValorAlmacenadoHBS(value, row, index) {
+
+        if (row.AlmacenRegistroId == 0)
+            return String.Format("{0}", 0);
+        else
+            return String.Format("{0}", value);
+
+    }
+
+    function ValorHBS(value, row, index) {
+        if (row.ValorAlmacen <= 0) {
+            return value;
+        }
+        else {
+            //if (row.ValorMovimiento > 0) {
+            //    return String.Format("<input type='text' onkeypress='ValNumber(event);' id='{0}_{1}_{2}_{3}_{4}_{5}' value='{6}' readonly='readonly' />", row.EvaluacionId, row.BSAnalisisId, row.BSFraccionamientoId, row.AlmacenRegistroId, row.HemocomponenteId, row.NroBolsaHemo, value);
+            //}
+            //else {
+                return String.Format("<input type='text' onkeypress='ValNumber(event);' id='{0}_{1}_{2}_{3}_{4}_{5}' value='{6}' />", row.EvaluacionId, row.BSAnalisisId, row.BSFraccionamientoId, row.AlmacenRegistroId, row.HemocomponenteId, row.NroBolsaHemo, value);
+            //}
+        }
+    }
+
+    function OpcionesHBS(value, row, index) {
+        var estado = '';
+        var salida = '';
+        var valor = row.ValorAlmacen;
+
+        ////Cuando es Individual
+        //if (row.ValorAlmacen <= 0) {
+        //    return salida;
+        //}
+        //else {
+        //    return String.Format("<a href='javascript:RegistrarSalida({0},{1},{2},{3},{4},{5},{6});' class='editable' title='{7}'><i class='glyphicon glyphicon-save'></i></a>", row.EvaluacionId, row.BSAnalisisId, row.BSFraccionamientoId, row.AlmacenRegistroId, row.ValorAlmacen, row.HemocomponenteId, row.NroBolsaHemo, "Registrar Salida");
+        //}
+
+        //Cuando es Lista
+        return String.Format("<a href='javascript:QuitarHemo({0},{1},{2},{3});' class='editable' title='{4}'><i class='glyphicon glyphicon-trash'></i></a>", row.EvaluacionId, row.BSAnalisisId, row.BSFraccionamientoId, row.AlmacenRegistroId, "Quitar Hemo."); 
+    }
+
+    function QuitarHemo(evalId, bsId, bsFraccId, almRegId) {
+
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL + "/QuitarHemoSalida",
+            dataType: "json",
+            data: JSON.stringify({ evalId: evalId, bsaId: bsId, bsfId: bsFraccId, almId: almRegId }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    $tableHF.bootstrapTable('refresh');
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                
+            },
+            complete: function (data) {
+                
+            }
+        });
+
+    }
+
+    //PARA LISTA
+    function RegistrarSalidaHemo() {
+        
+        var bGrabarTotal = false;
+        var bGrabarPInc = true;
+        var bGrabarSinP = true;
+
+        var listHemo = [];
+
+        $("#tblHemoSalidaAlm tr :input").each(function () {
+            var fields = $(this).prop("id").split('_');
+
+            var evalId = Number(fields[0]);
+            var bsId = Number(fields[1])
+            var bsFraccId = Number(fields[2]);
+            var almRegId = Number(fields[3]);
+            var hemoId = Number(fields[4]);
+            var nomHemo = Number(fields[5]);
+            var valAlm = $(this).prop("value");
+
+            PRUEBACOMPATIBILIDAD = "";
+            RESULTADOCOMPATIBILIDAD = "";
+            var bGrabar = false;
+
+            if (ValidarDatosLote()) {
+
+                if (ValidarSeleccionHemo(evalId, bsId, bsFraccId, almRegId, valAlm, hemoId, nomHemo)) {
+                    var valPruebaInc = ValidarPruebaCruzadaIncompatible(evalId, bsId, bsFraccId, almRegId, valAlm, hemoId, nomHemo);
+                    var valSinPrueba = ValidarSinPruebaCruzada(evalId, bsId, bsFraccId, almRegId, valAlm, hemoId, nomHemo);
+
+                    if (valPruebaInc && valSinPrueba) {
+                        bGrabarTotal = true;
+                    }
+                    else if (!valPruebaInc) {
+                        bGrabarTotal = true;
+                        bGrabarPInc = false;
+                    }
+                    else if (!valSinPrueba) {
+                        bGrabarTotal = true;
+                        bGrabarSinP = false;
+                    }
+                    else
+                        bGrabarTotal = false;
+
+                }
+                else {
+                    bGrabarTotal = false;
+                    return false;
+                }
+            }
+            else {
+                bGrabarTotal = false;
+                return false;
+            }
+            
+            //console.log(evalId + ' :: ' + bsId + ' :: ' + bsFraccId + ' :: ' + almRegId + ' :: ' + hemoId + ' :: ' + nomHemo + ' :: ' + $(this).prop("value"));
+        });
+
+        if (bGrabarTotal) {
+            if (bGrabarPInc && bGrabarSinP)
+                GrabarDatos();
+            else if (!bGrabarPInc && !bGrabarSinP) {
+                bootbox.confirm("¿Estás seguro de entregar el hemocomponente con <strong>prueba cruzada incompatible</strong> y <strong>sin prueba cruzada</strong>?<br/>" + PRUEBACOMPATIBILIDAD + "", function (result) {
+                    if (result) {
+                        GrabarDatos(); //GrabarDatos(evalId, bsId, bsFraccId, almRegId, valAlm, hemoId, nomHemo);
+                    }
+                });
+            }
+            else if (!bGrabarPInc) {
+                bootbox.confirm("¿Estás seguro de entregar el hemocomponente con <strong>prueba cruzada incompatible</strong>?<br/>" + PRUEBACOMPATIBILIDAD + "", function (result) {
+                    if (result) {
+                        GrabarDatos(); //GrabarDatos(evalId, bsId, bsFraccId, almRegId, valAlm, hemoId, nomHemo);
+                    }
+                });
+            } else if (!bGrabarSinP) {
+                bootbox.confirm("¿Estás seguro de entregar el hemocomponente <strong>sin prueba cruzada</strong>?<br/>" + PRUEBACOMPATIBILIDAD + "", function (result) {
+                    if (result) {
+                        GrabarDatos(); //GrabarDatos(evalId, bsId, bsFraccId, almRegId, valAlm, hemoId, nomHemo);
+                    }
+                });
+            }
+
+        }
+    }
+
+
+    ////PARA INDIVIDUAL
+    //function RegistrarSalida(evalId, bsId, bsFraccId, almRegId, valAlm, hemoId, nomHemo) {
+    //    PRUEBACOMPATIBILIDAD = "";
+    //    RESULTADOCOMPATIBILIDAD = "";
+    //    var bGrabar = false;
+    //    if (ValidarDatosLote()) {
+    //        if (ValidarSeleccionHemo(evalId, bsId, bsFraccId, almRegId, valAlm, hemoId, nomHemo)) {
+    //            var valPruebaInc = ValidarPruebaCruzadaIncompatible(evalId, bsId, bsFraccId, almRegId, valAlm, hemoId, nomHemo);
+    //            var valSinPrueba = ValidarSinPruebaCruzada(evalId, bsId, bsFraccId, almRegId, valAlm, hemoId, nomHemo);
+    //            if (valPruebaInc && valSinPrueba) {
+    //                GrabarDatos(evalId, bsId, bsFraccId, almRegId, valAlm, hemoId, nomHemo);
+    //                //console.log("Grabó1");
+    //            }
+    //            else if (!valPruebaInc) {
+    //                bootbox.confirm("¿Estás seguro de entregar el hemocomponente con <strong>prueba cruzada incompatible</strong>?<br/>" + PRUEBACOMPATIBILIDAD + "", function (result) {
+    //                    if (result) {
+    //                        GrabarDatos(evalId, bsId, bsFraccId, almRegId, valAlm, hemoId, nomHemo);
+    //                        //console.log("Grabó2");
+    //                    }
+    //                });
+    //            }
+    //            else if (!valSinPrueba) {
+    //                bootbox.confirm("¿Estás seguro de entregar el hemocomponente <strong>sin prueba cruzada</strong>?<br/>" + PRUEBACOMPATIBILIDAD + "", function (result) {
+    //                    if (result) {
+    //                        GrabarDatos(evalId, bsId, bsFraccId, almRegId, valAlm, hemoId, nomHemo);
+    //                        //console.log("Grabó3");
+    //                    }
+    //                });
+    //            }
+    //        }
+    //    }
+    //}
+
+    function ObtenerResponsable() {
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_MANTENIMIENTO + "/ObtenerUsuarioLogueado",
+            dataType: "json",
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+
+                    data = dataObject;
+
+                    if (data != null) {
+                        $("#txtResponsable").val(data.NombreCompletoAlt);
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+            }
+        });
+
+    }
+
+    function ValNumber(evt) {
+        var theEvent = evt || window.event;
+        var key = theEvent.keyCode || theEvent.which;
+        key = String.fromCharCode(key);
+        var regex = /[0-9]|\./;
+        if (!regex.test(key)) {
+            theEvent.returnValue = false;
+            if (theEvent.preventDefault) theEvent.preventDefault();
+        }
+    }
+
+    function ValidarPruebaCompatibilidad(idReceptor, idBsAnalisis, idHemo) {
+        var rpta = null;
+        var params = {
+            idReceptor: idReceptor,
+            idBsAnalisis: idBsAnalisis,
+            idHemo: idHemo
+        };
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMPATIBILIDAD + "/ValidarPruebaCompatibilidad",
+            dataType: "json",
+            data: JSON.stringify(params),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    rpta = dataObject;
+                }
+            },
+
+            async: false
+        });
+
+        return rpta;
+    }
+
+    function CargarAnios() {
+        var comboAnio = $("#ddlAnio");
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarAnios",
+            dataType: "json",
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        comboAnio.html('');
+                        //comboAnio.append($("<option />").val("").text('@TODOS'));
+                        $.each(data, function () {
+                            comboAnio.append($("<option />").val(this.Value).text(this.Text));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+
+    function CargarConsultorio() {
+        var comboConsultorio = $("#ddlConsultorio");
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarConsultorio",
+            dataType: "json",
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        comboConsultorio.html('');
+                        comboConsultorio.append($("<option />").val("").text('@SELECCIONE'));
+                        $.each(data, function () {
+                            comboConsultorio.append($("<option />").val(this.ConsultorioId).text(this.Nombre));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+
+</script>

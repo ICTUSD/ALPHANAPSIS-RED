@@ -1,0 +1,462 @@
+﻿@using CLINICA.BancoSangre.Utilitarios;
+@{
+    var PAGESIZE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Grilla.pageSize");
+    var TODOS = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Todos");
+    var SELECCIONE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Seleccione");
+}
+<div id="view_list" class="maintenance-page maintenance-page--cargo">
+    <form class="maintenance-list-form">
+        <section class="maintenance-hero" aria-labelledby="cargoTitle">
+            <div class="maintenance-hero__intro">
+                <nav class="maintenance-breadcrumb" aria-label="Ruta de navegación">
+                    <a href="@Url.Content("~/Mantenimiento/Bienvenido")" title="Ir al inicio">
+                        <i class="fa fa-home" aria-hidden="true"></i>
+                        Inicio
+                    </a>
+                    <span class="maintenance-breadcrumb__separator" aria-hidden="true">/</span>
+                    <a href="@Url.Content("~/Mantenimiento/CentroMantenimiento")" title="Ir al Centro de mantenimiento">Mantenimiento</a>
+                </nav>
+                <h1 id="cargoTitle">Cargos</h1>
+            </div>
+
+            <div class="maintenance-hero__controls" aria-label="Filtros del listado de cargos">
+                <div class="maintenance-filter-grid">
+                    <div class="maintenance-field">
+                        <label for="ptxtCodigo">Código</label>
+                        <input type="text" placeholder="Ingresa un código" id="ptxtCodigo" maxlength="10" class="form-control" />
+                    </div>
+                    <div class="maintenance-field">
+                        <label for="ptxtNombre">Nombre</label>
+                        <input type="text" placeholder="Ingresa un nombre" id="ptxtNombre" maxlength="100" class="form-control" />
+                    </div>
+                    <div class="maintenance-field">
+                        <label for="pddlEstado">Estado</label>
+                        <select id="pddlEstado" class="form-control">
+                            <option value="" selected="selected">@TODOS</option>
+                            <option value="1">Activo</option>
+                            <option value="0">Inactivo</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="maintenance-actions">
+                    <button id="btnConsultar" type="button" class="btn maintenance-btn maintenance-btn--search">
+                        <i class="fa fa-search" aria-hidden="true"></i> Consultar
+                    </button>
+                    <button id="btnLimpiar" type="button" class="btn maintenance-btn maintenance-btn--clear">
+                        <i class="fa fa-eraser" aria-hidden="true"></i> Limpiar
+                    </button>
+                    <a id="lnkAgregar" href="#" title="Agregar cargo" class="add_elements maintenance-btn maintenance-btn--add" role="button">
+                        <i class="fa fa-plus" aria-hidden="true"></i> Agregar
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <div id="alertBox" class="alert faded maintenance-alert" role="alert">&nbsp;</div>
+
+        <section class="maintenance-table-card" aria-labelledby="cargoListTitle">
+            <header class="maintenance-table-card__header">
+                <div>
+                    <h2 id="cargoListTitle">Listado de cargos</h2>
+                    <p>Consulta y administra los registros existentes.</p>
+                </div>
+            </header>
+            <div class="maintenance-table-card__body">
+                <table id="tblRegistros" data-row-style="rowStyle" class="table table-striped table-responsive">
+                    <thead>
+                        <tr>
+                            <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="30">#</th>
+                            <th data-formatter="linkFormatter" data-field="Correlativo.CodigoAutogenerado" data-halign="center" data-align="left" data-valign="middle" data-width="100">Código</th>
+                            <th data-field="Nombre" data-align="left" data-halign="center" data-valign="middle">Nombre</th>
+                            <th data-field="Estado" data-formatter="estadoFormatter" data-align="center" data-halign="center" data-valign="middle" data-width="110">Estado</th>
+                            <th data-field="Estado" data-formatter="Opciones" data-align="center" data-halign="center" data-valign="middle" data-width="195">Opciones</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </section>
+    </form>
+</div>
+
+<form id="frm_registro" class="cargo-register-form">
+    <div id="view_register" class="cargo-register-card" aria-labelledby="cargoFormTitle">
+        <header class="cargo-register-hero">
+            <div class="cargo-register-hero__content">
+                <nav class="cargo-register-breadcrumb" aria-label="Ruta de navegación">
+                    <a href="@Url.Content("~/Mantenimiento/Bienvenido")" title="Ir al inicio">
+                        <i class="fa fa-home" aria-hidden="true"></i> Inicio
+                    </a>
+                    <span aria-hidden="true">/</span>
+                    <a href="@Url.Content("~/Mantenimiento/CentroMantenimiento")" title="Ir al Centro de mantenimiento">Mantenimiento</a>
+                    <span aria-hidden="true">/</span>
+                    <span>Cargos</span>
+                </nav>
+                <h2 id="cargoFormTitle">Nuevo cargo</h2>
+                <p id="cargoFormSubtitle">Completa los datos para incorporar un cargo al catálogo institucional.</p>
+            </div>
+            <span class="cargo-register-hero__icon" aria-hidden="true">
+                <i class="fa fa-briefcase"></i>
+            </span>
+        </header>
+
+        <div class="cargo-register-body">
+            <div id="alertBoxModal" class="alert faded maintenance-alert cargo-register-alert" role="alert">&nbsp;</div>
+
+            <input type="hidden" id="hdnCargoId" />
+            <input type="hidden" id="hdnCorrelativoId" />
+
+            <section class="cargo-form-fields" aria-label="Información general del cargo">
+                <div class="cargo-form-grid">
+                    <div class="cargo-field">
+                        <label for="txtCodigo">Código <span class="cargo-required" aria-hidden="true">*</span></label>
+                        <div class="cargo-input-control cargo-input-control--readonly">
+                            <i class="fa fa-hashtag" aria-hidden="true"></i>
+                            <input id="txtCodigo" readonly="readonly" name="txtCodigo" type="text" placeholder="Código autogenerado" class="form-control solo-numero" maxlength="20" aria-describedby="cargoCodeHelp" />
+                        </div>
+                        <small id="cargoCodeHelp">El sistema genera este código automáticamente.</small>
+                    </div>
+
+                    <div class="cargo-field cargo-field--name">
+                        <label for="txtNombre">Nombre del cargo <span class="cargo-required" aria-hidden="true">*</span></label>
+                        <div class="cargo-input-control">
+                            <i class="fa fa-briefcase" aria-hidden="true"></i>
+                            <input id="txtNombre" name="txtNombre" type="text" placeholder="Ej. Técnico de laboratorio" class="form-control" maxlength="40" autocomplete="off" aria-describedby="cargoNameHelp" />
+                        </div>
+                        <small id="cargoNameHelp">Utiliza un nombre claro y fácil de reconocer.</small>
+                    </div>
+                </div>
+            </section>
+
+            <footer class="cargo-register-footer">
+                <p><i class="fa fa-info-circle" aria-hidden="true"></i> Los campos marcados con <strong>*</strong> son obligatorios.</p>
+                <div class="cargo-register-actions">
+                    <button id="btnCancelar" type="button" class="btn maintenance-btn maintenance-btn--clear btn_cancel">
+                        <i class="fa fa-arrow-left" aria-hidden="true"></i> Cancelar
+                    </button>
+                    <button id="btnGuardar" type="button" class="btn maintenance-btn maintenance-btn--add" data-loading-text="Procesando...">
+                        <i class="fa fa-floppy-o" aria-hidden="true"></i> Guardar cargo
+                    </button>
+                </div>
+            </footer>
+        </div>
+    </div>
+</form>
+
+<script>
+    var PAGE_URL = '@Url.Content("~/Mantenimiento")';
+    var PAGE_COMMON = '@Url.Content("~/Common")';
+    var TIPO_CORRELATIVO = '@((int)TipoCorrelativo.CARGO)';
+    var $table = $('#tblRegistros');
+    var PAGESIZE = '@PAGESIZE';
+    $(document).ready(function () {
+        ListarRegistros();
+        //GenerarCodigo();
+        ValidarCampos();
+        $("#btnGuardar").click(Registrar);
+        $("#btnConsultar").click(function () {
+            $table.bootstrapTable('refresh');
+        });
+        $("#btnLimpiar").click(function () {
+            $("#ptxtCodigo, #ptxtNombre").val("");
+            $("#pddlEstado").val("");
+            LimpiarControlesRegistro();
+            //GenerarCodigo();
+            $table.bootstrapTable('refresh');
+        });
+    });
+
+    $("#lnkAgregar").click(function (event) {
+        event.preventDefault();
+        $("#cargoFormTitle").text("Nuevo cargo");
+        $("#cargoFormSubtitle").text("Completa los datos para incorporar un cargo al catálogo institucional.");
+        $("#hdnCorrelativoId").val('');
+        $("#hdnCargoId").val('');
+        $("#txtCodigo").val('');
+        $("#txtNombre").val('');
+        GenerarCodigo();
+    });
+
+    $(document).on('keyup', "input[type=text]", function () {
+        $(this).val(function (_, val) {
+            return val.toUpperCase();
+        });
+    });
+
+    function GenerarCodigo() {
+        var data = { tipoCorrelativo: TIPO_CORRELATIVO };
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/GenerarCodigoParametrica",
+            data: JSON.stringify(data),
+            dataType: "json",
+            async: true,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    $("#hdnCorrelativoId").val(dataObject.CorrelativoId);
+                    $("#txtCodigo").val(dataObject.CodigoAutogenerado);
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+            },
+            complete: function (data) {
+            }
+        });
+    }
+    function ListarRegistros() {
+        $table.bootstrapTable({
+            url: PAGE_URL + "/ListarCargo",
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            sortName: 'Nombre',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    codigo: $("#ptxtCodigo").val() == "" ? null : $("#ptxtCodigo").val(),
+                    nombres: $("#ptxtNombre").val() == "" ? null : $("#ptxtNombre").val(),
+                    estado: $("#pddlEstado").val() == "" ? null : ($("#pddlEstado").val() == "1" ? true : false),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                return res;
+            }
+        });
+    }
+    function linkFormatter(value, row, index) {
+
+        return String.Format('<a class="editable editable-click" href="javascript:IrModificarRegistro({0})" title="{1}">{2}</a>',
+                                row.CargoId, value, value);
+
+    }
+    function estadoFormatter(value, row, index) {
+        var texto = value == null ? "" : value.toString();
+        var activo = row.FlagActivo === true || texto.toLowerCase() === "activo";
+        var clase = activo ? "maintenance-status--active" : "maintenance-status--inactive";
+        return '<span class="maintenance-status ' + clase + '">' + (activo ? "Activo" : "Inactivo") + '</span>';
+    }
+    function IrModificarRegistro(id) {
+        LimpiarControlesRegistro();
+        $("#cargoFormTitle").text("Editar cargo");
+        $("#cargoFormSubtitle").text("Actualiza la información del cargo seleccionado.");
+
+        var params = {
+            id: id,
+        };
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/ObtenerCargo",
+            dataType: "json",
+            data: JSON.stringify(params),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+
+                    data = dataObject;
+
+                    if (data != null) {
+                        $("#txtCodigo").val(data.Correlativo.CodigoAutogenerado);
+                        $("#txtNombre").val(data.Nombre);
+                        $("#hdnCorrelativoId").val(data.Correlativo.CorrelativoId);
+                        $("#hdnCargoId").val(data.CargoId);
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+                irRegistro();
+            }
+        });
+    }
+   
+
+    function ValidarCampos() {
+        //$.validator.addMethod("email", function (value, element) {
+        //    if (value != "") {
+        //        var pattern = patronEmail;
+        //        return pattern.test(value);
+        //    }
+        //    return true;
+        //});
+
+        $("#frm_registro").validate({
+            ignore: ".ignore",
+            errorClass: "my-error-class",
+            validClass: "my-valid-class",
+            rules: {
+                //FORMULARIO REGISTRO
+                txtCodigo: {
+                    required: true,
+                    minlength: 3,
+                    maxlength: $("#txtCodigo").prop("maxlength")
+                },
+                txtNombre: {
+                    required: true,
+                    minlength: 3,
+                    maxlength: $("#txtNombre").prop("maxlength")
+                }                
+            },
+            messages: {
+                txtCodigo: {
+                    required: "Debes ingresar el Código.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                },
+                txtNombre: {
+                    required: "Debes ingresar el Nombre.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                }                
+            }
+
+        });
+    }
+    function Registrar() {
+        LimpiarAlerta("alertBoxModal");
+        var rpta = $("#frm_registro").valid();
+        if (rpta) {
+            GrabarDatos();
+        }
+    }
+    function GrabarDatos() {
+        var $btn = $("#btnGuardar");
+        $btn.button('loading');
+
+        var objRegistro = {};
+        objRegistro.CargoId = $("#hdnCargoId").val() == "" ? 0 : parseInt($("#hdnCargoId").val(), 10);
+        objRegistro.CorrelativoId = $("#hdnCorrelativoId").val();
+        objRegistro.Nombre = $("#txtNombre").val().trim();
+
+
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL + "/RegistrarCargo",
+            dataType: "json",
+            data: JSON.stringify({
+                objCargo: objRegistro
+            }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    IrListado();
+                    //GenerarCodigo();
+                    if (objRegistro.CargoId == 0) {
+                        MostrarAlerta("alertBox", "alert-success", "Se registró con éxito el Cargo.")
+                    } else {
+                        MostrarAlerta("alertBox", "alert-success", "Se modificó con éxito el Cargo.")
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                //MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+                $btn.button('reset');
+            }
+        });
+    }
+    function IrListado() {
+        irListado();
+        $table.bootstrapTable('refresh');
+        LimpiarControlesRegistro();
+    }
+
+    function LimpiarControlesRegistro() {
+        LimpiarAlerta("alertBoxModal");
+        $("#view_register input[type=text]").val("");
+        $("#view_register input[type=hidden]").val("");
+        $("#view_register select").val("");
+        $("#frm_registro").validate().resetForm();
+    }
+
+    function Opciones(value, row, index) {
+        var activo = row.FlagActivo === true;
+        var accionEstado = activo ? "Desactivar" : "Activar";
+        var claseEstado = activo ? "maintenance-row-action--deactivate" : "maintenance-row-action--activate";
+        var iconoEstado = activo ? "fa-power-off" : "fa-check";
+        var estado = String.Format("<a href='javascript:CambiarEstado({0}, {1});' class='maintenance-row-action {2}' title='{3} registro' aria-label='{3} registro'><i class='fa {4}' aria-hidden='true'></i><span>{3}</span></a>", row.CargoId, row.FlagActivo, claseEstado, accionEstado, iconoEstado);
+        var eliminar = String.Format("<a href='javascript:EliminarRegistro({0});' class='maintenance-row-action maintenance-row-action--delete' title='Eliminar registro' aria-label='Eliminar registro'><i class='fa fa-trash-o' aria-hidden='true'></i><span>Eliminar</span></a>", row.CargoId);
+
+        return "<div class='maintenance-row-actions'>" + estado + eliminar + "</div>";
+    }
+
+    function EliminarRegistro(id) {
+        bootbox.setLocale("es");
+        bootbox.confirm("¿Estás seguro que deseas <strong>eliminar</strong> el registro seleccionado?", function (result) {
+            if (result) {
+                var params = {
+                    id: id
+                };
+                $.ajax({
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    url: PAGE_URL + "/EliminarCargo",
+                    dataType: "json",
+                    data: JSON.stringify(params),
+                    success: function (dataObject, textStatus) {
+                        if (textStatus == "success") {
+                            var result = dataObject;
+                            MostrarAlerta("alertBox", "alert-success", String.Format("Se eliminó con éxito el registro."));
+                            $table.bootstrapTable('refresh');
+
+                        }
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                        var error = JSON.parse(xhr.responseText);
+                        MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+                    },
+                    complete: function (data) {
+                    }
+                });
+            }
+        });
+    }
+
+    function CambiarEstado(id, estado) {
+        bootbox.setLocale("es");
+        var msg = "";
+        msg = String.Format("¿Estás seguro que deseas <strong>{0}</strong> el registro seleccionado?", estado ? "desactivar" : "activar");
+        bootbox.confirm(msg, function (result) {
+            if (result) {
+                var params = {
+                    id: id,
+                    estado: !estado
+                };
+                $.ajax({
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    url: PAGE_URL + "/CambiarEstadoCargo",
+                    dataType: "json",
+                    data: JSON.stringify(params),
+                    success: function (dataObject, textStatus) {
+                        if (textStatus == "success") {
+                            MostrarAlerta("alertBox", "alert-success", String.Format("Se cambió con éxito el estado del registro."));
+                            $table.bootstrapTable('refresh');
+                        }
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                        var error = JSON.parse(xhr.responseText);
+                        MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+                    },
+                    complete: function (data) {
+                    }
+                });
+            }
+        });
+    }
+</script>

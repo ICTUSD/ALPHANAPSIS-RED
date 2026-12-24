@@ -1,0 +1,60 @@
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Object reference not set to an instance of an object."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   at CLINICA.BancoSangre.Servicios.Bussiness.InstitucionProvider.<>c.<ListarIngresoHemocomponentes>b__6_0(<>f__AnonymousType11`27 a) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\InstitucionProvider.cs:line 335
+   at System.Linq.Enumerable.WhereSelectEnumerableIterator`2.MoveNext()
+   at System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   at System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   at CLINICA.BancoSangre.Servicios.Bussiness.InstitucionProvider.ListarIngresoHemocomponentes(String nroLote, String nombre, String nroBolsa, Nullable`1 estado, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\InstitucionProvider.cs:line 334"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Object reference not set to an instance of an object."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   at CLINICA.BancoSangre.Servicios.Bussiness.InstitucionProvider.<>c.<ListarIngresoHemocomponentes>b__6_0(<>f__AnonymousType11`27 a) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\InstitucionProvider.cs:line 335
+   at System.Linq.Enumerable.WhereSelectEnumerableIterator`2.MoveNext()
+   at System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   at System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   at CLINICA.BancoSangre.Servicios.Bussiness.InstitucionProvider.ListarIngresoHemocomponentes(String nroLote, String nombre, String nroBolsa, Nullable`1 estado, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\InstitucionProvider.cs:line 334"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Object reference not set to an instance of an object."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   at CLINICA.BancoSangre.Servicios.Bussiness.InstitucionProvider.<>c.<ListarIngresoHemocomponentes>b__6_0(<>f__AnonymousType11`27 a) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\InstitucionProvider.cs:line 335
+   at System.Linq.Enumerable.WhereSelectEnumerableIterator`2.MoveNext()
+   at System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   at System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   at CLINICA.BancoSangre.Servicios.Bussiness.InstitucionProvider.ListarIngresoHemocomponentes(String nroLote, String nombre, String nroBolsa, Nullable`1 estado, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\InstitucionProvider.cs:line 334"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Object reference not set to an instance of an object."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   at CLINICA.BancoSangre.Servicios.Bussiness.InstitucionProvider.<>c.<ListarIngresoHemocomponentes>b__6_0(<>f__AnonymousType11`27 a) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\InstitucionProvider.cs:line 335
+   at System.Linq.Enumerable.WhereSelectEnumerableIterator`2.MoveNext()
+   at System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   at System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   at CLINICA.BancoSangre.Servicios.Bussiness.InstitucionProvider.ListarIngresoHemocomponentes(String nroLote, String nombre, String nroBolsa, Nullable`1 estado, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\InstitucionProvider.cs:line 334"
+
+

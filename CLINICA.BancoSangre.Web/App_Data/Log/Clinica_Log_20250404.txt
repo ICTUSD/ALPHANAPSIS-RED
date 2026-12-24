@@ -1,0 +1,191 @@
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulante(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 361"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulante(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 361"
+
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulante(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 136"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulante(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 136"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulante(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 136"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulante(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 136"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulante(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 136"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulante(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 136"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulante(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 136"
+
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+
+LAPTOP-JKPLN0UH\USDDEV ClinicaBancoSangre sa sa$12345
+
+Command
+

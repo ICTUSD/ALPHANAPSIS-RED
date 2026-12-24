@@ -1,0 +1,641 @@
+@using CLINICA.BancoSangre.Utilitarios;
+@{
+    var currentYear = DateTime.Now.Year;
+    var currentMonth = DateTime.Now.Month;
+    var reportType = (int)TipoReporte.ReportePronHDonacionSangre;
+}
+
+<div class="pronahebas-dashboard" id="pronahebasDashboard">
+    <section class="pronahebas-hero" aria-labelledby="pronahebasTitle">
+        <div class="pronahebas-hero__copy">
+            <div class="pronahebas-breadcrumb">
+                <i class="fa fa-home" aria-hidden="true"></i>
+                <span>Inicio</span>
+                <i class="fa fa-angle-right" aria-hidden="true"></i>
+                <span>Reportes estadísticos</span>
+            </div>
+            <h1 id="pronahebasTitle">Estadística PRONAHEBAS</h1>
+            <p>Indicadores de donación, tamizaje y producción.</p>
+        </div>
+
+        <div class="pronahebas-filters" role="search" aria-label="Filtros del reporte">
+            <div class="pronahebas-filter">
+                <label for="ddlAnio">Año</label>
+                <select id="ddlAnio" class="form-control" aria-label="Año"></select>
+            </div>
+            <div class="pronahebas-filter">
+                <label for="pddlMes">Mes <span>(opcional)</span></label>
+                <select id="pddlMes" class="form-control" aria-label="Mes"></select>
+            </div>
+            <div class="pronahebas-filter-actions">
+                <button id="btnActualizarPronahebas" type="button" class="btn pronahebas-btn pronahebas-btn--refresh" title="Consultar estadísticas">
+                    <i class="fa fa-search" aria-hidden="true"></i><span>Consultar</span>
+                </button>
+                <button id="btnDescargaReporte" type="button" class="btn pronahebas-btn pronahebas-btn--export" title="Exportar estadística a Excel">
+                    <i class="fa fa-file-excel-o" aria-hidden="true"></i><span>Exportar Excel</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <div id="pronahebasAlert" class="pronahebas-alert" role="alert" aria-live="polite"></div>
+
+    <section class="pronahebas-period" aria-live="polite">
+        <div class="pronahebas-period__summary">
+            <span class="pronahebas-period__eyebrow">Resumen del período</span>
+            <strong id="pronahebasPeriodLabel">Cargando información…</strong>
+        </div>
+        <span id="pronahebasStatus" class="pronahebas-status"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"></i> Consultando</span>
+    </section>
+
+    <section class="pronahebas-metrics" aria-label="Indicadores principales">
+        <article class="pronahebas-metric pronahebas-metric--primary">
+            <span class="pronahebas-metric__icon"><i class="fa fa-users" aria-hidden="true"></i></span>
+            <div><span class="pronahebas-metric__label">Postulantes evaluados</span><strong class="pronahebas-metric__value is-loading" data-metric="totalPostulantes">0</strong><small>con evaluación registrada</small></div>
+        </article>
+        <article class="pronahebas-metric pronahebas-metric--success">
+            <span class="pronahebas-metric__icon"><i class="fa fa-check-circle" aria-hidden="true"></i></span>
+            <div><span class="pronahebas-metric__label">Donaciones realizadas</span><strong class="pronahebas-metric__value is-loading" data-metric="donacionesCompletas">0</strong><small>con extracción registrada</small></div>
+        </article>
+        <article class="pronahebas-metric pronahebas-metric--warning">
+            <span class="pronahebas-metric__icon"><i class="fa fa-clock-o" aria-hidden="true"></i></span>
+            <div><span class="pronahebas-metric__label">Postulantes diferidos</span><strong class="pronahebas-metric__value is-loading" data-metric="diferidos">0</strong><small>requieren seguimiento</small></div>
+        </article>
+        <article class="pronahebas-metric pronahebas-metric--danger pronahebas-metric--dual">
+            <span class="pronahebas-metric__icon"><i class="fa fa-flask" aria-hidden="true"></i></span>
+            <div>
+                <span class="pronahebas-metric__label">Unidades reactivas / aptas</span>
+                <div class="pronahebas-metric__pair" aria-label="Unidades reactivas y aptas">
+                    <div><strong class="pronahebas-metric__value is-loading" data-metric="unidadesReactivas">0</strong><small>Reactivas</small></div>
+                    <span class="pronahebas-metric__separator" aria-hidden="true">/</span>
+                    <div><strong class="pronahebas-metric__value is-loading" data-metric="unidadesAptas">0</strong><small>Aptas</small></div>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <section class="pronahebas-chart-grid" aria-label="Gráficas estadísticas">
+        <article class="pronahebas-card pronahebas-card--timeline">
+            <header class="pronahebas-card__header pronahebas-timeline-card__header">
+                <div><span class="pronahebas-card__icon pronahebas-card__icon--blood"><i class="fa fa-calendar" aria-hidden="true"></i></span><div><h2>Evolución del proceso de donación</h2><p>Evaluaciones registradas frente a extracciones realizadas por período.</p></div></div>
+                <div class="pronahebas-timeline-toolbar">
+                    <div class="pronahebas-timeline-legend" role="group" aria-label="Mostrar u ocultar series de evolución">
+                        <button type="button" class="pronahebas-series-toggle" data-trend-series="evaluados" aria-pressed="true" title="Ocultar evaluados"><i class="is-donors" aria-hidden="true"></i><span>Evaluados</span></button>
+                        <button type="button" class="pronahebas-series-toggle" data-trend-series="donaciones" aria-pressed="true" title="Ocultar donaciones"><i class="is-complete" aria-hidden="true"></i><span>Donaciones</span></button>
+                    </div>
+                    <span id="pronahebasTrendSummary" class="pronahebas-card__tag">Cargando…</span>
+                    <div class="pronahebas-timeline-actions" aria-label="Navegar por la evolución">
+                        <button id="btnTrendPrev" type="button" class="pronahebas-timeline-nav" title="Ver períodos anteriores" aria-label="Ver períodos anteriores" disabled><i class="fa fa-chevron-left" aria-hidden="true"></i></button>
+                        <button id="btnTrendNext" type="button" class="pronahebas-timeline-nav" title="Ver períodos siguientes" aria-label="Ver períodos siguientes" disabled><i class="fa fa-chevron-right" aria-hidden="true"></i></button>
+                    </div>
+                </div>
+            </header>
+            <div id="pronahebasTrendScroll" class="pronahebas-timeline-scroll" tabindex="0" aria-label="Evolución desplazable de postulantes y donaciones">
+                <div id="chartTendencia" class="pronahebas-chart pronahebas-chart--timeline" aria-live="polite" aria-label="Gráfica de evolución de postulantes y donaciones"></div>
+            </div>
+            <footer class="pronahebas-timeline-footer"><span><i class="fa fa-arrows-h" aria-hidden="true"></i> Usa los controles o desplázate horizontalmente para recorrer el período.</span><span>Selecciona un mes para ver el detalle semanal.</span></footer>
+        </article>
+
+        <article class="pronahebas-card pronahebas-card--chart pronahebas-card--usage-panel">
+            <header class="pronahebas-card__header">
+                <div><span class="pronahebas-card__icon pronahebas-card__icon--blue"><i class="fa fa-exchange" aria-hidden="true"></i></span><div><h2>Uso de hemocomponentes</h2><p>Unidades transfundidas por grupo de edad en el período.</p></div></div>
+                <span class="pronahebas-card__tag">Cuadro XII</span>
+            </header>
+            <div id="chartUsoHemocomponentes" class="pronahebas-chart pronahebas-chart--usage" aria-label="Gráfica de uso de hemocomponentes por grupo de edad"></div>
+        </article>
+
+        <article class="pronahebas-card pronahebas-card--chart pronahebas-card--donation-panel">
+            <header class="pronahebas-card__header">
+                <div><span class="pronahebas-card__icon pronahebas-card__icon--purple"><i class="fa fa-bar-chart" aria-hidden="true"></i></span><div><h2>Tipo de donación</h2><p>Distribución por modalidad.</p></div></div>
+                <span class="pronahebas-card__tag">Donación</span>
+            </header>
+            <div id="chartTipoDonacion" class="pronahebas-chart" aria-label="Gráfica de tipo de donación"></div>
+        </article>
+
+        <article class="pronahebas-card pronahebas-card--chart pronahebas-card--sex">
+            <header class="pronahebas-card__header">
+                <div><span class="pronahebas-card__icon pronahebas-card__icon--rose"><i class="fa fa-pie-chart" aria-hidden="true"></i></span><div><h2>Distribución por sexo</h2><p>Participación de donantes.</p></div></div>
+                <span class="pronahebas-card__tag">Interactivo</span>
+            </header>
+            <div id="chartSexo" class="pronahebas-chart pronahebas-chart--donut" aria-label="Gráfica de distribución por sexo"></div>
+        </article>
+
+        <article class="pronahebas-card pronahebas-card--chart pronahebas-card--exclusion">
+            <header class="pronahebas-card__header">
+                <div><span class="pronahebas-card__icon pronahebas-card__icon--orange"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i></span><div><h2>Motivos de exclusión</h2><p>Principales causas identificadas en la evaluación.</p></div></div>
+                <span class="pronahebas-card__tag">Calidad</span>
+            </header>
+            <div id="chartExclusion" class="pronahebas-chart pronahebas-chart--horizontal" aria-label="Gráfica de motivos de exclusión"></div>
+        </article>
+    </section>
+
+    <section class="pronahebas-detail-grid" aria-label="Detalle de producción y tamizaje">
+        <article class="pronahebas-card">
+            <header class="pronahebas-card__header">
+                <div><span class="pronahebas-card__icon pronahebas-card__icon--teal"><i class="fa fa-tint" aria-hidden="true"></i></span><div><h2>Producción de hemocomponentes</h2><p>Resumen de unidades procesadas.</p></div></div>
+            </header>
+            <div id="productionTable" class="pronahebas-detail-list"></div>
+        </article>
+
+        <article class="pronahebas-card">
+            <header class="pronahebas-card__header">
+                <div><span class="pronahebas-card__icon pronahebas-card__icon--green"><i class="fa fa-flask" aria-hidden="true"></i></span><div><h2>Resultados de tamizaje</h2><p>Pruebas procesadas y reactividades.</p></div></div>
+            </header>
+            <div id="screeningTable" class="pronahebas-screening-table"></div>
+        </article>
+    </section>
+</div>
+
+<script>
+    var PRONAH_API = '@Url.Action("ObtenerEstadisticaPronahebas", "Reportes")';
+    var PRONAH_TREND_API = '@Url.Action("ObtenerTendenciaPronahebas", "Reportes")';
+    var PRONAH_PAGE_COMMON = '@Url.Content("~/Common")';
+    var PRONAH_HANDLER = '@Url.Content("~/Handler/DocumentManager.ashx")';
+    var PRONAH_REPORT_TYPE = '@reportType';
+    var PRONAH_CURRENT_YEAR = @currentYear;
+    var PRONAH_CURRENT_MONTH = @currentMonth;
+    var PRONAH_INITIAL_YEAR = PRONAH_CURRENT_YEAR;
+    var PRONAH_INITIAL_MONTH = PRONAH_CURRENT_MONTH;
+    var pronahRequest = null;
+    var pronahTrendRequest = null;
+    var pronahExportRequest = null;
+    var pronahExporting = false;
+    var pronahTrendSeries = { evaluados: true, donaciones: true };
+    var pronahTrendState = null;
+    var pronahMonths = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+    $(function () {
+        configurarFiltrosPronahebas();
+        // La primera entrada carga el mes actual. Los cambios
+        // posteriores de filtros quedan pendientes hasta que el usuario consulte.
+        cargarAniosPronahebas(function () {
+            cargarDashboardPronahebas(true);
+        });
+
+        $('#ddlAnio, #pddlMes').on('change', prepararDashboardPronahebas);
+        $('#btnActualizarPronahebas').on('click', cargarDashboardPronahebas);
+        $('#btnDescargaReporte').on('click', exportarPronahebas);
+        $('#btnTrendPrev').on('click', function () { desplazarTendencia(-1); });
+        $('#btnTrendNext').on('click', function () { desplazarTendencia(1); });
+        $('.pronahebas-series-toggle').on('click', function () {
+            var key = $(this).attr('data-trend-series');
+            pronahTrendSeries[key] = pronahTrendSeries[key] === false;
+            actualizarControlesSeriesTendencia();
+            if (pronahTrendState) { renderTendenciaPronahebas(pronahTrendState.items, pronahTrendState.granularity, pronahTrendState.filters, true); }
+        });
+        actualizarControlesSeriesTendencia();
+        $('#pronahebasTrendScroll').on('scroll.pronahebasTrend', actualizarNavegacionTendencia);
+        $(window).on('resize.pronahebasTrend', actualizarNavegacionTendencia);
+    });
+
+    function configurarFiltrosPronahebas() {
+        $('#ddlAnio').html($('<option />').val(PRONAH_INITIAL_YEAR).text(PRONAH_INITIAL_YEAR));
+        cargarMesesPronahebas();
+        $('#pddlMes').val(PRONAH_INITIAL_MONTH);
+    }
+
+    function cargarAniosPronahebas(onReady) {
+        $.ajax({ type: 'POST', contentType: 'application/json; charset=utf-8', url: PRONAH_PAGE_COMMON + '/ListarAnios', dataType: 'json' })
+            .done(function (data) {
+                var years = [];
+                $.each(data || [], function () { var value = parseInt(this.Value, 10); if (!isNaN(value) && $.inArray(value, years) < 0) { years.push(value); } });
+                if ($.inArray(PRONAH_CURRENT_YEAR, years) < 0) { years.push(PRONAH_CURRENT_YEAR); }
+                if ($.inArray(PRONAH_INITIAL_YEAR, years) < 0) { years.push(PRONAH_INITIAL_YEAR); }
+                years.sort(function (a, b) { return b - a; });
+                var selectedYear = $('#ddlAnio').val();
+                $('#ddlAnio').empty();
+                $.each(years, function (_, year) { $('#ddlAnio').append($('<option />').val(year).text(year)); });
+                $('#ddlAnio').val(selectedYear || PRONAH_INITIAL_YEAR);
+            })
+            .always(function () {
+                if ($.isFunction(onReady)) {
+                    onReady();
+                    return;
+                }
+                prepararDashboardPronahebas();
+            });
+    }
+
+    function cargarMesesPronahebas() {
+        var combo = $('#pddlMes').empty().append($('<option />').val('').text('Todos los meses'));
+        $.each(pronahMonths, function (index, month) { combo.append($('<option />').val(index + 1).text(month)); });
+    }
+
+    function prepararDashboardPronahebas() {
+        var params = obtenerFiltrosPronahebas();
+        ocultarAlertaPronahebas();
+        $('#pronahebasPeriodLabel').text(obtenerPeriodoTexto(params));
+        $('#pronahebasStatus').removeClass('is-loading is-error is-ready').html('<i class="fa fa-search" aria-hidden="true"></i> Listo para consultar');
+        $('#pronahebasTrendSummary').text('Pendiente');
+        $('#btnTrendPrev, #btnTrendNext').prop('disabled', true);
+    }
+
+    function cargarDashboardPronahebas(mostrarCargaInicial) {
+        var params = obtenerFiltrosPronahebas();
+
+        // En el primer ingreso se muestra de inmediato el cargador institucional,
+        // incluso si la consulta tarda menos que el umbral global de AJAX.
+        if (mostrarCargaInicial === true && typeof MostrarCargaSolicitud === 'function') {
+            MostrarCargaSolicitud('Cargando estadística...');
+        }
+        if (pronahRequest && pronahRequest.readyState !== 4) { pronahRequest.abort(); }
+        if (pronahTrendRequest && pronahTrendRequest.readyState !== 4) { pronahTrendRequest.abort(); }
+        ocultarAlertaPronahebas();
+        marcarDashboardCargando(true);
+        marcarTendenciaCargando(true);
+        pronahRequest = $.ajax({ type: 'GET', url: PRONAH_API, data: params, dataType: 'json', cache: false })
+            .done(function (response) {
+                if (!response || response.success !== true || !response.data) { mostrarAlertaPronahebas((response && response.message) || 'No fue posible cargar la estadística.'); marcarDashboardCargando(false); return; }
+                renderizarDashboardPronahebas(response.data);
+                if (!params.mes && response.data.TendenciaMensual && response.data.TendenciaMensual.length) { renderTendenciaPronahebas(response.data.TendenciaMensual, 'monthly', params); marcarTendenciaCargando(false); }
+                else { cargarTendenciaPronahebas(params); }
+                $('#pronahebasPeriodLabel').text(obtenerPeriodoTexto(params));
+                $('#pronahebasStatus').removeClass('is-loading is-error').addClass('is-ready').html('<i class="fa fa-check-circle" aria-hidden="true"></i> Actualizado');
+            })
+            .fail(function (_, status) { if (status !== 'abort') { mostrarAlertaPronahebas('No fue posible consultar la estadística. Verifica la conexión e inténtalo nuevamente.'); renderTendenciaVacia('No fue posible cargar la evolución del período.'); marcarTendenciaCargando(false); $('#pronahebasStatus').removeClass('is-ready').addClass('is-error').html('<i class="fa fa-warning" aria-hidden="true"></i> No disponible'); } })
+            .always(function (_, status) { if (status !== 'abort') { marcarDashboardCargando(false); } });
+    }
+
+    function cargarTendenciaPronahebas(params) {
+        if (pronahTrendRequest && pronahTrendRequest.readyState !== 4) { pronahTrendRequest.abort(); }
+        marcarTendenciaCargando(true);
+        pronahTrendRequest = $.ajax({ type: 'GET', url: PRONAH_TREND_API, data: params, dataType: 'json', cache: false })
+            .done(function (response) {
+                if (!response || response.success !== true || !response.data) {
+                    renderTendenciaVacia((response && response.message) || 'No fue posible cargar la evolución del período.');
+                    return;
+                }
+                renderTendenciaPronahebas(response.data, response.granularity || 'monthly', response.filters || params);
+            })
+            .fail(function (_, status) {
+                if (status !== 'abort') { renderTendenciaVacia('No fue posible cargar la evolución del período.'); }
+            })
+            .always(function (_, status) { if (status !== 'abort') { marcarTendenciaCargando(false); } });
+    }
+
+    function marcarTendenciaCargando(isLoading) {
+        $('#chartTendencia').toggleClass('is-loading', isLoading).attr('aria-busy', isLoading ? 'true' : 'false');
+        if (isLoading) { $('#pronahebasTrendSummary').text('Actualizando…'); }
+    }
+
+    function renderTendenciaVacia(message) {
+        pronahTrendState = null;
+        $('#chartTendencia').css('width', '100%').html('<div class="pronahebas-trend-empty"><i class="fa fa-bar-chart" aria-hidden="true"></i><span>' + escapeHtml(message) + '</span></div>');
+        $('#pronahebasTrendSummary').text('Sin datos');
+        actualizarNavegacionTendencia();
+    }
+
+    function renderTendenciaPronahebas(items, granularity, filters, preservarDesplazamiento) {
+        var $chart = $('#chartTendencia'), $scroll = $('#pronahebasTrendScroll'), values = items || [], previousScroll = preservarDesplazamiento ? $scroll.scrollLeft() : 0, isMonthly = granularity === 'monthly', mostrarEvaluados = pronahTrendSeries.evaluados !== false, mostrarDonaciones = pronahTrendSeries.donaciones !== false, width = isMonthly ? 2080 : Math.max(1180, values.length * 210 + 110), height = 232, left = 52, right = 24, top = 18, bottom = 51, plotWidth = width - left - right, plotHeight = height - top - bottom, allValues = [], totalPostulantes = 0;
+        pronahTrendState = { items: values, granularity: granularity, filters: filters };
+        $.each(values, function (_, item) {
+            var postulantes = numberValue(item.PostulantesEvaluados), donaciones = numberValue(item.DonacionesCompletas);
+            if (mostrarEvaluados) { allValues.push(postulantes); }
+            if (mostrarDonaciones) { allValues.push(donaciones); }
+            totalPostulantes += postulantes;
+        });
+        var max = Math.max(1, Math.max.apply(null, allValues.concat([0]))), groupWidth = plotWidth / Math.max(1, values.length), barWidth = Math.min(36, Math.max(16, groupWidth * .24)), html = '<svg class="pronahebas-timeline-svg" style="width:' + width + 'px" viewBox="0 0 ' + width + ' ' + height + '" role="group" aria-label="Evolución de postulantes evaluados y donaciones realizadas">';
+
+        for (var grid = 0; grid <= 4; grid++) {
+            var gy = top + plotHeight - (plotHeight * grid / 4);
+            html += '<line x1="' + left + '" y1="' + gy + '" x2="' + (width - right) + '" y2="' + gy + '" class="chart-grid-line" /><text x="' + (left - 10) + '" y="' + (gy + 4) + '" text-anchor="end" class="chart-axis-label">' + formatNumber(max * grid / 4) + '</text>';
+        }
+        if (!mostrarEvaluados && !mostrarDonaciones) {
+            html += '<text x="' + (left + plotWidth / 2) + '" y="' + (top + plotHeight / 2) + '" text-anchor="middle" class="pronahebas-timeline-detail">Selecciona una serie para visualizar la evolución.</text>';
+        }
+
+        $.each(values, function (index, item) {
+            var postulantes = numberValue(item.PostulantesEvaluados), complete = numberValue(item.DonacionesCompletas), groupStart = left + (groupWidth * index), center = groupStart + groupWidth / 2, postulantesHeight = postulantes / max * plotHeight, completeHeight = complete / max * plotHeight, postulantesY = top + plotHeight - postulantesHeight, completeY = top + plotHeight - completeHeight, postulantesX = mostrarDonaciones ? center - barWidth - 4 : center - barWidth / 2, completeX = mostrarEvaluados ? center + 4 : center - barWidth / 2, title = etiquetaTendencia(item, granularity), detail = detalleTendencia(item, filters, granularity), completeShare = postulantes ? formatPercentage(complete, postulantes) : '0.0%';
+            if (index > 0) { html += '<line x1="' + groupStart + '" y1="' + top + '" x2="' + groupStart + '" y2="' + (top + plotHeight) + '" class="pronahebas-timeline-separator" />'; }
+            if (mostrarEvaluados) {
+                html += '<rect x="' + postulantesX + '" y="' + postulantesY + '" width="' + barWidth + '" height="' + Math.max(2, postulantesHeight) + '" rx="7" class="pronahebas-timeline-bar pronahebas-timeline-bar--registered chart-data-bar" tabindex="0" role="button" data-title="' + escapeHtml(title) + '" data-series="Postulantes evaluados" data-value="' + formatNumber(postulantes) + ' postulantes" data-detail="' + escapeHtml(detail) + '" data-color="#218fad" aria-label="' + escapeHtml(title + '. Postulantes evaluados: ' + formatNumber(postulantes)) + '" />';
+                html += '<text x="' + (postulantesX + barWidth / 2) + '" y="' + Math.max(16, postulantesY - 7) + '" text-anchor="middle" class="chart-value-label">' + formatNumber(postulantes) + '</text>';
+            }
+            if (mostrarDonaciones) {
+                html += '<rect x="' + completeX + '" y="' + completeY + '" width="' + barWidth + '" height="' + Math.max(2, completeHeight) + '" rx="7" class="pronahebas-timeline-bar pronahebas-timeline-bar--complete chart-data-bar" tabindex="0" role="button" data-title="' + escapeHtml(title) + '" data-series="Donaciones realizadas" data-value="' + formatNumber(complete) + ' donaciones" data-detail="' + escapeHtml(completeShare + ' de postulantes evaluados · ' + detail) + '" data-color="#bd2f4c" aria-label="' + escapeHtml(title + '. Donaciones realizadas: ' + formatNumber(complete)) + '" />';
+                html += '<text x="' + (completeX + barWidth / 2) + '" y="' + Math.max(16, completeY - 7) + '" text-anchor="middle" class="chart-value-label">' + formatNumber(complete) + '</text>';
+            }
+            html += '<text x="' + center + '" y="' + (height - 30) + '" text-anchor="middle" class="chart-axis-label pronahebas-timeline-label">' + escapeHtml(etiquetaCortaTendencia(item, granularity)) + '</text><text x="' + center + '" y="' + (height - 15) + '" text-anchor="middle" class="pronahebas-timeline-detail">' + escapeHtml(etiquetaDetalleTendencia(item, granularity)) + '</text>';
+        });
+
+        html += '</svg>';
+        $chart.css('width', width + 'px').html(html);
+        $scroll.data('granularity', granularity).scrollLeft(previousScroll);
+        $('#pronahebasTrendSummary').text(resumenTendencia(values.length, granularity, totalPostulantes));
+        actualizarControlesSeriesTendencia();
+        configurarDetallesGrafica('chartTendencia');
+        window.setTimeout(actualizarNavegacionTendencia, 0);
+    }
+
+    function etiquetaTendencia(item, granularity) { return granularity === 'monthly' ? pronahMonths[numberValue(item.Orden) - 1] : (item.Etiqueta || 'Período'); }
+    function detalleTendencia(item, filters, granularity) { return granularity === 'monthly' ? 'Todos los días de ' + etiquetaTendencia(item, granularity) + ' ' + filters.anio : (item.Detalle || 'Período seleccionado'); }
+    function etiquetaCortaTendencia(item, granularity) { return granularity === 'monthly' ? (pronahMonths[numberValue(item.Orden) - 1] || '').substr(0, 3) : (item.Etiqueta || 'Período'); }
+    function etiquetaDetalleTendencia(item, granularity) { return granularity === 'monthly' ? 'Mes ' + numberValue(item.Orden) : (item.Detalle || ''); }
+    function resumenTendencia(count, granularity, total) { var label = granularity === 'monthly' ? (count === 1 ? 'mes' : 'meses') : (granularity === 'weekly' ? (count === 1 ? 'semana' : 'semanas') : 'día'); return formatNumber(total) + ' postulantes · ' + count + ' ' + label; }
+
+    function desplazarTendencia(direction) {
+        var $scroll = $('#pronahebasTrendScroll'), amount = Math.max(320, $scroll.innerWidth() * .72);
+        $scroll.stop(true).animate({ scrollLeft: $scroll.scrollLeft() + (amount * direction) }, 280, actualizarNavegacionTendencia);
+    }
+
+    function actualizarNavegacionTendencia() {
+        var $scroll = $('#pronahebasTrendScroll');
+        if (!$scroll.length) { return; }
+        var maxScroll = Math.max(0, $scroll[0].scrollWidth - $scroll.innerWidth()), current = $scroll.scrollLeft(), hasOverflow = maxScroll > 2;
+        $('#btnTrendPrev').prop('disabled', !hasOverflow || current <= 2);
+        $('#btnTrendNext').prop('disabled', !hasOverflow || current >= maxScroll - 2);
+    }
+
+    function actualizarControlesSeriesTendencia() {
+        $('.pronahebas-series-toggle').each(function () {
+            var $button = $(this), key = $button.attr('data-trend-series'), visible = pronahTrendSeries[key] !== false, label = key === 'evaluados' ? 'evaluados' : 'donaciones';
+            $button.toggleClass('is-muted', !visible).attr('aria-pressed', visible ? 'true' : 'false').attr('title', (visible ? 'Ocultar ' : 'Mostrar ') + label);
+        });
+    }
+
+    function obtenerFiltrosPronahebas() {
+        var selectedMonth = $('#pddlMes').val();
+        return {
+            anio: parseInt($('#ddlAnio').val(), 10) || PRONAH_INITIAL_YEAR,
+            mes: selectedMonth ? parseInt(selectedMonth, 10) : null
+        };
+    }
+    function obtenerPeriodoTexto(filters) {
+        return filters.mes ? pronahMonths[filters.mes - 1] + ' ' + filters.anio : 'Todo el año ' + filters.anio;
+    }
+
+    function marcarDashboardCargando(isLoading) {
+        $('#pronahebasDashboard').toggleClass('is-loading', isLoading).attr('aria-busy', isLoading ? 'true' : 'false');
+        $('.pronahebas-metric__value').toggleClass('is-loading', isLoading);
+        $('#btnActualizarPronahebas').prop('disabled', isLoading).toggleClass('is-loading', isLoading);
+        if (isLoading) { $('#pronahebasStatus').removeClass('is-ready is-error').addClass('is-loading').html('<i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"></i> Consultando'); }
+    }
+
+    function renderizarDashboardPronahebas(data) {
+        var cuadroI = data.ReporteCuadro_I || [], cuadroII = data.ReporteCuadro_II || {}, cuadroIII = data.ReporteCuadro_III || {}, cuadroIV = data.ReporteCuadro_IV || {}, cuadroXI = data.ReporteCuadro_XI || {}, cuadroVIII = data.ReporteCuadro_VIII || [], cuadroXII = data.ReporteCuadro_XII || [], stage = aggregateCuadroI(cuadroI), unidadesTamizaje = aggregateUnidadesTamizaje(cuadroVIII), totalPostulantes = numberValue(stage.total), totalDonaciones = numberValue(stage.complete);
+        setMetric('totalPostulantes', totalPostulantes);
+        setMetric('donacionesCompletas', totalDonaciones);
+        setMetric('diferidos', numberValue(stage.deferred));
+        setMetric('unidadesReactivas', unidadesTamizaje.reactivas);
+        setMetric('unidadesAptas', unidadesTamizaje.aptas);
+        renderUsoHemocomponentesChart('chartUsoHemocomponentes', cuadroXII);
+        renderBarChart('chartTipoDonacion', [{ label: 'Voluntaria', value: numberValue(cuadroII.Voluntaria) }, { label: 'Reposición', value: numberValue(cuadroII.Reposicion) }, { label: 'Remunerada', value: numberValue(cuadroII.Remunerado) }]);
+        renderDonutChart('chartSexo', [{ label: 'Hombres', value: numberValue(cuadroIV.Hombres), color: '#318fb0' }, { label: 'Mujeres', value: numberValue(cuadroIV.Mujeres), color: '#c45b78' }], { series: 'Distribución por sexo', totalCaption: 'Donantes', unit: 'donantes', hint: 'Selecciona una categoría para ver su participación.' });
+        renderHorizontalChart('chartExclusion', [{ label: 'Peso bajo', value: numberValue(cuadroIII.PesoBajo) }, { label: 'Hemoglobina baja', value: numberValue(cuadroIII.HemoBaja) }, { label: 'Afección médica', value: numberValue(cuadroIII.AfeccMedica) }, { label: 'Alto riesgo', value: numberValue(cuadroIII.AltoRiesgo) }, { label: 'Historial de viajes', value: numberValue(cuadroIII.HistViajes) }, { label: 'Otros', value: numberValue(cuadroIII.Otros) }]);
+        renderProductionTable(cuadroXI);
+        renderScreeningTable(cuadroVIII);
+    }
+
+    function aggregateCuadroI(rows) { var source = $.grep(rows || [], function (row) { return !row.FilaTotal; }); if (!source.length) { source = rows || []; } return { total: sum(source, 'PTotales'), excluded: sum(source, 'PExcluidos'), deferred: sum(source, 'PDiferidos'), incomplete: sum(source, 'DIncompleta'), complete: sum(source, 'DCompleta') }; }
+    function aggregateUnidadesTamizaje(rows) { return { reactivas: sum(rows, 'UNIDREAC'), aptas: sum(rows, 'UNIDNOREAC') }; }
+    function renderProductionTable(row) {
+        var items = [
+            { label: 'Unidades colectadas', value: row.UnidColectadas, icon: 'fa-tint', tone: 'is-teal' },
+            { label: 'No aptas', value: row.NOAptas, icon: 'fa-ban', tone: 'is-rose' },
+            { label: 'No fraccionadas', value: row.NOFracc, icon: 'fa-minus-circle', tone: 'is-amber' },
+            { label: 'Fraccionadas', value: row.Fraccionadas, icon: 'fa-random', tone: 'is-blue' },
+            { label: 'Glóbulos rojos', value: row.GlobulosRojos, icon: 'fa-heart', tone: 'is-red' },
+            { label: 'Plasma fresco', value: row.PlasmaFresco, icon: 'fa-flask', tone: 'is-purple' },
+            { label: 'Crioprecipitado', value: row.CrioPrecipitado, icon: 'fa-asterisk', tone: 'is-cyan' },
+            { label: 'Plaquetas', value: row.Plaquetas, icon: 'fa-th', tone: 'is-green' },
+            { label: 'Plaquetas por aféresis', value: row.PlaquetaAferesis, icon: 'fa-exchange', tone: 'is-orange' }
+        ], html = '<div class="pronahebas-detail-list__grid">';
+        $.each(items, function (_, item) {
+            html += '<div class="pronahebas-detail-list__item"><span class="pronahebas-detail-list__icon ' + item.tone + '"><i class="fa ' + item.icon + '" aria-hidden="true"></i></span><div><span>' + escapeHtml(item.label) + '</span><strong>' + formatNumber(item.value) + '</strong></div></div>';
+        });
+        $('#productionTable').html(html + '</div>');
+    }
+    function renderScreeningTable(rows) {
+        var totals = aggregateScreening(rows), html = '<div class="pronahebas-screening-table__head"><span>Prueba</span><span>Tamizajes</span><span>Reactivos</span><span>Indeterminados</span></div>';
+        $.each(totals, function (_, item) { html += '<div class="pronahebas-screening-table__row"><strong>' + escapeHtml(item.label) + '</strong><span>' + formatNumber(item.tested) + '</span><span class="is-danger">' + formatNumber(item.reactive) + '</span><span>' + formatNumber(item.gray) + '</span></div>'; });
+        $('#screeningTable').html(html);
+    }
+    function aggregateScreening(rows) {
+        var fields = [['VIH', 'VIHTAMI', 'VIHREAC', 'VIHGRIS'], ['HBS Ag', 'HBSAGTAMI', 'HBSAGREAC', 'HBSAGGRIS'], ['Anti VHC', 'HEPCTAMI', 'HEPCREAC', 'HEPCGRIS'], ['Anti Core VHB', 'ANTIHBCTAMI', 'ANTIHBCREAC', 'ANTIHBCGRIS'], ['HTLV', 'HTLVTAMI', 'HTLVREAC', 'HTLVGRIS'], ['Sífilis', 'SIFTAMI', 'SIFREAC', 'SIFGRIS'], ['Chagas', 'CHAGASTAMI', 'CHAGASREAC', 'CHAGASGRIS']];
+        return $.map(fields, function (item) { return { label: item[0], tested: sum(rows, item[1]), reactive: sum(rows, item[2]), gray: sum(rows, item[3]) }; });
+    }
+
+    function renderLineChart(id, series, labels) {
+        var width = 760, height = 285, left = 45, right = 18, top = 20, bottom = 43, max = Math.max(1, maxSeries(series)), plotWidth = width - left - right, plotHeight = height - top - bottom, html = '<svg viewBox="0 0 ' + width + ' ' + height + '" role="group" aria-label="Flujo de donaciones: selecciona un punto para ver el detalle">';
+        for (var grid = 0; grid <= 4; grid++) { var gy = top + plotHeight - (plotHeight * grid / 4); html += '<line x1="' + left + '" y1="' + gy + '" x2="' + (width - right) + '" y2="' + gy + '" class="chart-grid-line" /><text x="' + (left - 9) + '" y="' + (gy + 4) + '" text-anchor="end" class="chart-axis-label">' + formatNumber(max * grid / 4) + '</text>'; }
+        $.each(labels, function (index, label) { var x = left + (plotWidth * index / Math.max(1, labels.length - 1)); html += '<text x="' + x + '" y="' + (height - 14) + '" text-anchor="middle" class="chart-axis-label">' + escapeHtml(label) + '</text>'; });
+        $.each(series, function (_, serie) {
+            var points = $.map(serie.values, function (value, index) { var x = left + (plotWidth * index / Math.max(1, labels.length - 1)), y = top + plotHeight - (numberValue(value) / max * plotHeight); return x + ',' + y; }).join(' ');
+            html += '<polyline points="' + points + '" fill="none" stroke="' + serie.color + '" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />';
+            $.each(serie.values, function (index, value) {
+                var x = left + (plotWidth * index / Math.max(1, labels.length - 1)), y = top + plotHeight - (numberValue(value) / max * plotHeight), title = labels[index], ariaLabel = title + '. ' + serie.name + ': ' + formatNumber(value) + '. Seleccionar para ver el detalle.';
+                html += '<circle cx="' + x + '" cy="' + y + '" r="5" fill="#fff" stroke="' + serie.color + '" stroke-width="3" class="chart-data-point" tabindex="0" role="button" data-title="' + escapeHtml(title) + '" data-series="' + escapeHtml(serie.name) + '" data-value="' + formatNumber(value) + '" data-detail="Etapa del proceso de donación" data-color="' + serie.color + '" aria-label="' + escapeHtml(ariaLabel) + '" />';
+            });
+        });
+        html += '</svg><div class="pronahebas-chart__legend">'; $.each(series, function (_, serie) { html += '<span><i style="background:' + serie.color + '"></i>' + escapeHtml(serie.name) + '</span>'; }); $('#'+id).html(html + '</div>');
+        configurarDetallesGrafica(id);
+    }
+    function renderBarChart(id, items) {
+        var width = 620, height = 285, left = 45, right = 16, top = 20, bottom = 48, max = Math.max(1, maxValues(items)), total = $.map(items || [], function (item) { return numberValue(item.value); }).reduce(function (sum, value) { return sum + value; }, 0), plotWidth = width - left - right, plotHeight = height - top - bottom, barWidth = Math.min(84, plotWidth / items.length * .48), html = '<svg viewBox="0 0 ' + width + ' ' + height + '" preserveAspectRatio="none" role="group" aria-label="Tipo de donación: selecciona una barra para ver el detalle">';
+        for (var grid = 0; grid <= 4; grid++) { var gy = top + plotHeight - plotHeight * grid / 4; html += '<line x1="' + left + '" y1="' + gy + '" x2="' + (width - right) + '" y2="' + gy + '" class="chart-grid-line" /><text x="' + (left - 9) + '" y="' + (gy + 4) + '" text-anchor="end" class="chart-axis-label">' + formatNumber(max * grid / 4) + '</text>'; }
+        $.each(items, function (index, item) {
+            var x = left + plotWidth * (index + .5) / items.length - barWidth / 2, barHeight = numberValue(item.value) / max * plotHeight, y = top + plotHeight - barHeight, percentage = formatPercentage(item.value, total), ariaLabel = item.label + ': ' + formatNumber(item.value) + ' donantes, ' + percentage + '. Seleccionar para ver el detalle.';
+            html += '<rect x="' + x + '" y="' + y + '" width="' + barWidth + '" height="' + Math.max(2, barHeight) + '" rx="8" class="chart-bar chart-data-bar" tabindex="0" role="button" data-title="' + escapeHtml(item.label) + '" data-series="Tipo de donación" data-value="' + formatNumber(item.value) + ' donantes" data-detail="' + percentage + ' de las donaciones registradas" data-color="#328fac" aria-label="' + escapeHtml(ariaLabel) + '" /><text x="' + (x + barWidth / 2) + '" y="' + (y - 8) + '" text-anchor="middle" class="chart-value-label">' + formatNumber(item.value) + '</text><text x="' + (x + barWidth / 2) + '" y="' + (height - 15) + '" text-anchor="middle" class="chart-axis-label">' + escapeHtml(item.label) + '</text>';
+        });
+        $('#'+id).html(html + '</svg>');
+        configurarDetallesGrafica(id);
+    }
+    function selectorDetallesGrafica() { return '.chart-data-point, .chart-data-bar, .chart-data-donut, .chart-data-horizontal, .pronahebas-donut__legend-button'; }
+    function configurarDetallesGrafica(id) {
+        var $chart = $('#' + id), $targets = $chart.find('.chart-data-point, .chart-data-bar, .chart-data-donut, .chart-data-horizontal');
+        $targets.off('.pronahebasDetail').on('mouseenter.pronahebasDetail', function () {
+            mostrarDetalleGrafica($chart, $(this), false);
+        }).on('mouseleave.pronahebasDetail', function () {
+            ocultarDetalleGrafica($chart, false);
+        }).on('focusin.pronahebasDetail', function () {
+            mostrarDetalleGrafica($chart, $(this), false);
+        }).on('focusout.pronahebasDetail', function () {
+            window.setTimeout(function () {
+                if (!$chart.find(':focus').length) { ocultarDetalleGrafica($chart, false); }
+            }, 0);
+        }).on('click.pronahebasDetail', function (event) {
+            event.stopPropagation();
+            var $target = $(this), $popover = $chart.find('.pronahebas-chart-popover');
+            if ($target.hasClass('is-selected') && $popover.data('pinned')) { ocultarDetalleGrafica($chart, true); }
+            else { mostrarDetalleGrafica($chart, $target, true); }
+        }).on('keydown.pronahebasDetail', function (event) {
+            if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                mostrarDetalleGrafica($chart, $(this), true);
+            }
+        });
+
+        $(document).off('click.pronahebasDetail keydown.pronahebasDetail').on('click.pronahebasDetail', function (event) {
+            if (!$(event.target).closest('.pronahebas-chart').length) { $('.pronahebas-chart').each(function () { ocultarDetalleGrafica($(this), true); }); }
+        }).on('keydown.pronahebasDetail', function (event) {
+            if (event.key === 'Escape') { $('.pronahebas-chart').each(function () { ocultarDetalleGrafica($(this), true); }); }
+        });
+    }
+    function ocultarDetalleGrafica($chart, force) {
+        var $popover = $chart.find('.pronahebas-chart-popover');
+        if (!force && $popover.data('pinned')) { return; }
+        $popover.removeClass('is-visible').removeData('pinned');
+        $chart.find(selectorDetallesGrafica()).removeClass('is-selected');
+    }
+    function mostrarDetalleGrafica($chart, $target, pinned) {
+        var $popover = $chart.find('.pronahebas-chart-popover'), chartBounds = $chart[0].getBoundingClientRect(), targetBounds = $target[0].getBoundingClientRect(), title = $target.attr('data-title'), series = $target.attr('data-series'), value = $target.attr('data-value'), detail = $target.attr('data-detail'), color = $target.attr('data-color');
+        if (!$popover.length) { $popover = $('<div class="pronahebas-chart-popover" role="tooltip"></div>').appendTo($chart); }
+        $('.pronahebas-chart-popover').not($popover).removeClass('is-visible').removeData('pinned');
+        $(selectorDetallesGrafica()).not($target).removeClass('is-selected');
+        $popover.html('<span class="pronahebas-chart-popover__series">' + escapeHtml(series) + '</span><strong>' + escapeHtml(title) + '</strong><b>' + escapeHtml(value) + '</b><small>' + escapeHtml(detail) + '</small>').css('--chart-detail-color', color);
+        var $viewport = $chart.closest('.pronahebas-timeline-scroll'), visibleBounds = $viewport.length ? $viewport[0].getBoundingClientRect() : chartBounds, popoverWidth = 186, leftSpace = targetBounds.left - visibleBounds.left, rightSpace = visibleBounds.right - targetBounds.right, showLeft = rightSpace < popoverWidth + 16 && leftSpace > rightSpace, midpoint = targetBounds.top - chartBounds.top + targetBounds.height / 2, constrainedTop = Math.max(54, Math.min(midpoint, chartBounds.height - 54)), left = showLeft ? targetBounds.left - chartBounds.left - 12 : targetBounds.right - chartBounds.left + 12;
+        $popover.removeClass('is-left is-right').addClass(showLeft ? 'is-left' : 'is-right').css({ left: left + 'px', top: constrainedTop + 'px' }).data('pinned', pinned === true).addClass('is-visible');
+        $target.addClass('is-selected');
+    }
+    function renderDonutChart(id, items, options) {
+        options = $.extend({ series: 'Distribución', totalCaption: 'Total', unit: 'registros', hint: 'Selecciona una categoría para ver su participación.' }, options || {});
+        var $chart = $('#' + id), total = $.map(items || [], function (item) { return numberValue(item.value); }).reduce(function (sum, value) { return sum + value; }, 0), selected = $chart.data('selectedDonut') || '', activeItem = null, radius = 70, circumference = 2 * Math.PI * radius, offset = 0;
+        $.each(items, function (_, item) { if (item.label === selected) { activeItem = item; } });
+        if (selected && !activeItem) { selected = ''; $chart.removeData('selectedDonut'); }
+
+        var visibleItems = activeItem ? [activeItem] : items;
+        var centerValue = activeItem ? formatPercentage(activeItem.value, total) : formatNumber(total);
+        var centerCaption = activeItem ? activeItem.label : options.totalCaption;
+        var centerDetail = activeItem ? formatNumber(activeItem.value) + ' ' + options.unit : 'Total del período';
+        var html = '<div class="pronahebas-donut"><svg viewBox="0 0 190 190" role="img" aria-label="' + escapeHtml(options.series) + '"><circle cx="95" cy="95" r="' + radius + '" class="donut-track" />';
+        $.each(visibleItems, function (_, item) {
+            var value = numberValue(item.value), length = total ? value / total * circumference : 0, percentage = formatPercentage(value, total), ariaLabel = item.label + ': ' + formatNumber(value) + ' ' + options.unit + ', ' + percentage + '. Pasa el cursor para ver el detalle.';
+            html += '<circle cx="95" cy="95" r="' + radius + '" class="donut-segment chart-data-donut" stroke="' + item.color + '" stroke-dasharray="' + length + ' ' + circumference + '" stroke-dashoffset="-' + offset + '" tabindex="0" role="button" data-title="' + escapeHtml(item.label) + '" data-series="' + escapeHtml(options.series) + '" data-value="' + formatNumber(value) + ' ' + escapeHtml(options.unit) + '" data-detail="' + percentage + ' del total de ' + escapeHtml(options.unit) + '" data-color="' + item.color + '" aria-label="' + escapeHtml(ariaLabel) + '" />';
+            offset += length;
+        });
+        html += '<text x="95" y="88" text-anchor="middle" class="donut-total">' + centerValue + '</text><text x="95" y="108" text-anchor="middle" class="donut-caption">' + escapeHtml(centerCaption) + '</text><text x="95" y="125" text-anchor="middle" class="donut-detail">' + escapeHtml(centerDetail) + '</text></svg><div class="pronahebas-donut__legend" aria-label="Filtrar ' + escapeHtml(options.series.toLowerCase()) + '">';
+        $.each(items, function (_, item) {
+            var isActive = activeItem && activeItem.label === item.label, classes = 'pronahebas-donut__legend-button' + (isActive ? ' is-active' : '') + (activeItem && !isActive ? ' is-muted' : '');
+            html += '<button type="button" class="' + classes + '" data-donut-item="' + escapeHtml(item.label) + '" data-title="' + escapeHtml(item.label) + '" data-series="' + escapeHtml(options.series) + '" data-value="' + formatNumber(item.value) + ' ' + escapeHtml(options.unit) + '" data-detail="' + formatPercentage(item.value, total) + ' del total de ' + escapeHtml(options.unit) + '" data-color="' + item.color + '" aria-pressed="' + (isActive ? 'true' : 'false') + '" title="Filtrar por ' + escapeHtml(item.label) + '"><i style="background:' + item.color + '"></i><b>' + escapeHtml(item.label) + '</b><strong>' + formatNumber(item.value) + '</strong><small>' + formatPercentage(item.value, total) + '</small></button>';
+        });
+        if (activeItem) { html += '<button type="button" class="pronahebas-donut__reset"><i class="fa fa-refresh" aria-hidden="true"></i> Mostrar distribución completa</button><span class="pronahebas-donut__hint">También puedes volver a seleccionar ' + escapeHtml(activeItem.label) + '.</span>'; }
+        else { html += '<span class="pronahebas-donut__hint">' + escapeHtml(options.hint) + '</span>'; }
+        html += '</div></div>';
+        $chart.html(html).data('donutItems', items).data('donutOptions', options);
+        $chart.off('click.pronahDonut', '.pronahebas-donut__legend-button').on('click.pronahDonut', '.pronahebas-donut__legend-button', function () {
+            var next = $(this).attr('data-donut-item');
+            $chart.data('selectedDonut', $chart.data('selectedDonut') === next ? '' : next);
+            renderDonutChart(id, $chart.data('donutItems') || [], $chart.data('donutOptions') || {});
+        });
+        $chart.off('click.pronahDonutReset', '.pronahebas-donut__reset').on('click.pronahDonutReset', '.pronahebas-donut__reset', function () {
+            $chart.data('selectedDonut', '');
+            renderDonutChart(id, $chart.data('donutItems') || [], $chart.data('donutOptions') || {});
+        });
+        configurarDetallesDonut(id);
+    }
+    function configurarDetallesDonut(id) {
+        var $chart = $('#' + id);
+        configurarDetallesGrafica(id);
+        $chart.off('mouseenter.pronahDonutDetail mouseleave.pronahDonutDetail focusin.pronahDonutDetail focusout.pronahDonutDetail', '.pronahebas-donut__legend-button')
+            .on('mouseenter.pronahDonutDetail focusin.pronahDonutDetail', '.pronahebas-donut__legend-button', function () { mostrarDetalleGrafica($chart, $(this), false); })
+            .on('mouseleave.pronahDonutDetail', '.pronahebas-donut__legend-button', function () { ocultarDetalleGrafica($chart, false); })
+            .on('focusout.pronahDonutDetail', '.pronahebas-donut__legend-button', function () { window.setTimeout(function () { if (!$chart.find(':focus').length) { ocultarDetalleGrafica($chart, false); } }, 0); });
+    }
+    function renderHorizontalChart(id, items) {
+        var max = Math.max(1, maxValues(items)), total = $.map(items || [], function (item) { return numberValue(item.value); }).reduce(function (sum, value) { return sum + value; }, 0), html = '';
+        $.each(items, function (_, item) {
+            var value = numberValue(item.value), percent = value / max * 100, share = formatPercentage(value, total), ariaLabel = item.label + ': ' + formatNumber(value) + '. ' + share + ' del total.';
+            html += '<div class="pronahebas-horizontal-item chart-data-horizontal" tabindex="0" role="button" data-title="' + escapeHtml(item.label) + '" data-series="Causas de exclusión" data-value="' + formatNumber(value) + ' postulantes" data-detail="' + share + ' de las exclusiones registradas" data-color="#c45a77" aria-label="' + escapeHtml(ariaLabel) + '"><div><span>' + escapeHtml(item.label) + '</span><strong>' + formatNumber(value) + '</strong></div><div class="pronahebas-horizontal-track"><i style="width:' + percent + '%"></i></div></div>';
+        });
+        $('#'+id).html(html || '<div class="pronahebas-empty">Sin datos para el período.</div>');
+        configurarDetallesGrafica(id);
+    }
+    function renderUsoHemocomponentesChart(id, rows) {
+        var $chart = $('#' + id), source = $.grep(rows || [], function (row) { return row && row.FilaTotal !== true; }), categories = [
+            { field: 'SangreTotal', label: 'Sangre total', color: '#9e5b61' },
+            { field: 'GR', label: 'Glóbulos rojos', color: '#2d94b1' },
+            { field: 'PLASMA', label: 'Plasma fresco', color: '#7369ad' },
+            { field: 'CRIO', label: 'Crioprecipitado', color: '#c89237' },
+            { field: 'PLQ', label: 'Plaquetas', color: '#3aa07d' },
+            { field: 'AFEPLQ', label: 'Aféresis plaquetas', color: '#d07084' },
+            { field: 'AFEGR', label: 'Aféresis glóbulos rojos', color: '#657fbd' }
+        ];
+
+        if (!source.length) {
+            $chart.html('<div class="pronahebas-empty">Sin datos de uso de hemocomponentes para el período.</div>');
+            return;
+        }
+
+        categories = $.grep(categories, function (category) { return sum(source, category.field) > 0; });
+        if (!categories.length) {
+            $chart.html('<div class="pronahebas-empty">No se registraron hemocomponentes utilizados en el período.</div>');
+            return;
+        }
+
+        var hiddenFields = $chart.data('hiddenUsageFields') || {}, visibleCategories = $.grep(categories, function (category) { return !hiddenFields[category.field]; }), noVisibleCategories = !visibleCategories.length, gruposEdad = ['<5 a', '5-9 a', '10-19 a', '20-34 a', '35-49 a', '50-64 a', '>64 a'], width = 800, height = Math.max(280, 76 + source.length * 34), left = 102, right = 32, top = 25, bottom = 38, plotWidth = width - left - right, totals = $.map(source, function (row) {
+            return visibleCategories.reduce(function (total, category) { return total + numberValue(row[category.field]); }, 0);
+        }), max = Math.max(1, Math.max.apply(null, totals.concat([0]))), rowHeight = (height - top - bottom) / source.length, html = '<svg class="pronahebas-usage-svg" viewBox="0 0 ' + width + ' ' + height + '" role="group" aria-label="Uso de hemocomponentes por grupo de edad; selecciona una categoría de la leyenda para mostrarla u ocultarla">';
+
+        for (var grid = 0; grid <= 4; grid++) {
+            var x = left + plotWidth * grid / 4;
+            html += '<line x1="' + x + '" y1="' + top + '" x2="' + x + '" y2="' + (height - bottom) + '" class="chart-grid-line" /><text x="' + x + '" y="' + (height - 14) + '" text-anchor="middle" class="chart-axis-label">' + formatNumber(max * grid / 4) + '</text>';
+        }
+        if (noVisibleCategories) {
+            html += '<text x="' + (left + plotWidth / 2) + '" y="' + (top + (height - top - bottom) / 2) + '" text-anchor="middle" class="pronahebas-usage-empty">Selecciona un hemocomponente para volver a visualizar sus unidades.</text>';
+        }
+
+        $.each(source, function (index, row) {
+            var y = top + rowHeight * index + 5, barHeight = Math.max(14, Math.min(22, rowHeight - 10)), cursor = left, total = 0, label = row.Descripcion || gruposEdad[index] || 'Sin rango', pacientes = numberValue(row.NroPaciente);
+            $.each(visibleCategories, function (_, category) { total += numberValue(row[category.field]); });
+            html += '<text x="' + (left - 10) + '" y="' + (y + barHeight * .72) + '" text-anchor="end" class="pronahebas-usage-label">' + escapeHtml(label) + '</text>';
+            $.each(visibleCategories, function (_, category) {
+                var value = numberValue(row[category.field]);
+                if (!value) { return; }
+                var barWidth = value / max * plotWidth, detail = formatNumber(pacientes) + ' pacientes transfundidos en ' + label, ariaLabel = label + '. ' + category.label + ': ' + formatNumber(value) + ' unidades.';
+                html += '<rect x="' + cursor + '" y="' + y + '" width="' + Math.max(2, barWidth) + '" height="' + barHeight + '" rx="4" fill="' + category.color + '" class="pronahebas-usage-segment chart-data-horizontal" tabindex="0" role="button" data-title="' + escapeHtml(label) + '" data-series="' + escapeHtml(category.label) + '" data-value="' + formatNumber(value) + ' unidades" data-detail="' + escapeHtml(detail) + '" data-color="' + category.color + '" aria-label="' + escapeHtml(ariaLabel) + '" />';
+                cursor += barWidth;
+            });
+            if (!noVisibleCategories) { html += '<text x="' + Math.min(width - 4, left + total / max * plotWidth + 8) + '" y="' + (y + barHeight * .72) + '" class="pronahebas-usage-total">' + formatNumber(total) + '</text>'; }
+        });
+
+        html += '</svg><div class="pronahebas-chart__legend pronahebas-usage-legend" role="group" aria-label="Mostrar u ocultar hemocomponentes">';
+        $.each(categories, function (_, category) {
+            var visible = !hiddenFields[category.field], classes = 'pronahebas-usage-legend-button' + (visible ? '' : ' is-muted');
+            html += '<button type="button" class="' + classes + '" data-usage-field="' + category.field + '" aria-pressed="' + (visible ? 'true' : 'false') + '" title="' + (visible ? 'Ocultar ' : 'Mostrar ') + escapeHtml(category.label) + '"><i style="background:' + category.color + '"></i><span>' + escapeHtml(category.label) + '</span></button>';
+        });
+        $chart.html(html + '</div>').data('usageRows', rows);
+        $chart.off('click.pronahUsageToggle', '.pronahebas-usage-legend-button').on('click.pronahUsageToggle', '.pronahebas-usage-legend-button', function () {
+            var field = $(this).attr('data-usage-field'), nextHiddenFields = $chart.data('hiddenUsageFields') || {};
+            nextHiddenFields[field] = !nextHiddenFields[field];
+            $chart.data('hiddenUsageFields', nextHiddenFields);
+            renderUsoHemocomponentesChart(id, $chart.data('usageRows') || rows);
+        });
+        configurarDetallesGrafica(id);
+    }
+    function setMetric(key, value) { $('.pronahebas-metric__value[data-metric="' + key + '"]').removeClass('is-loading').text(formatNumber(value)); }
+    function numberValue(value) { var number = parseFloat(value); return isNaN(number) ? 0 : number; }
+    function sum(rows, field) { var source = $.grep(rows || [], function (row) { return row && row.FilaTotal !== true; }); if (!source.length) { source = rows || []; } return source.reduce(function (total, row) { return total + numberValue(row[field]); }, 0); }
+    function maxValues(items) { return Math.max.apply(null, $.map(items || [], function (item) { return numberValue(item.value); }).concat([0])); }
+    function maxSeries(series) { var values = []; $.each(series || [], function (_, serie) { values = values.concat(serie.values || []); }); return Math.max.apply(null, $.map(values, numberValue).concat([0])); }
+    function formatNumber(value) { return numberValue(value).toLocaleString('es-PE', { maximumFractionDigits: 0 }); }
+    function formatPercentage(value, total) { return total ? (numberValue(value) / total * 100).toLocaleString('es-PE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }) + '%' : '0.0%'; }
+    function escapeHtml(value) { return $('<div/>').text(value == null ? '' : value).html(); }
+    function mostrarAlertaPronahebas(message) { $('#pronahebasAlert').removeClass('is-success').addClass('is-error').html('<i class="fa fa-warning" aria-hidden="true"></i><span>' + escapeHtml(message) + '</span>').addClass('is-visible'); }
+    function ocultarAlertaPronahebas() { $('#pronahebasAlert').removeClass('is-visible is-error is-success').empty(); }
+
+    function exportarPronahebas() {
+        if (pronahExporting) { return; }
+        var filters = obtenerFiltrosPronahebas(), query = '?anio=' + encodeURIComponent(filters.anio) + '&mes=' + encodeURIComponent(filters.mes || '') + '&idTipoReporte=' + encodeURIComponent(PRONAH_REPORT_TYPE), $button = $('#btnDescargaReporte');
+        pronahExporting = true;
+        MostrarCargaSolicitud('Generando archivo Excel...');
+        $button.prop('disabled', true).addClass('is-loading').html('<i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"></i><span>Generando…</span>');
+        pronahExportRequest = new XMLHttpRequest();
+        pronahExportRequest.open('GET', PRONAH_HANDLER + query, true);
+        pronahExportRequest.responseType = 'blob';
+        pronahExportRequest.addEventListener('loadend', OcultarCargaSolicitud);
+        pronahExportRequest.onload = function () {
+            var xhr = pronahExportRequest, contentType = xhr.getResponseHeader('Content-Type') || '';
+            if (xhr.status >= 200 && xhr.status < 300 && contentType.indexOf('text/html') < 0) {
+                var disposition = xhr.getResponseHeader('Content-Disposition') || '', match = /filename=([^;]+)/i.exec(disposition), filename = match ? match[1].replace(/["']/g, '') : 'EstadisticaPronahebas.xlsx', link = document.createElement('a');
+                link.href = window.URL.createObjectURL(xhr.response); link.download = filename; document.body.appendChild(link); link.click();
+                window.setTimeout(function () { window.URL.revokeObjectURL(link.href); document.body.removeChild(link); }, 100);
+                mostrarAlertaExitoPronahebas('La estadística se exportó correctamente.');
+            } else { mostrarAlertaPronahebas('No fue posible generar el archivo Excel. Revisa los filtros e inténtalo nuevamente.'); }
+            finalizarExportacionPronahebas();
+        };
+        pronahExportRequest.onerror = function () { mostrarAlertaPronahebas('No fue posible conectar con el servicio de exportación.'); finalizarExportacionPronahebas(); };
+        pronahExportRequest.send();
+    }
+    function finalizarExportacionPronahebas() { pronahExporting = false; $('#btnDescargaReporte').prop('disabled', false).removeClass('is-loading').html('<i class="fa fa-file-excel-o" aria-hidden="true"></i><span>Exportar Excel</span>'); }
+    function mostrarAlertaExitoPronahebas(message) { $('#pronahebasAlert').removeClass('is-error').addClass('is-success').html('<i class="fa fa-check-circle" aria-hidden="true"></i><span>' + escapeHtml(message) + '</span>').addClass('is-visible'); }
+</script>

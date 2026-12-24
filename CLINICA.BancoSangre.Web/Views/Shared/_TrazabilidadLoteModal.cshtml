@@ -1,0 +1,354 @@
+<div class="modal fade trace-lot-modal" id="traceLotModal" tabindex="-1" role="dialog" aria-labelledby="traceLotModalTitle" aria-hidden="true">
+    <div class="modal-dialog trace-lot-modal__dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <span class="trace-screening-modal__eyebrow"><i class="fa fa-exchange" aria-hidden="true"></i> Trazabilidad integral</span>
+                    <h4 class="modal-title" id="traceLotModalTitle">Detalle del lote</h4>
+                    <p id="traceLotModalSubtitle">Consulta del donante, la evaluaci&oacute;n y el recorrido de sus hemocomponentes.</p>
+                </div>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div id="traceLotModalContent" class="trace-lot-modal__content" aria-live="polite">
+                    <div class="trace-screening-modal__loading"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"></i> Cargando trazabilidad del lote...</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn trace-screening-modal__close" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function ($) {
+        "use strict";
+
+        if (window.TrazabilidadLoteModal) { return; }
+
+        var detailApi = '@Url.Action("ObtenerDetalleLoteDonante", "Trazabilidad")';
+        var screeningApi = '@Url.Action("ObtenerDetalleTamizaje", "Trazabilidad")';
+        var reportApi = '@Url.Content("~/Reporte/Reporte2018")';
+        var reportViewer = '@Url.Content("~/Reporte/VerReporteFichaEval2018")';
+        var currentRequest = null;
+        var requestVersion = 0;
+        var screeningRequest = null;
+        var screeningRequestVersion = 0;
+        var $modal = $('#traceLotModal');
+        var $content = $('#traceLotModalContent');
+
+        function getValue(source, name) {
+            if (!source) { return ''; }
+            if (source[name] !== null && typeof source[name] !== 'undefined') { return source[name]; }
+            var pascalName = name.charAt(0).toUpperCase() + name.slice(1);
+            return source[pascalName] !== null && typeof source[pascalName] !== 'undefined' ? source[pascalName] : '';
+        }
+
+        function cleanLot(value) {
+            return $.trim(String(value || '').replace(/^lote\s*:?\s*/i, ''));
+        }
+
+        function escapeHtml(value) {
+            return $('<div/>').text(value === null || typeof value === 'undefined' ? '' : value).html();
+        }
+
+        function display(value, emptyValue) {
+            var text = $.trim(String(value || ''));
+            return text ? escapeHtml(text) : (emptyValue || '&mdash;');
+        }
+
+        function formatUser(user) {
+            if (!user) { return ''; }
+            if (typeof user === 'string') { return user; }
+            if (user.NombreCompletoAlt) { return user.NombreCompletoAlt; }
+            return $.grep([user.ApellidoPaterno, user.ApellidoMaterno, user.Nombres], function (item) { return !!item; }).join(' ');
+        }
+
+        function compactStatus(value, type) {
+            var text = $.trim(String(value || ''));
+            var normalized = text.toUpperCase();
+            var cssClass = 'trace-lot-modal__status--neutral';
+
+            if (!text) { return '<span class="trace-lot-modal__empty">&mdash;</span>'; }
+            if (normalized.indexOf('NO APTO') >= 0 || normalized.indexOf('INCOMPAT') >= 0 || normalized.indexOf('REACTIV') >= 0) {
+                cssClass = 'trace-lot-modal__status--danger';
+            } else if (normalized === 'APTO' || normalized.indexOf('COMPATIBLE') >= 0 || normalized.indexOf('NO REACTIVO') >= 0 || normalized === 'S&Iacute;') {
+                cssClass = 'trace-lot-modal__status--success';
+            } else if (type === 'evaluation' && normalized.indexOf('APTO') >= 0) {
+                cssClass = 'trace-lot-modal__status--success';
+            }
+
+            return '<span class="trace-lot-modal__status ' + cssClass + '">' + escapeHtml(text) + '</span>';
+        }
+
+        function contextItem(label, value, modifier) {
+            return '<div class="trace-lot-modal__context-item' + (modifier ? ' trace-lot-modal__context-item--' + modifier : '') + '">' +
+                '<dt>' + escapeHtml(label) + '</dt><dd>' + display(value, 'No registrado') + '</dd></div>';
+        }
+
+        function compatibilityMarkup(compatibility) {
+            if (!compatibility) { return ''; }
+
+            var method = getValue(compatibility, 'TipoPruebaCompatibilidadStr');
+            var result = getValue(compatibility, 'ResultadoCompatibilidad');
+            var hasData = method || result || getValue(compatibility, 'PruebaCompatibilidadId');
+            if (!hasData) { return ''; }
+
+            return '<section class="trace-lot-modal__compatibility" aria-label="Detalle de la prueba de compatibilidad">' +
+                '<header><span><i class="fa fa-check-circle" aria-hidden="true"></i> Prueba de compatibilidad</span>' + compactStatus(result || 'Sin resultado', 'compatibility') + '</header>' +
+                '<dl>' +
+                    contextItem('Fecha y hora', getValue(compatibility, 'FechaCompatibilidadHoraStr') || getValue(compatibility, 'FechaCompatibilidadStr')) +
+                    contextItem('M&eacute;todo', method) +
+                    contextItem('Hemocomponente', getValue(compatibility, 'NombreHemocomponente')) +
+                    contextItem('Responsable', getValue(compatibility, 'NombreResponsable')) +
+                '</dl>' +
+            '</section>';
+        }
+
+        function componentsMarkup(rows, compatibility) {
+            var known = {};
+            var components = [];
+
+            $.each(rows || [], function (_, row) {
+                var component = getValue(row, 'NombreHemocomponente') || getValue(row, 'AbreviaturaHemo') || 'Hemocomponente no registrado';
+                var key = [getValue(row, 'BSAnalisisId'), component, getValue(row, 'NroBolsa')].join('|');
+                if (known[key]) { return; }
+                known[key] = true;
+                components.push(row);
+            });
+
+            if (!components.length) {
+                return '<div class="trace-components-empty"><i class="fa fa-info-circle" aria-hidden="true"></i> No se encontraron hemocomponentes para este lote.</div>';
+            }
+
+            return '<div class="trace-component-table-wrap trace-lot-modal__table-wrap"><table class="trace-component-table trace-lot-modal__components"><thead><tr>' +
+                '<th>Hemocomponente</th><th>Bolsa</th><th>Vencimiento</th><th>Almacenamiento</th><th>Receptor / entrega</th><th>Compatibilidad</th>' +
+                '</tr></thead><tbody>' + $.map(components, function (row) {
+                    var receptor = getValue(row, 'NombreReceptor');
+                    var salida = getValue(row, 'FechaHemoSalidaStr');
+                    var salidaUsuario = getValue(row, 'NombreUserSalida');
+                    var compatibilityDate = getValue(row, 'FechaPruebaComStr');
+                    var compatibilityUser = formatUser(getValue(row, 'UsuarioPruebaComp'));
+                    var storage = getValue(row, 'ValorAlmacen');
+                    var storageText = storage === '' || storage === null ? 'No registrado' : storage;
+                    var storageSeal = getValue(row, 'SelloCalidadAlmacen');
+
+                    return '<tr>' +
+                        '<td><span class="trace-component-table__name">' + display(getValue(row, 'NombreHemocomponente') || getValue(row, 'AbreviaturaHemo'), 'No registrado') + '</span></td>' +
+                        '<td><span class="trace-component-table__value">' + display(getValue(row, 'NroBolsa'), 'No registrada') + '</span></td>' +
+                        '<td><span class="trace-component-table__value">' + display(getValue(row, 'FechaVencimientoStr'), 'No registrada') + '</span></td>' +
+                        '<td><span class="trace-component-table__value">' + escapeHtml(storageText) + (storageSeal ? '<small>Sello: ' + escapeHtml(storageSeal) + '</small>' : '') + '</span></td>' +
+                        '<td><span class="trace-component-table__value">' + (receptor ? '<strong>' + escapeHtml(receptor) + '</strong>' : 'Sin receptor asignado') + (salida ? '<small>' + escapeHtml(salida) + (salidaUsuario ? ' &middot; ' + escapeHtml(salidaUsuario) : '') + '</small>' : '<small>Sin entrega</small>') + '</span></td>' +
+                        '<td><span class="trace-component-table__value">' + (compatibilityDate ? '<strong>Registrada</strong><small>' + escapeHtml(compatibilityDate) + (compatibilityUser ? ' &middot; ' + escapeHtml(compatibilityUser) : '') + '</small>' : (compatibility ? 'Ver detalle superior' : 'Sin prueba registrada')) + '</span></td>' +
+                    '</tr>';
+                }).join('') + '</tbody></table></div>';
+        }
+
+        function timelineItem(title, icon, user, date, result) {
+            return '<div class="trace-lot-modal__timeline-item' + (date ? ' is-complete' : '') + '">' +
+                '<span class="trace-lot-modal__timeline-icon"><i class="fa ' + icon + '" aria-hidden="true"></i></span>' +
+                '<div><strong>' + escapeHtml(title) + '</strong><time>' + display(date, 'Sin registro') + '</time><span>' + display(user, 'Sin usuario registrado') + '</span>' + (result ? compactStatus(result) : '') + '</div>' +
+            '</div>';
+        }
+
+        function timelineMarkup(rows) {
+            var primary = $.grep(rows || [], function (row) {
+                return getValue(row, 'FechaExtraccionStr') || getValue(row, 'FechaTamizajeStr') || getValue(row, 'FechaFraccionaStr') || getValue(row, 'FechaAlmacenadoStr');
+            })[0] || (rows || [])[0] || {};
+
+            return '<section class="trace-lot-modal__timeline" aria-label="Movimientos del lote">' +
+                '<h5>Movimientos del lote</h5><div>' +
+                    timelineItem('Extracci&oacute;n', 'fa-tint', formatUser(getValue(primary, 'UsuarioExtraccion')), getValue(primary, 'FechaExtraccionStr')) +
+                    timelineItem('Tamizaje', 'fa-flask', formatUser(getValue(primary, 'UsuarioTamizaje')), getValue(primary, 'FechaTamizajeStr'), getValue(primary, 'TamizajeAptoStr')) +
+                    timelineItem('Fraccionamiento', 'fa-random', formatUser(getValue(primary, 'UsuarioFracciona')), getValue(primary, 'FechaFraccionaStr')) +
+                    timelineItem('Almacenamiento', 'fa-archive', formatUser(getValue(primary, 'UsuarioAlmacena')), getValue(primary, 'FechaAlmacenadoStr')) +
+                '</div></section>';
+        }
+
+        function screeningMarkup(response) {
+            var markerNames = [
+                { key: 'Anti VIH I/II', label: 'Anti VIH I/II' },
+                { key: 'Anti VHC', label: 'Anti VHC' },
+                { key: 'Anti HTLV I/II', label: 'Anti HTLV I/II' },
+                { key: 'Anti Core VHB', label: 'Anti Core VHB' },
+                { key: 'Anti Chagas', label: 'Anti Chagas' },
+                { key: 'Sifilis', label: 'S&iacute;filis' },
+                { key: 'HBsAg', label: 'HBsAg' }
+            ];
+            var values = {};
+            var markers = response && response.realizado && $.isArray(response.marcadores) ? response.marcadores : [];
+
+            $.each(markers, function (_, marker) {
+                if (marker && marker.nombre) { values[marker.nombre] = marker.resultado || ''; }
+            });
+
+            return '<table class="trace-screening-table"><thead><tr><th>Marcador</th><th>Resultado</th></tr></thead><tbody>' +
+                $.map(markerNames, function (marker) {
+                    var value = values[marker.key] || '';
+                    var normalized = $.trim(String(value)).toUpperCase();
+                    var result = normalized === 'REACTIVO'
+                        ? '<span class="trace-screening-result trace-screening-result--reactive">Reactivo</span>'
+                        : (normalized === 'NO REACTIVO'
+                            ? '<span class="trace-screening-result trace-screening-result--safe">No reactivo</span>'
+                            : '<span class="trace-screening-result trace-screening-result--empty">&mdash;</span>');
+                    return '<tr><td>' + marker.label + '</td><td>' + result + '</td></tr>';
+                }).join('') + '</tbody></table>';
+        }
+
+        function screeningSection(rows) {
+            var primary = (rows || [])[0] || {};
+            var screeningId = getValue(primary, 'BSAnalisisId');
+            return '<section class="trace-lot-modal__screening" aria-label="Resultados de tamizaje">' +
+                '<header><h5>Resultados de tamizaje</h5><span>' + (screeningId ? '7 marcadores' : 'Sin unidad registrada') + '</span></header>' +
+                '<div class="trace-lot-modal__screening-results">' +
+                    '<div class="trace-screening-modal__loading"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"></i> Cargando resultados...</div>' +
+                '</div>' +
+            '</section>';
+        }
+
+        function loadScreening(rows) {
+            var primary = (rows || [])[0] || {};
+            var bsAnalisisId = Number(getValue(primary, 'BSAnalisisId'));
+            var version = ++screeningRequestVersion;
+            var $target = $content.find('.trace-lot-modal__screening-results');
+
+            if (!$target.length) { return; }
+            if (!bsAnalisisId) {
+                $target.html('<div class="trace-screening-modal__empty"><i class="fa fa-info-circle" aria-hidden="true"></i> No hay una unidad registrada para consultar los marcadores.</div>');
+                return;
+            }
+            if (screeningRequest && screeningRequest.readyState !== 4) { screeningRequest.abort(); }
+
+            screeningRequest = $.ajax({
+                url: screeningApi,
+                method: 'POST',
+                dataType: 'json',
+                data: { bsAnalisisId: bsAnalisisId }
+            }).done(function (response) {
+                if (version !== screeningRequestVersion || !$.contains(document, $target[0])) { return; }
+                $target.html(screeningMarkup(response));
+            }).fail(function (xhr, status) {
+                if (version !== screeningRequestVersion || status === 'abort' || !$.contains(document, $target[0])) { return; }
+                $target.html('<div class="trace-screening-modal__empty"><i class="fa fa-exclamation-circle" aria-hidden="true"></i> No fue posible cargar los resultados de tamizaje.</div>');
+            });
+        }
+
+        function evaluationAction(context) {
+            var evaluationId = Number(getValue(context, 'evaluacionId'));
+            var code = getValue(context, 'codigoEvaluacion');
+            if (!evaluationId) { return ''; }
+
+            return '<footer class="trace-evaluation-access trace-lot-modal__evaluation-action"><button type="button" class="trace-lot-modal__evaluation" data-evaluation-id="' + evaluationId + '" data-evaluation-code="' + escapeHtml(code) + '">' +
+                '<i class="fa fa-file-text-o" aria-hidden="true"></i> Ver ficha de evaluaci&oacute;n</button></footer>';
+        }
+
+        function render(response, compatibility) {
+            var context = response && (response.contexto || response.Contexto) ? (response.contexto || response.Contexto) : {};
+            var rows = response && $.isArray(response.rows) ? response.rows : [];
+            var donor = getValue(context, 'donante') || (rows[0] ? getValue(rows[0], 'NombrePostulante') : 'Donante no registrado');
+            var lot = getValue(context, 'lote');
+            var hasLot = !!$.trim(String(lot || '')) && !/^no registrado$/i.test($.trim(String(lot || '')));
+            var evaluation = getValue(context, 'evaluacion');
+            var screening = getValue(context, 'tamizaje');
+
+            $('#traceLotModalTitle').text(hasLot ? 'Lote ' + lot : 'Trazabilidad de evaluación');
+            $('#traceLotModalSubtitle').text(hasLot
+                ? 'Donante: ' + donor + ' · Recorrido completo de las unidades del lote.'
+                : 'Donante: ' + donor + ' · Evaluación registrada; aún no hay una unidad o lote asignado.');
+
+            return '<section class="trace-lot-modal__summary">' +
+                '<dl>' +
+                    contextItem('Donante', donor) +
+                    contextItem('Documento', getValue(context, 'documento')) +
+                    contextItem('Lote', lot) +
+                    '<div class="trace-lot-modal__context-item"><dt>Evaluaci&oacute;n</dt><dd>' + compactStatus(evaluation, 'evaluation') + '</dd></div>' +
+                    '<div class="trace-lot-modal__context-item"><dt>Tamizaje</dt><dd>' + compactStatus(screening) + '</dd></div>' +
+                    contextItem('Clase de donante', getValue(context, 'claseDonante')) +
+                    contextItem('Tipo de donaci&oacute;n', getValue(context, 'tipoDonacion')) +
+                    contextItem('Parentesco', getValue(context, 'parentesco')) +
+                    contextItem('Restricci&oacute;n', getValue(context, 'restriccion')) +
+                    contextItem('Reacci&oacute;n vasovagal', getValue(context, 'reaccion')) +
+                '</dl>' + evaluationAction(context) +
+            '</section>' +
+            compatibilityMarkup(compatibility) +
+            '<section class="trace-lot-modal__components-section"><header><h5>' + (hasLot ? 'Hemocomponentes del lote' : 'Hemocomponentes asociados') + '</h5><span>' + rows.length + (rows.length === 1 ? ' registro' : ' registros') + '</span></header>' + componentsMarkup(rows, compatibility) + '</section>' +
+            screeningSection(rows) +
+            timelineMarkup(rows);
+        }
+
+        function showError(message) {
+            $content.html('<div class="trace-screening-modal__empty"><i class="fa fa-exclamation-circle" aria-hidden="true"></i> ' + escapeHtml(message) + '</div>');
+        }
+
+        function open(options) {
+            options = options || {};
+            var documentNumber = $.trim(String(options.documento || options.DocumentoPostulante || ''));
+            var lot = cleanLot(options.lote || options.Lote || options.NroLote);
+            var evaluationId = Number(options.evaluacionId || options.EvaluacionId || 0);
+            var version = ++requestVersion;
+
+            $('#traceLotModalTitle').text(lot ? 'Lote ' + lot : 'Trazabilidad de evaluación');
+            $('#traceLotModalSubtitle').text('Consulta del donante, la evaluaci&oacute;n y el recorrido de sus hemocomponentes.');
+            $content.html('<div class="trace-screening-modal__loading"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"></i> Cargando trazabilidad...</div>');
+            $modal.modal('show');
+
+            if (!documentNumber || ((!lot || /^no registrado$/i.test(lot)) && !evaluationId)) {
+                showError('No se cuenta con un lote o evaluación de donante para abrir esta trazabilidad.');
+                return;
+            }
+
+            if (currentRequest && currentRequest.readyState !== 4) { currentRequest.abort(); }
+            currentRequest = $.ajax({
+                url: detailApi,
+                method: 'POST',
+                dataType: 'json',
+                data: { documento: documentNumber, lote: lot, evaluacionId: evaluationId }
+            }).done(function (response) {
+                if (version !== requestVersion) { return; }
+                if (!response || !response.success) {
+                    showError((response && response.message) || 'No se encontró información para el lote seleccionado.');
+                    return;
+                }
+                var rows = $.isArray(response.rows) ? response.rows : [];
+                $content.html(render(response, options.compatibilidad || options.compatibility));
+                loadScreening(rows);
+            }).fail(function (xhr, status) {
+                if (version !== requestVersion || status === 'abort') { return; }
+                showError('No fue posible cargar la trazabilidad integral del lote.');
+            });
+        }
+
+        $(document).on('click.traceLotModal', '.trace-lot-modal__evaluation', function () {
+            var $button = $(this);
+            var evaluationId = Number($button.attr('data-evaluation-id'));
+            var code = $button.attr('data-evaluation-code') || '';
+            var reportWindow;
+
+            if (!evaluationId) { return; }
+            reportWindow = window.open('about:blank', 'fichaEvaluacion', 'width=1100,height=780,resizable=yes,scrollbars=yes');
+            if (!reportWindow) {
+                window.alert('El navegador bloque&oacute; la apertura de la ficha de evaluaci&oacute;n. Habilita las ventanas emergentes e int&eacute;ntalo nuevamente.');
+                return;
+            }
+
+            $button.prop('disabled', true).addClass('is-loading');
+            $.ajax({
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                url: reportApi,
+                dataType: 'json',
+                data: JSON.stringify({ evaluacionId: evaluationId, codigoEvaluacion: code })
+            }).done(function () {
+                reportWindow.location.href = reportViewer;
+            }).fail(function () {
+                if (!reportWindow.closed) { reportWindow.close(); }
+                window.alert('No fue posible generar la ficha de evaluaci&oacute;n del donante.');
+            }).always(function () {
+                $button.prop('disabled', false).removeClass('is-loading');
+            });
+        });
+
+        window.TrazabilidadLoteModal = { open: open };
+    }(jQuery));
+</script>

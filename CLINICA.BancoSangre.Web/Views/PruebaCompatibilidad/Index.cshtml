@@ -1,0 +1,1269 @@
+﻿@using CLINICA.BancoSangre.Utilitarios;
+@{
+    var PAGESIZE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Grilla.pageSize");
+    var TODOS = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Todos");
+    var SELECCIONE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Seleccione");
+}
+
+<link href='@Url.Content("~/dist/css/jquery-ui.css")' rel="stylesheet" />
+<script src='@Url.Content("~/Scripts/jquery-ui.js")'></script>
+<script src='@Url.Content("~/Scripts/jquery.mask.js")'></script>
+
+<div id="view_list">
+    <form class="compatibility-page compatibility-list-form">
+        <section class="maintenance-hero compatibility-hero" aria-labelledby="compatibilityTitle">
+            <div class="maintenance-hero__intro">
+                <nav class="maintenance-breadcrumb" aria-label="Ruta de navegación">
+                    <a href="@Url.Content("~/Mantenimiento/Bienvenido")" title="Ir al inicio">
+                        <i class="fa fa-home" aria-hidden="true"></i>
+                        Inicio
+                    </a>
+                    <span class="maintenance-breadcrumb__separator" aria-hidden="true">/</span>
+                    <span>Banco de sangre</span>
+                </nav>
+                <h1 id="compatibilityTitle">Compatibilidad</h1>
+                <p>Consulta receptores y gestiona sus pruebas de compatibilidad.</p>
+            </div>
+
+            <div class="maintenance-hero__controls compatibility-hero__controls" aria-label="Filtros de compatibilidad">
+                <div class="maintenance-filter-grid compatibility-filter-grid">
+                    <div class="maintenance-field">
+                        <label for="txtFiltro">Buscar receptor</label>
+                        <input id="txtFiltro" type="text" placeholder="Historia clínica, código, documento o nombre" class="form-control" autocomplete="off" />
+                        <input type="hidden" id="hdfId" class="form-control" />
+                    </div>
+                </div>
+
+                <div class="maintenance-actions compatibility-actions">
+                    <button id="btnConsultar" type="button" class="btn maintenance-btn maintenance-btn--search">
+                        <i class="fa fa-search" aria-hidden="true"></i> Consultar
+                    </button>
+                    <button id="btnLimpiar" type="button" class="btn maintenance-btn maintenance-btn--clear compatibility-clear-button" title="Limpiar filtro">
+                        <i class="fa fa-eraser" aria-hidden="true"></i> Limpiar
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="maintenance-table-card modern-table-card compatibility-table-card" aria-labelledby="compatibilityListTitle">
+            <header class="maintenance-table-card__header compatibility-table-card__header">
+                <div>
+                    <h2 id="compatibilityListTitle">Receptores para compatibilidad</h2>
+                    <p>Selecciona un documento para registrar una prueba de compatibilidad.</p>
+                </div>
+                <span id="compatibilityResultCount" class="donor-result-count" aria-live="polite">0 registros</span>
+            </header>
+            <div class="maintenance-table-card__body compatibility-table-scroll">
+                <table id="tblRegistros" data-row-style="rowStyle" class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th data-formatter="rowNumFormatter" data-halign="left" data-valign="middle" data-align="left" data-width="32">#</th>
+                            <th data-formatter="linkFormatter" data-field="DocumentoReceptor" data-halign="left" data-align="left" data-valign="middle" data-width="90">Documento</th>
+                            <th data-field="FechaCompatibilidadHoraStr" data-formatter="compatibilityDateFormatter" data-align="left" data-halign="left" data-valign="middle" data-width="95">Fecha y hora</th>
+                            <th data-field="NombreCompletoReceptor" data-formatter="recentCompatibilityReceptorFormatter" data-align="left" data-halign="left" data-valign="middle" data-width="180">Receptor</th>
+                            <th data-field="NroBolsa" data-formatter="recentCompatibilityUnidadFormatter" data-align="left" data-halign="left" data-valign="middle" data-width="120">Unidad</th>
+                            <th data-field="NombreHemocomponente" data-align="left" data-halign="left" data-valign="middle" data-width="135">Hemocomponente</th>
+                            <th data-field="TipoPruebaCompatibilidadStr" data-align="left" data-halign="left" data-valign="middle" data-width="110">Método</th>
+                            <th data-field="ResultadoCompatibilidad" data-formatter="compatibilityResultFormatter" data-align="left" data-halign="left" data-valign="middle" data-width="95">Resultado</th>
+                            <th data-field="NombreResponsable" data-formatter="recentCompatibilityResponsableFormatter" data-align="left" data-halign="left" data-valign="middle" data-width="120">Responsable</th>
+                            <th data-field="NombreReaccionAdversa" data-formatter="adverseReactionFormatter" data-align="left" data-halign="left" data-valign="middle" data-width="130">Reacción adversa</th>
+                            <th data-field="PruebaCompatibilidadId" data-formatter="Opciones" data-align="left" data-halign="left" data-valign="middle" data-width="70">Opciones</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </section>
+    </form>
+</div>
+
+<div class="modal fade compatibility-modal compatibility-modal--register" id="myModal" tabindex="-1" role="dialog" data-keyboard="false" data-backdrop="static" aria-labelledby="compatibilityModalTitle">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <header class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+                <div class="compatibility-modal-title">
+                    <span class="compatibility-modal-title__icon" aria-hidden="true"><i class="fa fa-exchange"></i></span>
+                    <div>
+                        <h4 class="modal-title" id="compatibilityModalTitle">Prueba de compatibilidad</h4>
+                        <p>Selecciona la unidad y registra el resultado de la prueba.</p>
+                    </div>
+                </div>
+            </header>
+            <div class="modal-body">
+                <div id="alertBox" class="alert faded maintenance-alert compatibility-modal-alert" role="alert">&nbsp;</div>
+                <input type="hidden" id="hdnReceptorId" value="" />
+
+                <section class="compatibility-modal-section" aria-labelledby="compatibilityDataTitle">
+                    <header class="compatibility-modal-section__header">
+                        <div>
+                            <h5 id="compatibilityDataTitle"><i class="fa fa-tint" aria-hidden="true"></i> Datos de la prueba</h5>
+                            <p>Busca la bolsa y confirma el hemocomponente a evaluar.</p>
+                        </div>
+                    </header>
+                    <div class="compatibility-modal-section__body">
+                        <div class="compatibility-form-grid">
+                            <div class="compatibility-field compatibility-field--wide">
+                                <label for="ddlTipoPrueba">Tipo de prueba</label>
+                                <select class="form-control" id="ddlTipoPrueba">
+                                    <option value="">@SELECCIONE</option>
+                                    <option value="1">Prueba método LISS</option>
+                                    <option value="2">Prueba método tubo</option>
+                                    <option value="3">Sin prueba cruzada</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="MBolsa" class="compatibility-bag-grid">
+                            <div class="compatibility-field">
+                                <label for="ddlAnio">Año</label>
+                                <select id="ddlAnio" class="form-control"></select>
+                            </div>
+                            <div class="compatibility-field compatibility-field--bag">
+                                <label for="txtNroBolsa">N.° de bolsa / N.° de lote</label>
+                                <div class="compatibility-search-control">
+                                    <input type="text" id="txtNroBolsa" class="form-control" autocomplete="off" />
+                                    <input type="hidden" id="hdnBSAnalisisId" class="form-control" />
+                                    <button type="button" class="compatibility-refresh-button" onclick="BuscarNumeroBolsa();" title="Buscar bolsa" aria-label="Buscar bolsa"><i class="fa fa-refresh" aria-hidden="true"></i></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="compatibility-info-grid">
+                            <div class="compatibility-field compatibility-field--two">
+                                <label for="txtCodigoPostulante">Código del postulante</label>
+                                <input type="text" disabled="disabled" id="txtCodigoPostulante" class="form-control compatibility-static-input" />
+                            </div>
+                            <div class="compatibility-field">
+                                <label for="txtGrupo">Grupo</label>
+                                <input type="text" disabled="disabled" id="txtGrupo" class="form-control compatibility-static-input" />
+                            </div>
+                            <div class="compatibility-field">
+                                <label for="txtFactor">Factor</label>
+                                <input type="text" disabled="disabled" id="txtFactor" class="form-control compatibility-static-input" />
+                            </div>
+                            <div class="compatibility-field compatibility-field--two">
+                                <label for="txtResponsable">Responsable</label>
+                                <input type="text" disabled="disabled" id="txtResponsable" class="form-control compatibility-static-input" />
+                                <input type="hidden" id="hdnResponsableId" />
+                            </div>
+                            <div class="compatibility-field compatibility-field--two">
+                                <label for="ddlHemocomponente">Hemocomponente</label>
+                                <select id="ddlHemocomponente" class="form-control"></select>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section id="MLiss" class="compatibility-method-card" style="display:none" aria-labelledby="compatibilityLissTitle">
+                    <header class="compatibility-method-card__header">
+                        <h5 id="compatibilityLissTitle"><i class="fa fa-heartbeat" aria-hidden="true"></i> Tarjeta LISS</h5>
+                        <p>Selecciona el resultado de compatibilidad.</p>
+                    </header>
+                    <div class="compatibility-method-card__body">
+                        <div class="compatibility-method-options">
+                            <label class="compatibility-method-choice compatibility-method-choice--safe"><input type="radio" class="rc" name="rbCompatibleM1" value="1" /><span>Compatible</span></label>
+                            <label class="compatibility-method-choice compatibility-method-choice--danger"><input type="radio" class="rc" name="rbCompatibleM1" value="2" /><span>No compatible</span></label>
+                        </div>
+                        <div class="compatibility-observation" id="divObsCompM1" style="display: none;">
+                            <label for="txtObsCompM1">Observación</label>
+                            <input id="txtObsCompM1" name="txtObsCompM1" type="text" class="form-control" maxlength="200" placeholder="Ingresa una observación" />
+                        </div>
+                    </div>
+                </section>
+
+                <section id="MTubo" class="compatibility-method-card" style="display:none" aria-labelledby="compatibilityTubeTitle">
+                    <header class="compatibility-method-card__header">
+                        <h5 id="compatibilityTubeTitle"><i class="fa fa-flask" aria-hidden="true"></i> Prueba método tubo</h5>
+                        <p>Registra el resultado para cada fase de la prueba.</p>
+                    </header>
+                    <div class="compatibility-tube-grid">
+                        <section class="compatibility-tube-card" aria-labelledby="compatibilitySalineTitle">
+                            <h6 id="compatibilitySalineTitle">Salina</h6>
+                            <div class="compatibility-method-options">
+                                <label class="compatibility-method-choice compatibility-method-choice--safe"><input type="radio" class="rc" name="rbCompatibleM21" value="1" /><span>Compatible</span></label>
+                                <label class="compatibility-method-choice compatibility-method-choice--danger"><input type="radio" class="rc" name="rbCompatibleM21" value="2" /><span>No compatible</span></label>
+                            </div>
+                            <div class="compatibility-observation" id="divObsCompM21" style="display: none;">
+                                <label for="txtObsCompM21">Observación</label>
+                                <input id="txtObsCompM21" name="txtObsCompM21" type="text" class="form-control" maxlength="200" placeholder="Ingresa una observación" />
+                            </div>
+                        </section>
+                        <section class="compatibility-tube-card" aria-labelledby="compatibilityThermalTitle">
+                            <h6 id="compatibilityThermalTitle">Térmica</h6>
+                            <div class="compatibility-method-options">
+                                <label class="compatibility-method-choice compatibility-method-choice--safe"><input type="radio" class="rc" name="rbCompatibleM22" value="1" /><span>Compatible</span></label>
+                                <label class="compatibility-method-choice compatibility-method-choice--danger"><input type="radio" class="rc" name="rbCompatibleM22" value="2" /><span>No compatible</span></label>
+                            </div>
+                            <div class="compatibility-observation" id="divObsCompM22" style="display: none;">
+                                <label for="txtObsCompM22">Observación</label>
+                                <input id="txtObsCompM22" name="txtObsCompM22" type="text" class="form-control" maxlength="200" placeholder="Ingresa una observación" />
+                            </div>
+                        </section>
+                        <section class="compatibility-tube-card" aria-labelledby="compatibilityCoombsTitle">
+                            <h6 id="compatibilityCoombsTitle">Coombs</h6>
+                            <div class="compatibility-method-options">
+                                <label class="compatibility-method-choice compatibility-method-choice--safe"><input type="radio" class="rc" name="rbCompatibleM23" value="1" /><span>Compatible</span></label>
+                                <label class="compatibility-method-choice compatibility-method-choice--danger"><input type="radio" class="rc" name="rbCompatibleM23" value="2" /><span>No compatible</span></label>
+                            </div>
+                            <div class="compatibility-observation" id="divObsCompM23" style="display: none;">
+                                <label for="txtObsCompM23">Observación</label>
+                                <input id="txtObsCompM23" name="txtObsCompM23" type="text" class="form-control" maxlength="200" placeholder="Ingresa una observación" />
+                            </div>
+                        </section>
+                    </div>
+                </section>
+            </div>
+            <footer class="modal-footer">
+                <button type="button" id="btnCerrar" class="btn maintenance-btn maintenance-btn--clear" data-dismiss="modal"><i class="fa fa-times" aria-hidden="true"></i> Cerrar</button>
+                <button type="button" id="btnRegistrar" class="btn maintenance-btn maintenance-btn--add" data-loading-text="Procesando..."><i class="fa fa-check" aria-hidden="true"></i> Registrar prueba</button>
+            </footer>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade compatibility-modal compatibility-modal--history" id="myModalHistorico" tabindex="-1" role="dialog" data-keyboard="false" data-backdrop="static" aria-labelledby="compatibilityHistoryTitle">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <header class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+                <div class="compatibility-modal-title">
+                    <span class="compatibility-modal-title__icon compatibility-modal-title__icon--history" aria-hidden="true"><i class="fa fa-history"></i></span>
+                    <div>
+                        <h4 class="modal-title" id="compatibilityHistoryTitle">Histórico de compatibilidad</h4>
+                        <p>Revisa, imprime o elimina las pruebas registradas para el receptor.</p>
+                    </div>
+                </div>
+            </header>
+            <div class="modal-body">
+                <input type="hidden" id="hdfReceptorTempId" value="" />
+                <div id="alertBoxHistorico" class="alert faded maintenance-alert compatibility-modal-alert" role="alert">&nbsp;</div>
+                <section class="compatibility-history-section" aria-labelledby="compatibilityHistoryTableTitle">
+                    <header class="compatibility-history-section__header">
+                        <div>
+                            <h5 id="compatibilityHistoryTableTitle"><i class="fa fa-list-alt" aria-hidden="true"></i> Pruebas registradas</h5>
+                            <p>Historial de resultados de compatibilidad.</p>
+                        </div>
+                    </header>
+                    <div class="compatibility-history-table">
+                        <table id="tblPruebaComp" data-row-style="rowStyle" class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="30">#</th>
+                                    <th data-field="FechaCompatibilidadStr" data-formatter="compatibilityDateFormatter" data-halign="center" data-align="center" data-valign="middle" data-width="110">Fecha de prueba</th>
+                                    <th data-field="TipoPruebaCompatibilidadStr" data-align="left" data-halign="center" data-valign="middle" data-width="135">Tipo de prueba</th>
+                                    <th data-field="NroLote" data-formatter="compatibilityLotFormatter" data-align="left" data-halign="center" data-valign="middle" data-width="85">N.° de lote</th>
+                                    <th data-field="NombreHemocomponente" data-align="left" data-halign="center" data-valign="middle" data-width="160">Hemocomponente</th>
+                                    <th data-field="ResultadoCompatibilidad" data-formatter="compatibilityResultFormatter" data-align="center" data-halign="center" data-valign="middle" data-width="115">Resultado</th>
+                                    <th data-field="NombreReaccionAdversa" data-formatter="adverseReactionFormatter" data-align="left" data-halign="center" data-valign="middle" data-width="155">Reacción adversa</th>
+                                    <th data-width="118" data-field="NroLote" data-formatter="OpcionesPC" data-align="center" data-halign="center" data-valign="middle">Acciones</th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+                </section>
+            </div>
+            <footer class="modal-footer">
+                <button type="button" id="btnCerrarHistorico" class="btn maintenance-btn maintenance-btn--clear" data-dismiss="modal"><i class="fa fa-times" aria-hidden="true"></i> Cerrar</button>
+            </footer>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade compatibility-modal compatibility-modal--adverse" id="myModalReaccionAdversa" tabindex="-1" role="dialog" data-keyboard="false" data-backdrop="static" aria-labelledby="adverseReactionTitle">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <header class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+                <div class="compatibility-modal-title">
+                    <span class="compatibility-modal-title__icon compatibility-modal-title__icon--adverse" aria-hidden="true"><i class="fa fa-heartbeat"></i></span>
+                    <div>
+                        <h4 class="modal-title" id="adverseReactionTitle">Registrar reacción adversa</h4>
+                        <p>Registra la reacción asociada a la prueba, incluso si la unidad ya fue transfundida.</p>
+                    </div>
+                </div>
+            </header>
+            <div class="modal-body">
+                <input type="hidden" id="hdnPruebaCompatibilidadReaccionId" value="" />
+                <div id="alertBoxReaccionAdversa" class="alert faded maintenance-alert compatibility-modal-alert" role="alert">&nbsp;</div>
+                <section class="compatibility-adverse-summary" aria-label="Datos de la prueba seleccionada">
+                    <div><span>Lote</span><strong id="lblReaccionLote">—</strong></div>
+                    <div><span>Hemocomponente</span><strong id="lblReaccionHemocomponente">—</strong></div>
+                    <div><span>Resultado</span><strong id="lblReaccionResultado">—</strong></div>
+                </section>
+                <section class="compatibility-modal-section compatibility-adverse-form" aria-labelledby="adverseReactionFieldTitle">
+                    <header class="compatibility-modal-section__header">
+                        <div>
+                            <h5 id="adverseReactionFieldTitle"><i class="fa fa-medkit" aria-hidden="true"></i> Reacción adversa</h5>
+                            <p>Selecciona un tipo registrado en el catálogo institucional.</p>
+                        </div>
+                    </header>
+                    <div class="compatibility-modal-section__body">
+                        <div class="compatibility-field">
+                            <label for="ddlTipoReaccionAdversa">Tipo de reacción <span class="required">(*)</span></label>
+                            <select id="ddlTipoReaccionAdversa" class="form-control" disabled="disabled">
+                                <option value="">Cargando catálogo...</option>
+                            </select>
+                            <small class="compatibility-adverse-help">“OTROS” se registra como categoría del catálogo.</small>
+                        </div>
+                        <div class="compatibility-field compatibility-field--wide">
+                            <label for="txtObservacionReaccionAdversa">Observación</label>
+                            <textarea id="txtObservacionReaccionAdversa" class="form-control" rows="3" maxlength="1000" placeholder="Registra una observación de la reacción adversa"></textarea>
+                            <small class="compatibility-adverse-help">Opcional. Máximo 1,000 caracteres.</small>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <footer class="modal-footer">
+                <button type="button" class="btn maintenance-btn maintenance-btn--clear" data-dismiss="modal"><i class="fa fa-times" aria-hidden="true"></i> Cancelar</button>
+                <button type="button" id="btnGuardarReaccionAdversa" class="btn maintenance-btn maintenance-btn--add" data-loading-text="Guardando..."><i class="fa fa-check" aria-hidden="true"></i> Guardar reacción</button>
+            </footer>
+        </div>
+    </div>
+</div>
+
+@Html.Partial("~/Views/Shared/_TrazabilidadLoteModal.cshtml")
+
+<script>
+    var PAGE_URL = '@Url.Content("~/PruebaCompatibilidad")';
+    var PAGE_COMMON = '@Url.Content("~/Common")';
+    var PAGE_HEMO = '@Url.Content("~/BSAnalisis")';
+    var TIPO_CORRELATIVO = '@((int)TipoCorrelativo.CARGO)';
+    var $table = $('#tblRegistros');
+    var PAGESIZE = '@PAGESIZE';
+    var $tablePruebaComp = $('#tblPruebaComp');
+    var compatibilitySearchTimeout;
+    var compatibilityTraceRows = {};
+    var compatibilityTraceSequence = 0;
+    var compatibilityReactionRows = {};
+    var compatibilityReactionSequence = 0;
+    var compatibilityReturnToHistory = false;
+    var compatibilityReactionSuccessMessage = "";
+    $(document).ready(function () {
+
+        function ActualizarListadoCompatibilidad() {
+            $table.bootstrapTable('refresh', { pageNumber: 1 });
+        }
+
+        $("#btnConsultar").click(function () {
+            ActualizarListadoCompatibilidad();
+        });
+        $("#btnLimpiar").click(function () {
+            $("#txtFiltro").val("");
+            $("#hdfId").val("");
+            $("#txtFiltro").removeData("selectedText");
+            ActualizarListadoCompatibilidad();
+        });
+
+        $("#txtFiltro").on("input", function () {
+            var $input = $(this);
+            if ($input.val() !== ($input.data("selectedText") || "")) {
+                $("#hdfId").val("");
+            }
+
+            clearTimeout(compatibilitySearchTimeout);
+            compatibilitySearchTimeout = setTimeout(ActualizarListadoCompatibilidad, 300);
+        }).on("keydown", function (event) {
+            if (event.which === 13) {
+                event.preventDefault();
+                clearTimeout(compatibilitySearchTimeout);
+                ActualizarListadoCompatibilidad();
+            }
+        });
+
+        $(".compatibility-list-form").on("submit", function (event) {
+            event.preventDefault();
+            $("#btnConsultar").trigger("click");
+        });
+
+        ListarRegistros();
+        BuscarReceptor();
+        CargarAnios();
+
+        $("#ddlTipoPrueba").change(Limpiar);
+        $("#btnRegistrar").click(Registrar);
+        $('input:radio').click(function () {
+            hideAlert("alertBox");
+        });
+
+        $("input[name=rbCompatibleM21]:radio").click(function () {
+            if ($('input:radio[name=rbCompatibleM21]:checked').val() == "1") {
+                $('#divObsCompM21').show();
+                ////$("input[name=rbCompatibleM22]:radio").attr("checked", false);
+                ////$("input[name=rbCompatibleM23]:radio").attr("checked", false);
+                //$("input[name=rbCompatibleM22]:radio").attr("disabled", false);
+                //$("input[name=rbCompatibleM23]:radio").attr("disabled", false);
+            }
+            else {
+                $('#txtObsCompM21').val('');
+                $('#divObsCompM21').hide();
+
+                ////$("input[name=rbCompatibleM22]:radio").attr("checked", false);
+                ////$("input[name=rbCompatibleM23]:radio").attr("checked", false);
+                //$("input[name=rbCompatibleM22]:radio").attr("disabled", true);
+                //$("input[name=rbCompatibleM23]:radio").attr("disabled", true);
+                ////$("#divObsCompM22").css("display", "none");
+                ////$("#divObsCompM23").css("display", "none");
+            }
+        });
+
+        $("input[name=rbCompatibleM22]:radio").click(function () {
+            if ($('input:radio[name=rbCompatibleM22]:checked').val() == "1") {
+                $('#divObsCompM22').show();
+                ////$("input[name=rbCompatibleM21]:radio").attr("checked", false);
+                ////$("input[name=rbCompatibleM23]:radio").attr("checked", false);
+                //$("input[name=rbCompatibleM21]:radio").attr("disabled", false);
+                //$("input[name=rbCompatibleM23]:radio").attr("disabled", false);
+            }
+            else {
+                $('#txtObsCompM22').val('');
+                $('#divObsCompM22').hide();
+
+                ////$("input[name=rbCompatibleM21]:radio").attr("checked", false);
+                ////$("input[name=rbCompatibleM23]:radio").attr("checked", false);
+                //$("input[name=rbCompatibleM21]:radio").attr("disabled", true);
+                //$("input[name=rbCompatibleM23]:radio").attr("disabled", true);
+                ////$("#divObsCompM21").css("display", "none");
+                ////$("#divObsCompM23").css("display", "none");
+
+            }
+        });
+
+        $("input[name=rbCompatibleM23]:radio").click(function () {
+            if ($('input:radio[name=rbCompatibleM23]:checked').val() == "1") {
+                $('#divObsCompM23').show();
+                ////$("input[name=rbCompatibleM21]:radio").attr("checked", false);
+                ////$("input[name=rbCompatibleM22]:radio").attr("checked", false);
+                //$("input[name=rbCompatibleM21]:radio").attr("disabled", false);
+                //$("input[name=rbCompatibleM22]:radio").attr("disabled", false);
+            }
+            else {
+                $('#txtObsCompM23').val('');
+                $('#divObsCompM23').hide();
+
+                ////$("input[name=rbCompatibleM21]:radio").attr("checked", false);
+                ////$("input[name=rbCompatibleM22]:radio").attr("checked", false);
+                //$("input[name=rbCompatibleM21]:radio").attr("disabled", true);
+                //$("input[name=rbCompatibleM22]:radio").attr("disabled", true);
+                ////$("#divObsCompM21").css("display", "none");
+                ////$("#divObsCompM22").css("display", "none");
+            }
+        });
+
+        $("input[name=rbCompatibleM1]:radio").click(function () {
+            if ($('input:radio[name=rbCompatibleM1]:checked').val() == "1") {
+                $('#divObsCompM1').show();
+            }
+            else {
+                $('#txtObsCompM1').val('');
+                $('#divObsCompM1').hide();
+            }
+        });
+
+        $("#txtNroBolsa").blur(BuscarNumeroBolsa);
+
+        $(document).on('click.compatibilityTrace', '.compatibility-trace-lot', function () {
+            openCompatibilityTrace(compatibilityTraceRows[$(this).attr('data-compatibility-key')]);
+        });
+
+        $(document).on('click.compatibilityReaction', '.compatibility-adverse-reaction', function () {
+            AbrirRegistroReaccionAdversa(compatibilityReactionRows[$(this).attr('data-reaction-key')]);
+        });
+
+        $("#btnGuardarReaccionAdversa").click(GuardarReaccionAdversa);
+        $("#myModalReaccionAdversa").on("hidden.bs.modal", function () {
+            if (!compatibilityReturnToHistory) {
+                return;
+            }
+
+            compatibilityReturnToHistory = false;
+            $("#myModalHistorico").one("shown.bs.modal", function () {
+                if (compatibilityReactionSuccessMessage) {
+                    MostrarAlerta("alertBoxHistorico", "alert-success", compatibilityReactionSuccessMessage);
+                    compatibilityReactionSuccessMessage = "";
+                }
+            }).modal("show");
+        });
+
+        $("#ddlAnio").change(function () {
+            BuscarNumeroBolsa();
+        });
+
+    });
+
+    $(document).on('keyup', "input[type=text]", function () {
+        $(this).val(function (_, val) {
+            return val.toUpperCase();
+        });
+    });
+
+    function BuscarNumeroBolsa() {
+        var param = { anio: $("#ddlAnio").val() == "" ? null : $("#ddlAnio").val(), numeroBolsa: $("#txtNroBolsa").val() };
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/FiltrarNumeroBolsa",
+            data: JSON.stringify(param),
+            dataType: "json",
+            success: function (dataObject, textStatus) {
+                var combo = $("#ddlHemocomponente");
+                combo.html('');
+                combo.append($("<option />").val("").text('@SELECCIONE'));
+                $("#hdnBSAnalisisId").val('');
+                $("#txtCodigoPostulante").val('');
+                $("#txtGrupo").val('');
+                $("#txtFactor").val('');
+                $("#txtResponsable").val('');
+                $("#hdnResponsableId").val('');
+                if (textStatus == "success") {
+                    var data = dataObject.evaluacion;
+                    if (data != null) {
+                        $("#hdnBSAnalisisId").val(data.BSAnalisisId);
+                        $("#txtCodigoPostulante").val(data.Postulante.CodigoPostulante);
+                        $("#txtGrupo").val(data.Postulante.Grupo.Nombre);
+                        $("#txtFactor").val(data.Postulante.Factor.Nombre);
+                        var usuario = dataObject.usuario;
+                        if (usuario != null) {
+                            $("#txtResponsable").val(usuario.NombreCompleto);
+                            $("#hdnResponsableId").val(usuario.UsuarioId);
+                        }
+                    }
+                }
+
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            },
+            complete: function (data) {
+                ListarHemoAlmacen();
+            }
+        });
+    }
+
+    function ListarHemoAlmacen() {
+        var combo = $("#ddlHemocomponente");
+
+        var param = { anio: $("#ddlAnio").val() == "" ? null : $("#ddlAnio").val(), nroBolsa: $("#txtNroBolsa").val() };
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_HEMO + "/ObetnerHemoAlmacenados",
+            dataType: "json",
+            data: JSON.stringify(param),
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        combo.html('');
+                        //combo.append($("<option />").val("").text('@SELECCIONE'));
+                        $.each(data, function () {
+                            combo.append($("<option />").val(this.HemocomponenteId).text(this.NombreHemocomponente));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+
+    function ValidarLoteApto() {
+        var bsId = $("#hdnBSAnalisisId").val();
+        var result = null;
+
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL + "/ValidarLoteAptoDonante",
+            dataType: "json",
+            async: false,
+            data: JSON.stringify({ bsId: bsId }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    result = dataObject;
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+            },
+            complete: function (data) {
+            }
+        });
+        return result;
+    }
+
+    function Opciones(value, row, index) {
+
+        var registro = '';
+        var reaccion = compatibilityAdverseReactionAction(row);
+
+        registro = String.Format("<a href='javascript:VerRegistros({0});' class='clinical-row-action clinical-row-action--download' title='Ver historial de compatibilidad' aria-label='Ver historial de compatibilidad'><i class='fa fa-list-alt' aria-hidden='true'></i></a>", row.ReceptorId);
+
+        return "<div class='clinical-row-actions'>" + registro + reaccion + "</div>";
+    }
+
+    function VerRegistros(id) {
+
+        $("#myModalHistorico").modal();
+        hideAlert("alertBoxHistorico");
+
+        $("#hdfReceptorTempId").val(id);
+        var params = {
+            id: id,
+        };
+
+        $tablePruebaComp.bootstrapTable('refresh');
+
+        $tablePruebaComp.bootstrapTable({
+            url: PAGE_URL + "/ListarPruebasCompatibilidad",
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            sortName: 'FechaMovimiento',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    id: $("#hdfReceptorTempId").val(),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                return res;
+            }
+        });
+
+    }
+
+    function MostrarMetodo() {
+        var tipoCompatibilidad = $("#ddlTipoPrueba").val();
+        if (tipoCompatibilidad == '@((int)TipoCompatibilidad.MetodoLISS)') {
+            $("#MLiss").css("display", "block");
+            $("#MTubo").css("display", "none");
+        } else if (tipoCompatibilidad == '@((int)TipoCompatibilidad.MetodoTubo)') {
+            $("#MLiss").css("display", "none");
+            $("#MTubo").css("display", "block");
+        } else if (tipoCompatibilidad == '@((int)TipoCompatibilidad.MetodoSinPrueba)') {
+            $("#MLiss").css("display", "none");
+            $("#MTubo").css("display", "none");
+        } else {
+            $("#MLiss").css("display", "none");
+            $("#MTubo").css("display", "none");
+        }
+
+    }
+    function ListarRegistros() {
+
+        $table.bootstrapTable({
+            url: PAGE_URL + "/ListarUltimasPruebasCompatibilidad",
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            pageList: [10, 25, 50, 100],
+            queryParams: function (p) {
+                var receptorSeleccionado = $("#hdfId").val();
+                var textoBusqueda = $.trim($("#txtFiltro").val());
+                return {
+                    receptorId: receptorSeleccionado == "" ? null : Number(receptorSeleccionado),
+                    busquedaGeneral: receptorSeleccionado == "" && textoBusqueda !== "" ? textoBusqueda : null,
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                var total = res && typeof res.total !== "undefined" ? res.total : 0;
+                $("#compatibilityResultCount").text(total + (total === 1 ? " registro" : " registros"));
+                return res;
+            }
+        });
+
+    }
+
+    function compatibilityEscape(value) {
+        return $("<div />").text(value == null ? "" : value).html();
+    }
+
+    function compatibilityDateFormatter(value) {
+        var texto = value == null || $.trim(value.toString()) === "" ? "—" : compatibilityEscape(value);
+        return "<span class='clinical-date'>" + texto + "</span>";
+    }
+
+    function compatibilityResultFormatter(value) {
+        var texto = value == null || $.trim(value.toString()) === "" ? "Pendiente" : $.trim(value.toString());
+        var resultado = texto.toLowerCase();
+        var clase = "clinical-badge--neutral";
+
+        if (resultado.indexOf("incompatible") >= 0 || resultado.indexOf("no compatible") >= 0) {
+            clase = "clinical-badge--danger";
+        } else if (resultado.indexOf("compatible") >= 0) {
+            clase = "clinical-badge--success";
+        } else if (resultado.indexOf("sin prueba") >= 0 || resultado.indexOf("pendiente") >= 0) {
+            clase = "clinical-badge--warning";
+        }
+
+        return "<span class='clinical-badge " + clase + "'>" + compatibilityEscape(texto) + "</span>";
+    }
+
+    function adverseReactionFormatter(value, row) {
+        if (!row || !row.TipoReaccionAdversaId) {
+            return "<span class='compatibility-adverse-empty'>—</span>";
+        }
+
+        var texto = value == null || $.trim(value.toString()) === "" ? "—" : $.trim(value.toString());
+        return "<span class='clinical-badge compatibility-adverse-badge clinical-badge--danger'>" + compatibilityEscape(texto) + "</span>";
+    }
+
+    function recentCompatibilityReceptorFormatter(value, row) {
+        var nombre = value == null || $.trim(value.toString()) === "" ? "Receptor no registrado" : value;
+        var detalles = [];
+
+        if (row.DocumentoReceptor) {
+            detalles.push("Doc. " + compatibilityEscape(row.DocumentoReceptor));
+        }
+        if (row.HistoriaClinicaReceptor) {
+            detalles.push("H.C. " + compatibilityEscape(row.HistoriaClinicaReceptor));
+        }
+
+        return "<div class='compatibility-recent-receptor'><strong>" + compatibilityEscape(nombre) + "</strong>" +
+            (detalles.length ? "<small>" + detalles.join(" · ") + "</small>" : "") +
+            "</div>";
+    }
+
+    function recentCompatibilityUnidadFormatter(value, row) {
+        var bolsa = row.NroBolsa ? compatibilityEscape(row.NroBolsa) : "No registrada";
+        var lote = row.NroLote ? compatibilityEscape(row.NroLote) : "No registrado";
+        var lotMarkup = compatibilityLotAction(row, lote);
+
+        return "<div class='compatibility-recent-unit'><strong>Bolsa: " + bolsa + "</strong><small>Lote: " + lotMarkup + "</small></div>";
+    }
+
+    function compatibilityLotFormatter(value, row) {
+        return compatibilityLotAction(row, value ? compatibilityEscape(value) : "No registrado");
+    }
+
+    function compatibilityLotAction(row, displayLot) {
+        var documentNumber = row && row.DocumentoPostulante ? row.DocumentoPostulante : "";
+        var lot = row && row.NroLote ? row.NroLote : "";
+        if (!documentNumber || !lot) {
+            return "<span class='trace-lot-value'>" + displayLot + "</span>";
+        }
+        var key = 'compatibility-trace-' + (++compatibilityTraceSequence);
+        compatibilityTraceRows[key] = row;
+        return "<button type='button' class='compatibility-trace-lot trace-lot-button' data-compatibility-key='" + key + "' title='Ver trazabilidad integral del lote'>" + displayLot + "</button>";
+    }
+
+    function compatibilityTraceAction(row) {
+        var documentNumber = row && row.DocumentoPostulante ? row.DocumentoPostulante : "";
+        var lot = row && row.NroLote ? row.NroLote : "";
+        if (!documentNumber || !lot) {
+            return "";
+        }
+        var key = 'compatibility-trace-' + (++compatibilityTraceSequence);
+        compatibilityTraceRows[key] = row;
+        return "<button type='button' class='clinical-row-action clinical-row-action--view compatibility-trace-lot' data-compatibility-key='" + key + "' title='Ver detalle de la prueba y del lote' aria-label='Ver detalle de la prueba y del lote'><i class='fa fa-search' aria-hidden='true'></i></button>";
+    }
+
+    function openCompatibilityTrace(row) {
+        if (!row || !window.TrazabilidadLoteModal) {
+            return;
+        }
+        window.TrazabilidadLoteModal.open({
+            documento: row.DocumentoPostulante,
+            lote: row.NroLote,
+            compatibilidad: row
+        });
+    }
+
+    function recentCompatibilityResponsableFormatter(value) {
+        var responsable = value == null || $.trim(value.toString()) === "" ? "No registrado" : value;
+        return "<span class='compatibility-recent-responsable'>" + compatibilityEscape(responsable) + "</span>";
+    }
+
+    function OpcionesPC(value, row, index) {
+        var detail = compatibilityTraceAction(row);
+        var print = "";
+        var eliminar = '';
+        var reaccion = compatibilityAdverseReactionAction(row);
+
+        eliminar = String.Format("<a href='javascript:EliminarRegistro({0});' class='clinical-row-action clinical-row-action--delete' title='Eliminar prueba' aria-label='Eliminar prueba'><i class='fa fa-trash-o' aria-hidden='true'></i></a>", row.PruebaCompatibilidadId);
+
+        if (row.ResultadoCompatibilidad == "COMPATIBLE" || row.ResultadoCompatibilidad == "INCOMPATIBLE" || row.ResultadoCompatibilidad == "SIN PRUEBA") {
+            print = String.Format("<a href=\"javascript:ModalPrint('{0}','{1}','{2}','{3}','{4}','{5}','{6}','{7}','{8}','{9}','" + row.ResultadoCompatibilidad + "');\" class='clinical-row-action clinical-row-action--print' title='Imprimir código' aria-label='Imprimir código'><i class='fa fa-print' aria-hidden='true'></i></a>", row.NroBolsa, row.NroLote, row.GrupoPost + " " + row.FactorPost, row.NombreReceptorEtiqueta, row.GrupoRecep + " " + row.FactorRecep, row.NroBolsaHemo, row.SiglaHemocomponente, row.Volumen, row.NombreAbreviadoResp, row.FechaCompatibilidadStr, "Imprimir Código");
+        }
+        return "<div class='clinical-row-actions'>" + detail + reaccion + print + eliminar + "</div>";
+    }
+
+    function compatibilityAdverseReactionAction(row) {
+        if (!row || !row.PruebaCompatibilidadId) {
+            return "";
+        }
+
+        var key = 'compatibility-reaction-' + (++compatibilityReactionSequence);
+        compatibilityReactionRows[key] = row;
+        var title = row.TipoReaccionAdversaId ? "Actualizar reacción adversa" : "Registrar reacción adversa";
+        return "<button type='button' class='clinical-row-action clinical-row-action--warning compatibility-adverse-reaction' data-reaction-key='" + key + "' title='" + title + "' aria-label='" + title + "'><i class='fa fa-heartbeat' aria-hidden='true'></i></button>";
+    }
+
+    function AbrirRegistroReaccionAdversa(row) {
+        if (!row || !row.PruebaCompatibilidadId) {
+            return;
+        }
+
+        var historialAbierto = $("#myModalHistorico").hasClass("in");
+        compatibilityReturnToHistory = historialAbierto;
+        compatibilityReactionSuccessMessage = "";
+        $("#hdnPruebaCompatibilidadReaccionId").val(row.PruebaCompatibilidadId);
+        $("#lblReaccionLote").text(row.NroLote || "No registrado");
+        $("#lblReaccionHemocomponente").text(row.NombreHemocomponente || "No registrado");
+        $("#lblReaccionResultado").text(row.ResultadoCompatibilidad || "No registrado");
+        $("#txtObservacionReaccionAdversa").val(row.ObservacionReaccionAdversa || "");
+        hideAlert("alertBoxReaccionAdversa");
+
+        if (!historialAbierto) {
+            $("#myModalReaccionAdversa").modal("show");
+            CargarTiposReaccionAdversa(row.TipoReaccionAdversaId);
+            return;
+        }
+
+        $("#myModalHistorico").one("hidden.bs.modal", function () {
+            $("#myModalReaccionAdversa").modal("show");
+            CargarTiposReaccionAdversa(row.TipoReaccionAdversaId);
+        }).modal("hide");
+    }
+
+    function CargarTiposReaccionAdversa(tipoSeleccionado) {
+        var combo = $("#ddlTipoReaccionAdversa");
+        combo.prop("disabled", true).html("<option value=''>Cargando catálogo...</option>");
+
+        $.ajax({
+            type: 'GET',
+            url: PAGE_URL + "/ListarTiposReaccionAdversa",
+            dataType: "json",
+            success: function (dataObject) {
+                combo.empty().append($("<option />").val("").text('@SELECCIONE'));
+                $.each(dataObject || [], function () {
+                    combo.append($("<option />").val(this.TipoReaccionAdversaId).text(this.Nombre));
+                });
+                combo.val(tipoSeleccionado ? String(tipoSeleccionado) : "");
+                combo.prop("disabled", false);
+            },
+            error: function () {
+                combo.html("<option value=''>No se pudo cargar el catálogo</option>");
+                MostrarAlertaSinFade("alertBoxReaccionAdversa", "alert-danger", "No se pudo cargar el catálogo de reacciones adversas. Inténtalo nuevamente.");
+            }
+        });
+    }
+
+    function GuardarReaccionAdversa() {
+        hideAlert("alertBoxReaccionAdversa");
+        var pruebaCompatibilidadId = Number($("#hdnPruebaCompatibilidadReaccionId").val());
+        var tipoReaccionAdversaId = Number($("#ddlTipoReaccionAdversa").val());
+
+        if (!pruebaCompatibilidadId || !tipoReaccionAdversaId) {
+            MostrarAlerta("alertBoxReaccionAdversa", "alert-error", "Seleccione la reacción adversa para continuar.");
+            return;
+        }
+
+        var boton = $("#btnGuardarReaccionAdversa");
+        boton.button("loading");
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/RegistrarReaccionAdversa",
+            dataType: "json",
+            data: JSON.stringify({
+                pruebaCompatibilidadId: pruebaCompatibilidadId,
+                tipoReaccionAdversaId: tipoReaccionAdversaId,
+                observacionReaccionAdversa: $.trim($("#txtObservacionReaccionAdversa").val()) || null
+            }),
+            success: function (dataObject) {
+                if (!dataObject || !dataObject.success) {
+                    MostrarAlerta("alertBoxReaccionAdversa", "alert-error", dataObject && dataObject.mensaje ? dataObject.mensaje : "No se pudo registrar la reacción adversa.");
+                    return;
+                }
+
+                compatibilityReactionSuccessMessage = dataObject.mensaje || "La reacción adversa fue registrada correctamente.";
+                $tablePruebaComp.bootstrapTable('refresh');
+                $table.bootstrapTable('refresh', { pageNumber: 1 });
+                $("#myModalReaccionAdversa").modal("hide");
+            },
+            error: function (xhr) {
+                var mensaje = "No se pudo registrar la reacción adversa.";
+                if (xhr && xhr.responseJSON && xhr.responseJSON.Message) {
+                    mensaje = xhr.responseJSON.Message;
+                }
+                MostrarAlertaSinFade("alertBoxReaccionAdversa", "alert-danger", mensaje);
+            },
+            complete: function () {
+                boton.button("reset");
+            }
+        });
+    }
+
+    function ModalPrint(NroBolsa, NroLote, GrupoPost, NombreCompletoRecep, GrupoRecep, NroBolsaHemo, SiglaHemocomponente, Volumen, NombreAbreviadoResp, FechaCompatibilidadStr, ResultadoCompatibilidad) {
+
+        var data = { numeroBolsa: NroBolsa, numeroBolsaHemo: NroBolsaHemo, FechaCompatibilidad: ResultadoCompatibilidad };
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL + "/ObtenerBarcodeCompatibilidadHemo",
+            dataType: "json",
+            async: false,
+            data: JSON.stringify(data),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var src = "data:image/png;base64," + dataObject.img;
+
+                    var body = "<div style='  padding: 0 0rem;margin: 0rem;border: 0px solid #ccc;text-align: left;width:100%'>";
+                    body = body + "<table border='0' style='width:100%'>";
+                    body = body + "<tr><td style='text-align:left;width:70%;font-size:12px' >" + NombreCompletoRecep + " " + GrupoRecep + "</td><td style='text-align:right;width:30%;font-size:12px' >LT " + NroLote + "   " + GrupoPost + "</td></tr>";
+                    body = body + "<tr><td colspan='2' style='text-align:center;width:100%' ><img border='0' src='" + src + "' /></td></tr>";
+                    body = body + "<tr><td colspan='2' style='text-align:center;width:100%;font-size:12px' >" + SiglaHemocomponente + "&nbsp;&nbsp;&nbsp;&nbsp;" + Volumen + "&nbsp;&nbsp;&nbsp;&nbsp;Resp " + NombreAbreviadoResp + "&nbsp;&nbsp;&nbsp;&nbsp;" + FechaCompatibilidadStr + "</td></tr>";
+                    body = body + "</table></div> ";
+
+
+                    var imagen = "<html><head><script>function step1(){\n" +
+                    "setTimeout('step2()', 10);}\n" +
+                    "function step2(){window.print();window.close()}\n" +
+                    "</scri" + "pt></head><body onload='step1()'>\n" +
+                    body + "</body></html>";
+
+                    Pagelink = "about:blank";
+                    var pwa = window.open(Pagelink, "_new");
+                    pwa.document.open();
+                    pwa.document.write(imagen);
+                    pwa.document.close();
+
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+            }
+        });
+    }
+
+    function EliminarRegistro(id) {
+        bootbox.setLocale("es");
+        bootbox.confirm("¿Estás seguro que deseas <strong>eliminar</strong> el registro seleccionado?", function (result) {
+            if (result) {
+                var params = {
+                    id: id
+                };
+                $.ajax({
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    url: PAGE_URL + "/EliminarPruebaCompatibilidad",
+                    dataType: "json",
+                    data: JSON.stringify(params),
+                    success: function (dataObject, textStatus) {
+                        if (textStatus == "success") {
+                            var result = dataObject;
+                            if (result) {
+                                MostrarAlerta("alertBoxHistorico", "alert-success", String.Format("Se eliminó con éxito el registro."));
+                                $tablePruebaComp.bootstrapTable('refresh');
+                                $table.bootstrapTable('refresh', { pageNumber: 1 });
+                            } else {
+                                MostrarAlerta("alertBoxHistorico", "alert-danger", String.Format("<strong>Error!</strong> No se pudo eliminar el registro seleccionado."));
+                            }
+                        }
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                        var error = JSON.parse(xhr.responseText);
+                        MostrarAlertaSinFade("alertBoxHistorico", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+                    },
+                    complete: function (data) {
+                    }
+                });
+            }
+        });
+    }
+
+    function linkFormatter(value, row, index) {
+        var documento = compatibilityEscape(row.DocumentoReceptor || row.NroDocumento || "Sin documento");
+        return String.Format("<a href='javascript:ShowModal({0});' class='editable editable-click compatibility-document-link' title='Registrar prueba de compatibilidad'>{1}</a>", row.ReceptorId, documento);
+    }
+    function ShowModal(ReceptorId) {
+        $("#ddlTipoPrueba").val("");
+        Limpiar();
+        $("#hdnReceptorId").val(ReceptorId);
+        $("#myModal").modal();
+    }
+
+    function Limpiar() {
+        hideAlert("alertBox");
+        $("#txtNroBolsa").val("");
+        $("#hdnBSAnalisisId").val('');
+        $("#txtCodigoPostulante").val("");
+        $("#txtGrupo").val("");
+        $("#txtFactor").val("");
+        $("#txtResponsable").val("");
+        $("#hdnResponsableId").val("");
+        $("#txtObsCompM21").val("");
+        $("#txtObsCompM22").val("");
+        $("#txtObsCompM23").val("");
+        $("#txtObsCompM1").val("");
+        $("#divObsCompM21").css("display", "none");
+        $("#divObsCompM22").css("display", "none");
+        $("#divObsCompM23").css("display", "none");
+        $("#divObsCompM1").css("display", "none");
+        var combo = $("#ddlHemocomponente");
+        combo.html('');
+        combo.append($("<option />").val("").text('@SELECCIONE'));
+        $(".rc").attr("checked", false);
+        MostrarMetodo();
+    }
+
+    function Registrar() {
+        bootbox.setLocale("es");
+        hideAlert("alertBox");
+        var tipoCompatibilidad = $("#ddlTipoPrueba").val();
+        var param = {};
+
+        var result = ValidarLoteApto();
+
+        if (result != null) {
+            if (result.Resultado == 0) {
+
+                MostrarAlerta("alertBox", "alert-error", result.Mensaje);
+
+                return;
+            }
+        }
+
+
+        if (tipoCompatibilidad == '@((int)TipoCompatibilidad.MetodoLISS)') {
+
+            if ($("#hdnBSAnalisisId").val() == "" || $(':radio[name="rbCompatibleM1"]:checked').length == 0) {
+                MostrarAlerta("alertBox", "alert-error", "Ingrese la Bolsa y complete las opciones del Metodo LISS.");
+            } else if ($("#ddlHemocomponente").val() == "") {
+                MostrarAlerta("alertBox", "alert-error", "Seleccione el Hemocomponente.");
+            }
+            else {
+                var NoCompatibleM1 = $('input:radio[name=rbCompatibleM1]:checked').val();
+                if (NoCompatibleM1 == "2") {
+                    bootbox.confirm("¿Estás seguro de registrar el hemocomponente <strong>incompatible</strong>?", function (result) {
+                        if (result) {
+                            param = {
+                                ReceptorId: $("#hdnReceptorId").val(),
+                                ResponsableId: $("#hdnResponsableId").val(),
+                                BSAnalisisId: $("#hdnBSAnalisisId").val(),
+                                HemocomponenteId: $("#ddlHemocomponente").val() == "" ? null : $("#ddlHemocomponente").val(),
+                                TarjetaLiss: $('input:radio[name=rbCompatibleM1]:checked').val() == "1" ? true : false,
+                                ComTarjetaLiss: $("#txtObsCompM1").val(),
+                                TipoPruebaCompatibilidadId: '@((int)TipoCompatibilidad.MetodoLISS)'
+                            }
+                            RegistrarCompatibilidad(param);
+                        }
+                    });
+                }
+                else {
+                    param = {
+                        ReceptorId: $("#hdnReceptorId").val(),
+                        ResponsableId: $("#hdnResponsableId").val(),
+                        BSAnalisisId: $("#hdnBSAnalisisId").val(),
+                        HemocomponenteId: $("#ddlHemocomponente").val() == "" ? null : $("#ddlHemocomponente").val(),
+                        TarjetaLiss: $('input:radio[name=rbCompatibleM1]:checked').val() == "1" ? true : false,
+                        ComTarjetaLiss: $("#txtObsCompM1").val(),
+                        TipoPruebaCompatibilidadId: '@((int)TipoCompatibilidad.MetodoLISS)'
+                    }
+                    RegistrarCompatibilidad(param);
+                }
+            }
+        } else if (tipoCompatibilidad == '@((int)TipoCompatibilidad.MetodoTubo)') {
+            var NoCompatible21 = $('input:radio[name=rbCompatibleM21]:checked').val();
+            var NoCompatible22 = $('input:radio[name=rbCompatibleM22]:checked').val();
+            var NoCompatible23 = $('input:radio[name=rbCompatibleM23]:checked').val();
+            var NoCompatible = (NoCompatible21 == "2" || NoCompatible22 == "2" || NoCompatible23 == "2") ? "2" : null;
+            var marcados = $(':radio[name="rbCompatibleM21"]:checked').length + $(':radio[name="rbCompatibleM22"]:checked').length + $(':radio[name="rbCompatibleM23"]:checked').length;
+
+            if (NoCompatible == null) {
+                if ($("#hdnBSAnalisisId").val() == "" || marcados < 1) {
+                    MostrarAlerta("alertBox", "alert-error", "Ingrese la Bolsa y complete las opciones del Metodo Tubo.");
+                } else if ($("#ddlHemocomponente").val() == "") {
+                    MostrarAlerta("alertBox", "alert-error", "Seleccione el Hemocomponente.");
+                }
+                else {
+                    param = {
+                        ReceptorId: $("#hdnReceptorId").val(),
+                        ResponsableId: $("#hdnResponsableId").val(),
+                        BSAnalisisId: $("#hdnBSAnalisisId").val(),
+                        HemocomponenteId: $("#ddlHemocomponente").val() == "" ? null : $("#ddlHemocomponente").val(),
+                        Salina: $('input:radio[name=rbCompatibleM21]:checked').val() == "1" ? true : false,
+                        Termica: $('input:radio[name=rbCompatibleM22]:checked').val() == "1" ? true : false,
+                        Coombs: $('input:radio[name=rbCompatibleM23]:checked').val() == "1" ? true : false,
+                        ComSalina: $("#txtObsCompM21").val() == "" ? null : $("#txtObsCompM21").val(),
+                        ComTermica: $("#txtObsCompM22").val() == "" ? null : $("#txtObsCompM22").val(),
+                        ComCoombs: $("#txtObsCompM23").val() == "" ? null : $("#txtObsCompM31").val(),
+                        TipoPruebaCompatibilidadId: '@((int)TipoCompatibilidad.MetodoTubo)'
+                    }
+                    RegistrarCompatibilidad(param);
+                }
+            } else {
+                if ($("#hdnBSAnalisisId").val() == "") {
+                    MostrarAlerta("alertBox", "alert-error", "Ingrese la Bolsa.");
+                } else if ($("#ddlHemocomponente").val() == "") {
+                    MostrarAlerta("alertBox", "alert-error", "Seleccione el Hemocomponente.");
+                }
+                else {
+                    bootbox.confirm("¿Estás seguro de registrar el hemocomponente <strong>incompatible</strong>?", function (result) {
+                        if (result) {
+                            param = {
+                                ReceptorId: $("#hdnReceptorId").val(),
+                                ResponsableId: $("#hdnResponsableId").val(),
+                                BSAnalisisId: $("#hdnBSAnalisisId").val(),
+                                HemocomponenteId: $("#ddlHemocomponente").val() == "" ? null : $("#ddlHemocomponente").val(),
+                                Salina: false,
+                                Termica: false,
+                                Coombs: false,
+                                ComSalina: $("#txtObsCompM21").val() == "" ? null : $("#txtObsCompM21").val(),
+                                ComTermica: $("#txtObsCompM22").val() == "" ? null : $("#txtObsCompM22").val(),
+                                ComCoombs: $("#txtObsCompM23").val() == "" ? null : $("#txtObsCompM31").val(),
+                                TipoPruebaCompatibilidadId: '@((int)TipoCompatibilidad.MetodoTubo)'
+                            }
+                            RegistrarCompatibilidad(param);
+                        }
+                    });
+                }
+            }
+        } else if (tipoCompatibilidad == '@((int)TipoCompatibilidad.MetodoSinPrueba)') {
+            if ($("#hdnBSAnalisisId").val() == "") {
+                MostrarAlerta("alertBox", "alert-error", "Ingrese la Bolsa.");
+            } else if ($("#ddlHemocomponente").val() == "") {
+                MostrarAlerta("alertBox", "alert-error", "Seleccione el Hemocomponente.");
+            }
+            else {
+                bootbox.confirm("¿Estás seguro de registrar el hemocomponente <strong>sin prueba</strong>?", function (result) {
+                    if (result) {
+                        param = {
+                            ReceptorId: $("#hdnReceptorId").val(),
+                            ResponsableId: $("#hdnResponsableId").val(),
+                            BSAnalisisId: $("#hdnBSAnalisisId").val(),
+                            HemocomponenteId: $("#ddlHemocomponente").val() == "" ? null : $("#ddlHemocomponente").val(),
+                            TipoPruebaCompatibilidadId: '@((int)TipoCompatibilidad.MetodoSinPrueba)'
+                        }
+                        RegistrarCompatibilidad(param);
+                    }
+                });
+            }
+        }
+        else {
+            MostrarAlerta("alertBox", "alert-error", "Seleccione el Tipo de Compatibilidad.");
+        }
+    }
+
+    function BuscarReceptor() {
+        $("#txtFiltro").autocomplete({
+            source: function (request, response) {
+                $.ajax({
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    url: PAGE_COMMON + '/FiltrarReceptor',
+                    dataType: "json",
+                    data: JSON.stringify({
+                        "query": request.term
+                    }),
+                    success: function (data) {
+                        response($.map(data, function (item) {
+                            return item
+                        }))
+                    }
+                });
+            },
+            delay: 250,
+            minLength: 2,
+            open: function () {
+
+            },
+            close: function () {
+
+
+            },
+            select: function (event, ui) {
+                var textoSeleccionado = ui.item.CodigoInterno + ' / ' + ui.item.NombreCompleto;
+                $(this).val(textoSeleccionado).data("selectedText", textoSeleccionado);
+                $("#hdfId").val(ui.item.ReceptorId);
+                clearTimeout(compatibilitySearchTimeout);
+                $table.bootstrapTable('refresh', { pageNumber: 1 });
+                return false;
+            }
+        }).data("ui-autocomplete")._renderItem = function (ul, item) {
+            var referencia = item.NroDocumento || item.NroHistoriaClinica || item.CodigoReceptor || "Sin documento";
+            return $("<li>")
+                .append("<a><b>" + referencia + "</b> · " + item.NombreCompleto + "</a>")
+                .appendTo(ul);
+        };
+    }
+
+    function RegistrarCompatibilidad(param) {
+        var $btn1 = $("#btnRegistrar");
+        $btn1.button('loading');
+        var $btn2 = $("#btnCerrar");
+        $btn2.button('loading');
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/RegistrarCompatibilidad",
+            data: JSON.stringify(param),
+            dataType: "json",
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    $("#myModal").modal("toggle");
+                    $table.bootstrapTable('refresh', { pageNumber: 1 });
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            },
+            complete: function (data) {
+                $btn1.button('reset');
+                $btn2.button('reset');
+            }
+        });
+
+    }
+
+    function CargarAnios() {
+        var comboAnio = $("#ddlAnio");
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarAnios",
+            dataType: "json",
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        comboAnio.html('');
+                        //comboAnio.append($("<option />").val("").text('@TODOS'));
+                        $.each(data, function () {
+                            comboAnio.append($("<option />").val(this.Value).text(this.Text));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+
+</script>

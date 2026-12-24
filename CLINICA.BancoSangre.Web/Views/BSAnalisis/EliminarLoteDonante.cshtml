@@ -1,0 +1,280 @@
+﻿@using CLINICA.BancoSangre.Utilitarios;
+@{
+    var PAGESIZE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Grilla.pageSize");
+    var TODOS = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Todos");
+    var SELECCIONE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Seleccione");
+}
+
+<link href='@Url.Content("~/dist/css/bootstrap-multiselect.css")' rel="stylesheet" />
+<link href='@Url.Content("~/dist/css/jquery-ui.css")' rel="stylesheet" />
+<script src='@Url.Content("~/Scripts/jquery-ui.js")'></script>
+<script src='@Url.Content("~/Scripts/jquery.mask.js")'></script>
+<div id="view_list" class="maintenance-page maintenance-page--standard maintenance-page--lot-disposal">
+    <form class="maintenance-list-form">
+        <section class="maintenance-hero lot-disposal-hero" aria-labelledby="lotDisposalTitle">
+            <div class="maintenance-hero__intro">
+                <nav class="maintenance-breadcrumb" aria-label="Ruta de navegación">
+                    <a href="@Url.Content("~/Mantenimiento/Bienvenido")" title="Ir al inicio"><i class="fa fa-home" aria-hidden="true"></i> Inicio</a>
+                    <span class="maintenance-breadcrumb__separator" aria-hidden="true">/</span>
+                    <span>Inventario</span>
+                </nav>
+                <h1 id="lotDisposalTitle">Eliminar lote de donante</h1>
+                <p>Consulta los lotes registrados y retira aquellos que ya no deben continuar en el proceso.</p>
+            </div>
+            <div class="maintenance-hero__controls lot-disposal-hero__controls" aria-label="Filtros de lotes de donantes">
+                <div class="maintenance-filter-grid lot-disposal-filter-grid">
+                    <div class="maintenance-field">
+                        <label for="ptxtNombres">Nombres, apellidos o documento</label>
+                        <input type="text" placeholder="Ingresa un nombre o documento" id="ptxtNombres" maxlength="100" class="form-control" />
+                    </div>
+                    <div class="maintenance-field">
+                        <label for="ddlAnio">Año</label>
+                        <select id="ddlAnio" class="form-control"></select>
+                    </div>
+                    <div class="maintenance-field">
+                        <label for="ptxtLote">N.° de lote</label>
+                        <input type="text" placeholder="Ingresa el número de lote" id="ptxtLote" maxlength="11" class="form-control solo-numero" />
+                    </div>
+                    <div class="maintenance-field">
+                        <label for="txtFecha">Fecha</label>
+                        <input type="text" id="txtFecha" class="form-control mask-fecha" value="@DateTime.Now.ToString("dd/MM/yyyy")" placeholder="DD/MM/AAAA" name="txtFecha" />
+                    </div>
+                </div>
+                <div class="maintenance-actions">
+                    <button id="btnConsultar" type="button" class="btn maintenance-btn maintenance-btn--search close_after_search"><i class="fa fa-search" aria-hidden="true"></i> Consultar</button>
+                    <button id="btnLimpiar" type="button" class="btn maintenance-btn maintenance-btn--clear"><i class="fa fa-eraser" aria-hidden="true"></i> Limpiar</button>
+                </div>
+            </div>
+        </section>
+
+        <div id="alertBox" class="alert faded maintenance-alert" role="alert">&nbsp;</div>
+
+        <section class="maintenance-table-card modern-table-card lot-disposal-table-card" aria-labelledby="lotDisposalListTitle">
+            <header class="maintenance-table-card__header">
+                <div>
+                    <h2 id="lotDisposalListTitle">Lotes de donantes</h2>
+                    <p>Registros que coinciden con los filtros seleccionados.</p>
+                </div>
+                <span id="lotDisposalResultCount" class="donor-result-count" aria-live="polite">0 registros</span>
+            </header>
+            <div class="maintenance-table-card__body">
+                <table id="tblRegistros" data-row-style="rowStyle" class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="45">#</th>
+                            <th data-field="CodigoPostulante" data-halign="center" data-align="center" data-valign="middle" data-width="110">Código</th>
+                            <th data-field="FechaCreacionStr" data-align="center" data-halign="center" data-valign="middle" data-width="120">Fecha de ingreso</th>
+                            <th data-field="NombreCompleto" data-align="left" data-halign="center" data-valign="middle" data-width="250">Nombre completo</th>
+                            <th data-field="CodigoEvaluacion" data-align="center" data-halign="center" data-valign="middle" data-width="145">Código evaluación</th>
+                            <th data-field="NroLote" data-align="center" data-halign="center" data-valign="middle" data-width="100">N.° de lote</th>
+                            <th data-field="NroBolsa" data-align="center" data-halign="center" data-valign="middle" data-width="110">N.° de bolsa</th>
+                            <th data-width="110" data-field="Estado" data-align="center" data-halign="center" data-valign="middle">Estado</th>
+                            <th data-width="100" data-field="Estado" data-formatter="Opciones" data-align="center" data-halign="center" data-valign="middle">Opciones</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </section>
+    </form>
+</div>
+
+<script>
+    var $table = $('#tblRegistros');
+    var $tableHistDon = $('#tblHistDonacion');
+    var PAGE_URL = '@Url.Content("~/BSAnalisis")';
+    var URL_IMAGEN = '@Url.Content("~/dist/img/")';
+    var PAGE_COMMON = '@Url.Content("~/Common")';
+    var PAGESIZE = '@PAGESIZE';
+    var MESES_MASCULINO = 4;
+    var MESES_FEMENINO = 3;
+    $(function () {        
+        CargarAnios();
+        ListarRegistros();
+        MostrarSkeletonLotesDonante();
+
+        $('.mask-fecha').mask("00/00/0000", { placeholder: 'DD/MM/YYYY' });
+
+        $("#btnConsultar").click(function () {
+            MostrarSkeletonLotesDonante();
+            $table.bootstrapTable('refresh');
+        });
+        $("#btnLimpiar").click(function () {
+            LimpiarControlesRegistro();
+            MostrarSkeletonLotesDonante();
+            $table.bootstrapTable('refresh');
+        });
+                
+    });
+
+    $(document).on('keyup', "input[type=text]", function () {
+        $(this).val(function (_, val) {
+            return val.toUpperCase();
+        });
+    });
+
+    function ValidarEvaluacionAlmacenada(idEvaluacion) {
+        var rpta = null;
+        var params = {
+            evaluacionId: idEvaluacion
+        };
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/ValidarEvaluacionAlm",
+            dataType: "json",
+            data: JSON.stringify(params),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    rpta = dataObject;
+                }
+            },
+
+            async: false
+        });
+
+        return rpta;
+    }
+
+    function convertirFecha() {
+        var texto = $("#txtFechaNacimiento").val();
+        let partes = (texto || '').split('/'),
+            fechaGenerada = new Date(partes[2], --partes[1], partes[0]);
+
+        if (partes.length == 3 && fechaGenerada
+         && partes[0] == fechaGenerada.getDate()
+         && partes[1] == fechaGenerada.getMonth()
+         && partes[2] == fechaGenerada.getFullYear()) {
+            return fechaGenerada;
+        }
+        return false; //Inválida
+    }    
+   
+    function IrListado() {
+        irListado();
+        $table.bootstrapTable('refresh');
+    }
+    
+    function LimpiarControlesRegistro() {
+        $("#ptxtNombres").val("");
+        $("#ptxtLote").val("");
+        var annio = new Date().getFullYear()
+        $("#ddlAnio").val(annio);
+    }
+    function ListarRegistros() {
+        $table.bootstrapTable({
+            url: PAGE_URL + "/ListarEvaluacionDonante",
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            sortName: 'ApellidoPaterno',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    periodo: '@((int)PeriodoPregunta.Periodo2018)',
+                    nombreCompleto: $("#ptxtNombres").val() == "" ? null : $("#ptxtNombres").val(),
+                    anio: $("#ddlAnio").val() == "" ? null : $("#ddlAnio").val(),
+                    numeroLote: $("#ptxtLote").val() == "" ? null : Number($("#ptxtLote").val()),
+                    estadoEvaluacionId: null,
+                    fecha: $("#txtFecha").val() == "" ? null : $("#txtFecha").val(),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                var total = res && typeof res.total !== "undefined" ? res.total : 0;
+                $("#lotDisposalResultCount").text(total + (total === 1 ? " registro" : " registros"));
+                return res;
+            }
+        });
+        MostrarSkeletonLotesDonante();
+    }
+
+    function MostrarSkeletonLotesDonante() {
+        if (window.AlphanapsisTableSkeleton) {
+            window.AlphanapsisTableSkeleton.show("#tblRegistros");
+        }
+    }
+
+    function Opciones(value, row, index) {
+        var eliminar = '';
+
+        eliminar = String.Format("<a href='javascript:EliminarRegistro({0});' class='maintenance-row-action maintenance-row-action--delete' title='Eliminar lote'><i class='fa fa-trash-o' aria-hidden='true'></i></a>", row.EvaluacionId);
+
+
+        return eliminar;
+    }
+
+    function EliminarRegistro(id) {
+
+        var bResultado = ValidarEvaluacionAlmacenada(id);
+
+        if (!bResultado) {
+            bGrabar = false;
+            bootbox.alert(String.Format("<strong>Adventencia!</strong> {0}", "Esta evaluación ya tiene hemocomponentes almacenados, elimine primero las entradas a almacén."));
+            return;
+        }
+
+        bootbox.setLocale("es");
+        bootbox.confirm("¿Estás seguro que deseas <strong>eliminar</strong> el Nro de Lote Seleccionado?", function (result) {
+            if (result) {
+                var params = {
+                    evaluacionId: id
+                };
+                $.ajax({
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    url: PAGE_URL + "/EliminaEvaluacionLote",
+                    dataType: "json",
+                    data: JSON.stringify(params),
+                    success: function (dataObject, textStatus) {
+                        if (textStatus == "success") {
+                            var result = dataObject;
+                            MostrarAlerta("alertBox", "alert-success", String.Format("Se eliminó con éxito el registro."));
+                            $table.bootstrapTable('refresh');
+                        }
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                        var error = JSON.parse(xhr.responseText);
+                        MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+                    },
+                    complete: function (data) {
+                    }
+                });
+            }
+        });
+    }
+
+    function CargarAnios() {
+        var comboAnio = $("#ddlAnio");
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarAnios",
+            dataType: "json",
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        comboAnio.html('');
+                        //comboAnio.append($("<option />").val("").text('@TODOS'));
+                        $.each(data, function () {
+                            comboAnio.append($("<option />").val(this.Value).text(this.Text));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+
+</script>

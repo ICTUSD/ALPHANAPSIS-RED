@@ -1,0 +1,18 @@
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="InvalidOperationException"
+Exception.Message="The specified cast from a materialized 'System.Boolean' type to the 'System.Int32' type is not valid."
+Exception.Source="EntityFramework"
+Exception.StackTrace="   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper.ErrorHandlingValueReader`1.GetValue(DbDataReader reader, Int32 ordinal)
+   en lambda_method(Closure , Shaper )
+   en System.Data.Entity.Core.Common.Internal.Materialization.Coordinator`1.ReadNextElement(Shaper shaper)
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.SimpleEnumerator.MoveNext()
+   en System.Data.Entity.Internal.LazyEnumerator`1.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.ReporteEstadisticaPronH(Nullable`1 anio, Nullable`1 mes, Nullable`1 dia) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 2912"
+
+

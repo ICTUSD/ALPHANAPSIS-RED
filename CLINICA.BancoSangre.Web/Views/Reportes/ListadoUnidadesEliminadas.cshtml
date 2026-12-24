@@ -1,0 +1,340 @@
+﻿@using CLINICA.BancoSangre.Utilitarios;
+@{
+    var PAGESIZE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Grilla.pageSize");
+    var TODOS = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Todos");
+    var SELECCIONE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Seleccione");
+}
+<section class="content-header">
+    <h1>
+        Reporte
+        <small>Unidades Eliminadas</small>
+    </h1>
+</section>
+<div id="view_list">
+    <form>
+        <div class="col-sm-12">
+            <div id="accordion" class="panel-group">
+                <div class="panel panel-default">
+                    <a data-toggle="collapse" data-target="#collapse_section" data-placement="auto" title="Despliega tus opciones de búsqueda" class="accordion-toggle">
+                        <div class="panel-heading">
+                            <h4 class="panel-title">Búsqueda<i class="indicator fa fa-search pull-right"></i></h4>
+                        </div>
+                    </a>
+
+                    <div id="collapse_section" class="collapse">
+
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label for="ddlAnio">Año</label>
+                                <select id="ddlAnio" class="form-control"></select>
+                            </div>
+                            <div class="form-group btn_mod">
+                                <label for="pddlMes">Mes</label>
+                                <select id="pddlMes" class="form-control"></select>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group btn_mod">
+                                <label for="pddlGrupo">Grupo</label>
+                                <select id="pddlGrupo" class="form-control"></select>
+                            </div>
+                            <div class="form-group btn_mod">
+                                <label for="pddlFactor">Factor</label>
+                                <select id="pddlFactor" class="form-control"></select>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group btn_mod">
+                                <label for="pddlTipoEliminacion">Tipo Eliminación</label>
+                                <select id="pddlTipoEliminacion" class="form-control"></select>
+                            </div>
+                            <div class="form-group btn_mod">
+                                <label for="pddlHemocomponente">Hemocomponente</label>
+                                <select id="pddlHemocomponente" class="form-control"></select>
+                            </div>    
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group btn_mod">
+                                <button id="btnConsultar" type="button" class="btn btn-primary close_after_search">Consultar</button>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group btn_mod">
+                                <button id="btnLimpiar" type="button" class="btn btn-primary btn-danger">Limpiar</button>
+                                <br />
+                                <button id="btnDescargaReporte" type="button" class="btn btn-primary btn-danger">Exportar</button>
+                            </div>
+                        </div>
+
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <table id="tblRegistros" data-row-style="rowStyle" class="table table-striped table-responsive">
+                <thead>
+                    <tr>
+                        <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="30">#</th>
+                        <th data-field="Hemocomponente.Nombre" data-align="left" data-halign="center" data-valign="middle" data-width="150">Nombre Hemocomponente</th>
+                        <th data-field="Hemocomponente.Abreviatura" data-align="center" data-halign="center" data-valign="middle" data-width="110">Abreviatura</th>
+                        <th data-field="Hemocomponente.VigenciaStr" data-align="center" data-halign="center" data-valign="middle" data-width="110">Días Vigencia</th>
+                        <th data-field="Hemocomponente.FechaVencimientoStr" data-align="center" data-halign="center" data-valign="middle" data-width="110">Fecha Vencimiento</th>
+                        <th data-field="NombrePostulante" data-align="center" data-halign="center" data-valign="middle" data-width="110">Nombre Donante</th>
+                        <th data-field="GrupoSanguineo" data-align="center" data-halign="center" data-valign="middle" data-width="110">Grupo</th>
+                        <th data-field="Factor" data-align="center" data-halign="center" data-valign="middle" data-width="110">Factor</th>
+                        <th data-field="NroLote" data-align="center" data-halign="center" data-valign="middle" data-width="110">Nro Lote</th>
+                        <th data-field="UsuarioEliminacion.NombreCompletoAlt" data-align="center" data-halign="center" data-valign="middle" data-width="110">Usuario Eliminación</th>
+                        <th data-field="FechaEliminacionStr" data-align="left" data-halign="center" data-valign="middle" data-width="20">Fecha Eliminación</th>
+                        <th data-field="TipoEliminacion" data-align="center" data-halign="center" data-valign="middle" data-width="110">Tipo Eliminación</th>
+                        <th data-field="MotivoEliminacion" data-align="center" data-halign="center" data-valign="middle" data-width="110">Motivo Eliminación</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </form>
+</div>
+
+<script>
+    var PAGE_URL = '@Url.Content("~/Reportes")';
+    var PAGE_COMMON = '@Url.Content("~/Common")';
+    var TIPO_REPORTE = "@((int)CLINICA.BancoSangre.Utilitarios.TipoReporte.ReporteUnidadesEliminadas)";
+    var pathImg = '@Url.Content("~/dist/img")';
+    var rutaHandler = '@Url.Content("~/Handler/DocumentManager.ashx")';
+    var $table = $('#tblRegistros');
+    var PAGESIZE = '@PAGESIZE';
+    $(function () {
+        $("#btnDescargaReporte").click(DescargarReporte);
+        $("#btnConsultar").click(function () {
+            $table.bootstrapTable('refresh');
+        });
+
+        $("#btnLimpiar").click(function () {
+            $("#ddlAnio").val("");
+            $("#pddlMes").val("");
+            $("#pddlTipoEliminacion").val("");
+            $("#pddlHemocomponente").val("");
+            $("#pddlGrupo").val("");
+            $("#pddlFactor").val("");
+            $("#btnConsultar").trigger("click");
+        });
+
+
+        $("#ddlAnio").change(function () {
+            CargarMeses();
+        });
+        CargarTipoEliminacion();
+        CargarHemocomponentes();
+        CargarFactor();
+        CargarGrupo();
+        CargarAnios();
+        CargarMeses();
+        ListarRegistros();
+    });
+
+    $(document).on('keyup', "input[type=text]", function () {
+        $(this).val(function (_, val) {
+            return val.toUpperCase();
+        });
+    });
+
+    function DescargarReporte() {
+        window.location.href = String.Format("{0}?&anio={1}&mes={2}&grupoId={3}&factorId={4}&tipoEliminacionId={5}&HemocomponenteId={6}&idTipoReporte={7}", rutaHandler, $("#ddlAnio").val(), $("#pddlMes").val(), $("#pddlGrupo").val(), $("#pddlFactor").val(), $("#pddlTipoEliminacion").val(), $("#pddlHemocomponente").val(), TIPO_REPORTE);
+    }
+
+    function ListarRegistros() {
+        $table.bootstrapTable({
+            url: PAGE_URL + "/ListarUnidadesEliminadas",
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            sortName: 'Nombre',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    anio: $("#ddlAnio").val() == "" ? null : $("#ddlAnio").val(),
+                    mes: $("#pddlMes").val() == "" ? null : $("#pddlMes").val(),
+                    grupoId: $("#pddlGrupo").val() == "" ? null : $("#pddlGrupo").val(),
+                    factorId: $("#pddlFactor").val() == "" ? null : $("#pddlFactor").val(),
+                    tipoEliminacionId: $("#pddlTipoEliminacion").val() == "" ? null : $("#pddlTipoEliminacion").val(),
+                    hemocomponenteId: $("#pddlHemocomponente").val() == "" ? null : $("#pddlHemocomponente").val(),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                return res;
+            }
+        });
+    }
+
+    function CargarAnios() {
+        var comboAnio = $("#ddlAnio");
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarAniosFraccionamiento",
+            dataType: "json",
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        comboAnio.html('');
+                        comboAnio.append($("<option />").val("").text('@TODOS'));
+                        $.each(data, function () {
+                            comboAnio.append($("<option />").val(this.Value).text(this.Text));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+    function CargarMeses() {
+        var comboMes = $("#pddlMes");
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarMesesFraccionamiento",
+            dataType: "json",
+            data: JSON.stringify({ anio: $("#ddlAnio").val() }),
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        comboMes.html('');
+                        comboMes.append($("<option />").val("").text('@TODOS'));
+                        $.each(data, function () {
+                            comboMes.append($("<option />").val(this.Value).text(this.Text));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+
+    function CargarGrupo() {
+        var comboGrupo = $("#pddlGrupo");
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarGrupo",
+            dataType: "json",
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        comboGrupo.html('');
+                        comboGrupo.append($("<option />").val("").text('@TODOS'));
+                        $.each(data, function () {
+                            comboGrupo.append($("<option />").val(this.GrupoId).text(this.Nombre));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+
+    function CargarFactor() {
+        var comboFactor = $("#pddlFactor");
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarFactor",
+            dataType: "json",
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        comboFactor.html('');
+                        comboFactor.append($("<option />").val("").text('@TODOS'));
+                        $.each(data, function () {
+                            comboFactor.append($("<option />").val(this.FactorId).text(this.Nombre));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+
+    function CargarTipoEliminacion() {
+        var comboTEH = $("#pddlTipoEliminacion");
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarTipoEliminacionH",
+            dataType: "json",
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        comboTEH.html('');
+                        comboTEH.append($("<option />").val("").text('@TODOS'));
+                        $.each(data, function () {
+                            comboTEH.append($("<option />").val(this.TipoEliminacionHId).text(this.Nombre));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+
+    function CargarHemocomponentes() {
+        var comboHemo = $("#pddlHemocomponente");
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarHemocomponente",
+            dataType: "json",
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        comboHemo.html('');
+                        comboHemo.append($("<option />").val("").text('@TODOS'));
+                        $.each(data, function () {
+                            comboHemo.append($("<option />").val(this.HemocomponenteId).text(this.Nombre));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+</script>

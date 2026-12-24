@@ -1,0 +1,106 @@
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="DbUpdateException"
+Exception.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="UpdateException"
+Exception.InnerException1.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException1.Source="EntityFramework"
+Exception.InnerException2.Type="UpdateException"
+Exception.InnerException2.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException2.Source="EntityFramework"
+Exception.StackTrace="   at System.Data.Entity.Internal.InternalContext.SaveChanges()
+   at System.Data.Entity.Internal.LazyInternalContext.SaveChanges()
+   at System.Data.Entity.DbContext.SaveChanges()
+   at CLINICA.BancoSangre.Datos.EfRepositorio`1.Insert(T entity) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Datos\EfRepositorio.cs:line 35
+   at CLINICA.BancoSangre.Servicios.Bussiness.AlmacenHemocomponenteProvider.RegistrarHemoMovAlmacenAdm(AlmacenRegistro almacenRegistro) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\AlmacenHemocomponenteProvider.cs:line 115"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="DbUpdateException"
+Exception.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="UpdateException"
+Exception.InnerException1.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException1.Source="EntityFramework"
+Exception.InnerException2.Type="UpdateException"
+Exception.InnerException2.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException2.Source="EntityFramework"
+Exception.StackTrace="   at System.Data.Entity.Internal.InternalContext.SaveChanges()
+   at System.Data.Entity.Internal.LazyInternalContext.SaveChanges()
+   at System.Data.Entity.DbContext.SaveChanges()
+   at CLINICA.BancoSangre.Datos.EfRepositorio`1.Insert(T entity) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Datos\EfRepositorio.cs:line 35
+   at CLINICA.BancoSangre.Servicios.Bussiness.AlmacenHemocomponenteProvider.RegistrarHemoMovAlmacenAdm(AlmacenRegistro almacenRegistro) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\AlmacenHemocomponenteProvider.cs:line 115"
+
+
+WORK\WBD ClinicaBancoSangre sa sa12345
+
+Command
+
+WORK\WBD ClinicaBancoSangre sa sa12345
+
+Command
+
+WORK\WBD ClinicaBancoSangre sa sa12345
+
+Command
+
+USDLAP\USDBD BSHonorio sa sa12345
+
+Command
+
+USDLAP\USDBD BSHonorio sa sa12345
+
+Command
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Object reference not set to an instance of an object."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   at CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulante(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:line 43"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Object reference not set to an instance of an object."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   at CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulante(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:line 43"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Object reference not set to an instance of an object."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   at CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulante(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:line 43"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Object reference not set to an instance of an object."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   at CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulante(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) in D:\Work\USD\Proyectos\SWBancoSangre\BSHonorio\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:line 43"
+
+

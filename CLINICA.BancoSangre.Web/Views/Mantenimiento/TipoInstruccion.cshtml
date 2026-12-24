@@ -1,0 +1,423 @@
+﻿@using CLINICA.BancoSangre.Utilitarios;
+@{
+    var PAGESIZE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Grilla.pageSize");
+    var TODOS = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Todos");
+    var SELECCIONE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Seleccione");
+}
+<section class="content-header">
+    <h1>
+        Tipo Instrucción
+        <small>Gestión Banco Sangre</small>
+    </h1>
+</section>
+
+<div id="view_list">
+    <a id="lnkAgregar" href="#" title="Agrega Tipo Instrucción" class="add_elements btn_float"><span class="fa fa-plus"></span></a>
+    <form>
+        <div class="col-sm-12">
+            <div id="alertBox" class="alert faded" role="alert">
+                &nbsp;
+            </div>
+        </div>
+
+        <div class="col-sm-12">
+            <div id="accordion" class="panel-group">
+                <div class="panel panel-default">
+                    <a data-toggle="collapse" data-target="#collapse_section" data-placement="auto" title="Despliega tus opciones de búsqueda" class="accordion-toggle">
+                        <div class="panel-heading">
+                            <h4 class="panel-title">Búsqueda<i class="indicator fa fa-search pull-right"></i></h4>
+                        </div>
+                    </a>
+
+                    <div id="collapse_section" class="collapse">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="">Código</label>
+                                <input type="text" placeholder="Ingresa un Código" id="ptxtCodigo" maxlength="10" class="form-control" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="">Nombre</label>
+                                <input type="text" placeholder="Ingresa un Nombre " id="ptxtNombre" maxlength="100" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+
+                            <div class="form-group">
+                                <label for="">Estado</label>
+                                <select id="pddlEstado" class="form-control">
+                                    <option value="" selected="selected">@TODOS</option>
+                                    <option value="1">Activo</option>
+                                    <option value="0">Inactivo</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group btn_mod">
+                                <button id="btnConsultar" type="button" class="btn btn-primary close_after_search">Consultar</button>
+                            </div>
+                            <div class="form-group btn_mod">
+                                <button id="btnLimpiar" type="button" class="btn btn-primary btn-danger">Limpiar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <table id="tblRegistros" data-row-style="rowStyle" class="table table-striped table-responsive">
+                <thead>
+                    <tr>
+                        <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="30">#</th>
+                        <th data-formatter="linkFormatter" data-field="Correlativo.CodigoAutogenerado" data-halign="center" data-align="left" data-valign="middle" data-width="100">Código</th>
+                        <th data-field="Nombre" data-align="left" data-halign="center" data-valign="middle">Nombre </th>
+                        <th data-field="Estado" data-align="center" data-halign="center" data-valign="middle" data-width="110">Estado</th>
+                        <th data-field="Estado" data-formatter="Opciones" data-align="center" data-halign="center" data-valign="middle" data-width="100">Opciones</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </form>
+</div>
+
+<form id="frm_registro">
+    <div id="view_register">
+        <div class="col-sm-12">
+            <div id="alertBoxModal" class="alert faded" role="alert">
+                &nbsp;
+            </div>
+        </div>
+        <div class="col-sm-5">
+            <div class="form-group">
+                <label for="txtCodigo">Código <span>(*)</span></label>
+                <input id="txtCodigo" readonly="readonly" name="txtCodigo" type="text" placeholder="Código" class="form-control solo-numero" maxlength="20" />
+                <input type="hidden" id="hdnTipoInstruccionId" />
+                <input type="hidden" id="hdnCorrelativoId" />
+            </div>
+            <div class="form-group">
+                <label for="txtNombre">Nombre <span>(*)</span></label>
+                <input id="txtNombre" name="txtNombre" type="text" placeholder="Nombre Tipo Instrucción" class="form-control" maxlength="40" />
+            </div>
+        </div>
+        <div class="col-sm-2">
+            <div class="form-group btn_mod">
+                <button id="btnGuardar" type="button" class="btn btn-primary" data-loading-text="Procesando...">Guardar</button>
+            </div>
+            <div class="form-group btn_mod">
+                <button id="btnCancelar" type="button" class="btn btn-danger btn_cancel">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+</form>
+
+<script>
+    var PAGE_URL = '@Url.Content("~/Mantenimiento")';
+    var PAGE_COMMON = '@Url.Content("~/Common")';
+    var TIPO_CORRELATIVO = '@((int)TipoCorrelativo.TIPO_INSTRUCCION)';
+    var $table = $('#tblRegistros');
+    var PAGESIZE = '@PAGESIZE';
+    $(document).ready(function () {
+        ListarRegistros();
+        //GenerarCodigo();
+        ValidarCampos();
+        $("#btnGuardar").click(Registrar);
+        $("#btnConsultar").click(function () {
+            $table.bootstrapTable('refresh');
+        });
+        $("#btnLimpiar").click(function () {
+            LimpiarControlesRegistro();
+            //GenerarCodigo();
+            $table.bootstrapTable('refresh');
+        });
+    });
+
+    $("#lnkAgregar").click(function () {
+        $("#hdnCorrelativoId").val('');
+        $("#hdnTipoInstruccionId").val('');
+        $("#txtCodigo").val('');
+        $("#txtNombre").val('');
+        GenerarCodigo();
+    });
+
+    $(document).on('keyup', "input[type=text]", function () {
+        $(this).val(function (_, val) {
+            return val.toUpperCase();
+        });
+    });
+
+    function GenerarCodigo() {
+        var data = { tipoCorrelativo: TIPO_CORRELATIVO };
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/GenerarCodigoParametrica",
+            data: JSON.stringify(data),
+            dataType: "json",
+            async: true,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    $("#hdnCorrelativoId").val(dataObject.CorrelativoId);
+                    $("#txtCodigo").val(dataObject.CodigoAutogenerado);
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+            },
+            complete: function (data) {
+            }
+        });
+    }
+    function ListarRegistros() {
+        $table.bootstrapTable({
+            url: PAGE_URL + "/ListarTipoInstruccion",
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            sortName: 'Nombre',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    codigo: $("#ptxtCodigo").val() == "" ? null : $("#ptxtCodigo").val(),
+                    nombres: $("#ptxtNombre").val() == "" ? null : $("#ptxtNombre").val(),
+                    estado: $("#pddlEstado").val() == "" ? null : ($("#pddlEstado").val() == "1" ? true : false),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                return res;
+            }
+        });
+    }
+    function linkFormatter(value, row, index) {
+
+        return String.Format('<a class="editable editable-click" href="javascript:IrModificarRegistro({0})" title="{1}">{2}</a>',
+                                row.TipoInstruccionId, value, value);
+
+    }
+    function IrModificarRegistro(id) {
+        LimpiarControlesRegistro();
+
+        var params = {
+            id: id,
+        };
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/ObtenerTipoInstruccion",
+            dataType: "json",
+            data: JSON.stringify(params),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+
+                    data = dataObject;
+
+                    if (data != null) {
+                        $("#txtCodigo").val(data.Correlativo.CodigoAutogenerado);
+                        $("#txtNombre").val(data.Nombre);
+                        $("#hdnCorrelativoId").val(data.Correlativo.CorrelativoId);
+                        $("#hdnTipoInstruccionId").val(data.TipoInstruccionId);
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+                irRegistro();
+            }
+        });
+    }
+
+
+    function ValidarCampos() {
+        //$.validator.addMethod("email", function (value, element) {
+        //    if (value != "") {
+        //        var pattern = patronEmail;
+        //        return pattern.test(value);
+        //    }
+        //    return true;
+        //});
+
+        $("#frm_registro").validate({
+            ignore: ".ignore",
+            errorClass: "my-error-class",
+            validClass: "my-valid-class",
+            rules: {
+                //FORMULARIO REGISTRO
+                txtCodigo: {
+                    required: true,
+                    minlength: 3,
+                    maxlength: $("#txtCodigo").prop("maxlength")
+                },
+                txtNombre: {
+                    required: true,
+                    minlength: 3,
+                    maxlength: $("#txtNombre").prop("maxlength")
+                }
+            },
+            messages: {
+                txtCodigo: {
+                    required: "Debes ingresar el Código.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                },
+                txtNombre: {
+                    required: "Debes ingresar el Nombre.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                }
+            }
+
+        });
+    }
+    function Registrar() {
+        LimpiarAlerta("alertBoxModal");
+        var rpta = $("#frm_registro").valid();
+        if (rpta) {
+            GrabarDatos();
+        }
+    }
+    function GrabarDatos() {
+        var $btn = $("#btnGuardar");
+        $btn.button('loading');
+
+        var objRegistro = {};
+        objRegistro.TipoInstruccionId = $("#hdnTipoInstruccionId").val() == "" ? 0 : parseInt($("#hdnTipoInstruccionId").val(), 10);
+        objRegistro.CorrelativoId = $("#hdnCorrelativoId").val();
+        objRegistro.Nombre = $("#txtNombre").val().trim();
+
+
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL + "/RegistrarTipoInstruccion",
+            dataType: "json",
+            data: JSON.stringify({
+                objTipoInstruccion: objRegistro
+            }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    IrListado();
+                    //GenerarCodigo();
+                    if (objRegistro.TipoInstruccionId == 0) {
+                        MostrarAlerta("alertBox", "alert-success", "Se registró con éxito el Tipo de Instrucción.")
+                    } else {
+                        MostrarAlerta("alertBox", "alert-success", "Se modificó con éxito el Tipo de Instrucción.")
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                //MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+                $btn.button('reset');
+            }
+        });
+    }
+    function IrListado() {
+        irListado();
+        $table.bootstrapTable('refresh');
+        LimpiarControlesRegistro();
+    }
+
+    function LimpiarControlesRegistro() {
+        LimpiarAlerta("alertBoxModal");
+        $("#view_register input[type=text]").val("");
+        $("#view_register input[type=hidden]").val("");
+        $("#view_register select").val("");
+        $("#frm_registro").validate().resetForm();
+    }
+
+    function Opciones(value, row, index) {
+        var estado = '';
+        var eliminar = '';
+
+        eliminar = String.Format("<a href='javascript:EliminarRegistro({0});' ><i class='glyphicon glyphicon-trash'></i></a>", row.TipoInstruccionId);
+
+        if (row.FlagActivo) {
+            estado = String.Format("<a href='javascript:CambiarEstado({0}, {1});' class='editable' title='{2}'><i style='color: #ffca00; font-size: 16px' class='fa fa-lightbulb-o'></i></a>", row.TipoInstruccionId, row.FlagActivo, "Desactivar registro");
+        } else {
+            estado = String.Format("<a href='javascript:CambiarEstado({0}, {1});' class='editable' title='{2}'><i style='color: #BFBFBF; font-size: 16px' class='fa fa-lightbulb-o'></i></a>", row.TipoInstruccionId, row.FlagActivo, "Activar registro");
+        }
+        return estado + eliminar;
+    }
+
+    function EliminarRegistro(id) {
+        bootbox.setLocale("es");
+        bootbox.confirm("¿Estás seguro que deseas <strong>eliminar</strong> el registro seleccionado?", function (result) {
+            if (result) {
+                var params = {
+                    id: id
+                };
+                $.ajax({
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    url: PAGE_URL + "/EliminarTipoInstruccion",
+                    dataType: "json",
+                    data: JSON.stringify(params),
+                    success: function (dataObject, textStatus) {
+                        if (textStatus == "success") {
+                            var result = dataObject;
+                            MostrarAlerta("alertBox", "alert-success", String.Format("Se eliminó con éxito el registro."));
+                            $table.bootstrapTable('refresh');
+
+                        }
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                        var error = JSON.parse(xhr.responseText);
+                        MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+                    },
+                    complete: function (data) {
+                    }
+                });
+            }
+        });
+    }
+
+    function CambiarEstado(id, estado) {
+        bootbox.setLocale("es");
+        var msg = "";
+        msg = String.Format("¿Estás seguro que deseas <strong>{0}</strong> el registro seleccionado?", estado ? "desactivar" : "activar");
+        bootbox.confirm(msg, function (result) {
+            if (result) {
+                var params = {
+                    id: id,
+                    estado: !estado
+                };
+                $.ajax({
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    url: PAGE_URL + "/CambiarEstadoTipoInstruccion",
+                    dataType: "json",
+                    data: JSON.stringify(params),
+                    success: function (dataObject, textStatus) {
+                        if (textStatus == "success") {
+                            MostrarAlerta("alertBox", "alert-success", String.Format("Se cambió con éxito el estado del registro."));
+                            $table.bootstrapTable('refresh');
+                        }
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                        var error = JSON.parse(xhr.responseText);
+                        MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+                    },
+                    complete: function (data) {
+                    }
+                });
+            }
+        });
+    }
+</script>

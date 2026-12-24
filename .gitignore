@@ -1,0 +1,42 @@
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Build and publish output
+**/[Bb]in/
+**/[Oo]bj/
+**/[Pp]ublish/
+**/[Pp]ackageTmp/
+
+# NuGet packages and local package caches
+**/[Pp]ackages/
+packages_v02/
+*.nupkg
+
+# Node dependencies and logs
+**/node_modules/
+npm-debug.log*
+
+# Local/generated files
+*.log
+*.pdb
+*.pubxml.user
+*.vspscc
+*.pfx
+App_Data/Log/*
+Content/tmp/
+App_Data/BarCode/*
+
+# Local configuration and old backups
+CLINICA.BancoSangre.Web/Web.config
+CLINICA.BancoSangre.Proceso/App.config
+CLINICA.Conector.Service/App.config
+Archivos de copia de seguridad de Crystal Reports/
+**/Properties/PublishProfiles/
+
+# OS files
+Thumbs.db
+.DS_Store

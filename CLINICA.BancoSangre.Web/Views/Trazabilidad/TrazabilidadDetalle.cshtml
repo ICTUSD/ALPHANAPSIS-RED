@@ -1,0 +1,786 @@
+@using CLINICA.BancoSangre.Utilitarios
+@model CLINICA.BancoSangre.Entidades.Receptor
+@{
+    var pageSize = Util.Get<string>("Grilla.pageSize");
+    var grupoSanguineo = Convert.ToString(ViewBag.GrupoSanguineo);
+    var factorSanguineo = Convert.ToString(ViewBag.FactorSanguineo);
+    var tipoDocumento = Convert.ToString(ViewBag.TipoDocumento);
+    var grupoFactor = String.Concat(grupoSanguineo, " ", factorSanguineo).Trim();
+    ViewBag.Title = "Trazabilidad";
+}
+
+<main class="trazabilidad-detail-page" aria-labelledby="traceDetailTitle">
+    <section class="maintenance-hero blood-output-hero trazabilidad-detail-hero">
+        <div class="maintenance-hero__intro">
+            <nav class="maintenance-breadcrumb" aria-label="Ruta de navegación">
+                <a href="@Url.Content("~/Mantenimiento/Bienvenido")" title="Ir al inicio"><i class="fa fa-home" aria-hidden="true"></i> Inicio</a>
+                <span class="maintenance-breadcrumb__separator" aria-hidden="true">/</span>
+                <a href="@Url.Action("TrazabilidadHD", "Trazabilidad")">Trazabilidad</a>
+                <span class="maintenance-breadcrumb__separator" aria-hidden="true">/</span>
+                <span>Detalle del receptor</span>
+            </nav>
+            <h1 id="traceDetailTitle">Trazabilidad del receptor</h1>
+            <p>Consulta en una sola vista las salidas, reposiciones, postulantes y pruebas de compatibilidad relacionadas.</p>
+        </div>
+        <div class="trazabilidad-detail-hero__actions">
+            <a href="@Url.Action("TrazabilidadHD", "Trazabilidad")" class="btn maintenance-btn maintenance-btn--clear" id="btnVolverTrazabilidad">
+                <i class="fa fa-arrow-left" aria-hidden="true"></i> Volver a trazabilidad
+            </a>
+        </div>
+    </section>
+
+    <section class="trazabilidad-detail-layout" aria-label="Detalle de trazabilidad">
+        <aside class="trace-receptor-card" aria-labelledby="traceReceiverTitle">
+            <header class="trace-receptor-card__header">
+                <div>
+                    <span class="trace-eyebrow">Receptor</span>
+                    <h2 id="traceReceiverTitle">@Model.NombreCompleto</h2>
+                    <p>@Model.CodigoReceptor</p>
+                </div>
+            </header>
+            <dl class="trace-receptor-data">
+                <div>
+                    <dt>Documento de identidad</dt>
+                    <dd>
+                        <span class="trace-receptor-data__document-type">@tipoDocumento</span>
+                        <span>@(String.IsNullOrWhiteSpace(Model.NroDocumento) ? "No registrado" : Model.NroDocumento)</span>
+                    </dd>
+                </div>
+                <div>
+                    <dt>Historia clínica</dt>
+                    <dd>@(String.IsNullOrWhiteSpace(Model.NroHistoriaClinica) ? "No registrada" : Model.NroHistoriaClinica)</dd>
+                </div>
+                <div>
+                    <dt>Código interno</dt>
+                    <dd>@(String.IsNullOrWhiteSpace(Model.CodigoInterno) ? "No registrado" : Model.CodigoInterno)</dd>
+                </div>
+                <div>
+                    <dt>Sexo</dt>
+                    <dd>@(String.IsNullOrWhiteSpace(Model.SexoStr) ? "No registrado" : Model.SexoStr)</dd>
+                </div>
+                <div>
+                    <dt>Fecha de nacimiento</dt>
+                    <dd>@(String.IsNullOrWhiteSpace(Model.FechaNacimientoStr) ? "No registrada" : Model.FechaNacimientoStr)</dd>
+                </div>
+                <div>
+                    <dt>Grupo y factor</dt>
+                    <dd>@(String.IsNullOrWhiteSpace(grupoSanguineo) ? "No registrado" : grupoFactor)</dd>
+                </div>
+            </dl>
+        </aside>
+
+        <div class="trace-history-workspace">
+            <section class="trace-history-section trace-history-section--integral" aria-labelledby="traceIntegralTitle">
+                <header class="trace-history-section__header">
+                    <div>
+                        <span class="trace-section-icon trace-section-icon--integral" aria-hidden="true"><i class="fa fa-exchange"></i></span>
+                        <div>
+                            <h2 id="traceIntegralTitle">Trazabilidad integral</h2>
+                            <p>Recorrido completo de cada hemocomponente asignado al receptor: extracción, tamizaje, fraccionamiento, almacenamiento, compatibilidad y salida.</p>
+                        </div>
+                    </div>
+                    <span id="traceIntegralTotal" class="trace-integral-total" aria-live="polite">0 unidades</span>
+                </header>
+                <div class="trace-table-wrap">
+                    <table id="tblTrazabilidadIntegral" class="table table-striped" data-row-style="rowStyle">
+                        <thead>
+                            <tr>
+                                <th data-formatter="traceRowNumber" data-align="center" data-halign="center" data-width="42">#</th>
+                                <th data-field="AbreviaturaHemo" data-formatter="traceUnitFormatter" data-align="left" data-halign="left" data-width="205">Unidad</th>
+                                <th data-field="NombrePostulante" data-formatter="traceDonorFormatter" data-align="left" data-halign="left" data-width="165">Donante</th>
+                                <th data-field="GrupoPostulante" data-formatter="traceDonorGroupFactorFormatter" data-align="center" data-halign="center" data-width="76">G. S. / Factor</th>
+                                <th data-field="FenotipoRH" data-formatter="traceDonorPhenotypeFormatter" data-align="center" data-halign="center" data-width="96">Fenotipo</th>
+                                <th data-formatter="traceEvaluationReportFormatter" data-align="center" data-halign="center" data-width="58">Ficha</th>
+                                <th data-field="Evaluacion" data-formatter="traceEvaluationFormatter" data-align="center" data-halign="center" data-width="112">Evaluación</th>
+                                <th data-field="TamizajeAptoStr" data-formatter="traceTamizajeFormatter" data-align="center" data-halign="center" data-width="110">Tamizaje</th>
+                                <th data-field="FechaHemoSalidaStr" data-formatter="traceLastMovementFormatter" data-align="center" data-halign="center" data-width="125">Salida / movimiento</th>
+                                <th data-formatter="traceIntegralFormatter" data-align="center" data-halign="center" data-width="86">Detalle</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </section>
+
+            <section class="trace-history-section" aria-labelledby="traceSalidasTitle">
+                <header class="trace-history-section__header">
+                    <div>
+                        <span class="trace-section-icon trace-section-icon--output" aria-hidden="true"><i class="fa fa-sign-out"></i></span>
+                        <div>
+                            <h2 id="traceSalidasTitle">Salidas y transfusiones</h2>
+                            <p>Hemocomponentes entregados al receptor y el postulante asociado a cada unidad.</p>
+                        </div>
+                    </div>
+                </header>
+                <div class="trace-table-wrap">
+                    <table id="tblTrazabilidadSalida" class="table table-striped" data-row-style="rowStyle">
+                        <thead>
+                            <tr>
+                                <th data-formatter="traceRowNumber" data-align="center" data-halign="center" data-width="42">#</th>
+                                <th data-field="FechaMovimiento" data-align="center" data-halign="center" data-width="116">Fecha de transfusión</th>
+                                <th data-field="NroLote" data-formatter="traceLotFormatter" data-align="left" data-halign="center" data-width="120">N.º de lote</th>
+                                <th data-field="HemoComponente" data-align="left" data-halign="center" data-width="170">Hemocomponente</th>
+                                <th data-field="Cantidad" data-align="center" data-halign="center" data-width="86">Cantidad</th>
+                                <th data-field="NombrePostulante" data-formatter="tracePostulanteFormatter" data-align="center" data-halign="center" data-width="138">Postulante</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </section>
+
+            <section class="trace-history-section" aria-labelledby="traceDevolucionesTitle">
+                <header class="trace-history-section__header">
+                    <div>
+                        <span class="trace-section-icon trace-section-icon--return" aria-hidden="true"><i class="fa fa-reply"></i></span>
+                        <div>
+                            <h2 id="traceDevolucionesTitle">Reposiciones</h2>
+                            <p>Unidades vinculadas al receptor, su postulante y el resultado de tamizaje disponible.</p>
+                        </div>
+                    </div>
+                </header>
+                <div class="trace-table-wrap">
+                    <table id="tblTrazabilidadDevolucion" class="table table-striped" data-row-style="rowStyle">
+                        <thead>
+                            <tr>
+                                <th data-formatter="traceRowNumber" data-align="center" data-halign="center" data-width="42">#</th>
+                                <th data-field="FechaMovimiento" data-align="center" data-halign="center" data-width="116">Fecha de reposición</th>
+                                <th data-field="NroLote" data-formatter="traceLotFormatter" data-align="left" data-halign="center" data-width="120">N.º de lote</th>
+                                <th data-field="NroBolsa" data-align="left" data-halign="center" data-width="120">Donación</th>
+                                <th data-field="TamizajeAptoStr" data-formatter="traceTamizajeFormatter" data-align="center" data-halign="center" data-width="108">Tamizaje</th>
+                                <th data-field="NombrePostulante" data-formatter="tracePostulanteFormatter" data-align="center" data-halign="center" data-width="138">Postulante</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </section>
+
+            <section class="trace-history-section trace-history-section--compatibility" aria-labelledby="traceCompatibilityTitle">
+                <header class="trace-history-section__header">
+                    <div>
+                        <span class="trace-section-icon trace-section-icon--compatibility" aria-hidden="true"><i class="fa fa-check-circle"></i></span>
+                        <div>
+                            <h2 id="traceCompatibilityTitle">Pruebas de compatibilidad</h2>
+                            <p>Resultado de compatibilidad vinculado al receptor y a las unidades involucradas.</p>
+                        </div>
+                    </div>
+                </header>
+                <div class="trace-table-wrap">
+                    <table id="tblTrazabilidadCompatibilidad" class="table table-striped" data-row-style="rowStyle">
+                        <thead>
+                            <tr>
+                                <th data-formatter="traceRowNumber" data-align="center" data-halign="center" data-width="42">#</th>
+                                <th data-field="FechaCompatibilidadStr" data-align="center" data-halign="center" data-width="112">Fecha de prueba</th>
+                                <th data-field="TipoPruebaCompatibilidadStr" data-align="left" data-halign="center" data-width="145">Tipo de prueba</th>
+                                <th data-field="NroLote" data-formatter="traceLotFormatter" data-align="left" data-halign="center" data-width="110">N.º de lote</th>
+                                <th data-field="NombreHemocomponente" data-align="left" data-halign="center" data-width="165">Hemocomponente</th>
+                                <th data-field="ResultadoCompatibilidad" data-formatter="traceCompatibilityFormatter" data-align="center" data-halign="center" data-width="120">Resultado</th>
+                                <th data-field="NombreReaccionAdversa" data-formatter="traceAdverseReactionFormatter" data-align="center" data-halign="center" data-width="150">Reacción adversa</th>
+                            </tr>
+                        </thead>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </section>
+</main>
+
+<div class="modal fade trace-screening-modal" id="traceScreeningModal" tabindex="-1" role="dialog" aria-labelledby="traceScreeningModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+                <div>
+                    <span class="trace-screening-modal__eyebrow"><i class="fa fa-flask" aria-hidden="true"></i> Trazabilidad de la unidad</span>
+                    <h4 class="modal-title" id="traceScreeningModalTitle">Resultados de tamizaje</h4>
+                </div>
+            </div>
+            <div class="modal-body">
+                <dl class="trace-screening-modal__context">
+                    <div><dt>Bolsa</dt><dd id="traceScreeningBag">&mdash;</dd></div>
+                    <div><dt>Lote</dt><dd id="traceScreeningLot">&mdash;</dd></div>
+                    <div><dt>Donante</dt><dd id="traceScreeningDonor">&mdash;</dd></div>
+                    <div><dt>Fecha de tamizaje</dt><dd id="traceScreeningDate">&mdash;</dd></div>
+                </dl>
+                <div id="traceScreeningResults" class="trace-screening-modal__results" aria-live="polite">
+                    <div class="trace-screening-modal__loading"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"></i> Cargando resultados...</div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn trace-screening-modal__close" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@Html.Partial("~/Views/Shared/_TrazabilidadLoteModal.cshtml")
+
+<script>
+    (function ($) {
+        "use strict";
+
+        var receptorId = @Model.ReceptorId;
+        var pageSize = '@pageSize';
+        var receptorApi = '@Url.Content("~/Receptor")';
+        var compatibilityApi = '@Url.Content("~/PruebaCompatibilidad")';
+        var traceComponentsApi = '@Url.Action("ListarHemocomponentesUnidad", "Trazabilidad")';
+        var traceScreeningApi = '@Url.Action("ObtenerDetalleTamizaje", "Trazabilidad")';
+        var evaluationReportApi = '@Url.Content("~/Reporte/Reporte2018")';
+        var evaluationReportViewer = '@Url.Content("~/Reporte/VerReporteFichaEval2018")';
+        var postulantes = {};
+        var postulanteSequence = 0;
+        var integralRows = {};
+        var integralSequence = 0;
+        var screeningRequest = null;
+        var screeningRequestVersion = 0;
+
+        $(function () {
+            buildIntegralTable();
+            buildMovementTable($('#tblTrazabilidadSalida'), receptorApi + '/ListarHistoricoSalida', 'FechaMovimiento');
+            buildMovementTable($('#tblTrazabilidadDevolucion'), receptorApi + '/ListarHistoricoDevolucion', 'FechaMovimiento');
+            buildCompatibilityTable();
+
+            $(document).on('click.trazabilidadIntegral', '.trace-integral-button', function () {
+                var key = $(this).attr('data-integral-key');
+                toggleIntegralSubitem($(this), integralRows[key]);
+            });
+
+            $(document).on('click.trazabilidadPostulante', '.trace-postulante-button', function () {
+                var key = $(this).attr('data-postulante-key');
+                togglePostulanteSubitem($(this), postulantes[key]);
+            });
+
+            $(document).on('click.trazabilidadPostulante', '.trace-postulante-inline__close', function () {
+                var $subitem = $(this).closest('.trace-postulante-subrow');
+                $subitem.prev('tr').find('.trace-postulante-button').removeClass('is-expanded').attr('aria-expanded', 'false');
+                $subitem.remove();
+            });
+
+            $(document).on('click.trazabilidadEvaluationReport', '.trace-evaluation-report', function () {
+                openEvaluationReport($(this));
+            });
+
+            $(document).on('click.trazabilidadScreening', '.trace-screening-detail', function () {
+                openTraceScreening($(this));
+            });
+
+            $(document).on('click.trazabilidadLot', '.trace-lot-button', function () {
+                if (!window.TrazabilidadLoteModal) { return; }
+                window.TrazabilidadLoteModal.open({
+                    documento: $(this).attr('data-documento'),
+                    lote: $(this).attr('data-lote')
+                });
+            });
+        });
+
+        function buildIntegralTable() {
+            $('#tblTrazabilidadIntegral').bootstrapTable({
+                url: '@Url.Action("ListarHistorialIntegral", "Trazabilidad")',
+                method: 'post',
+                pagination: true,
+                sidePagination: 'server',
+                queryParamsType: 'Else',
+                pageSize: pageSize,
+                pageList: [10, 25, 50],
+                sortName: 'FechaMovimiento',
+                sortOrder: 'desc',
+                queryParams: function (params) {
+                    return {
+                        id: receptorId,
+                        pageNumber: params.pageNumber,
+                        pageSize: params.pageSize,
+                        sortOrder: params.sortOrder,
+                        sortName: params.sortName
+                    };
+                },
+                responseHandler: function (response) {
+                    var total = response && typeof response.total !== 'undefined' ? Number(response.total) : 0;
+                    $('#traceIntegralTotal').text(total + (total === 1 ? ' unidad' : ' unidades'));
+                    return response;
+                }
+            });
+        }
+
+        function buildMovementTable($table, url, sortName) {
+            $table.bootstrapTable({
+                url: url,
+                method: 'post',
+                pagination: true,
+                sidePagination: 'server',
+                queryParamsType: 'Else',
+                pageSize: pageSize,
+                pageList: [10, 25, 50],
+                sortName: sortName,
+                sortOrder: 'desc',
+                queryParams: function (params) {
+                    return {
+                        id: receptorId,
+                        pageNumber: params.pageNumber,
+                        pageSize: params.pageSize,
+                        sortOrder: params.sortOrder,
+                        sortName: params.sortName
+                    };
+                }
+            });
+        }
+
+        function buildCompatibilityTable() {
+            $('#tblTrazabilidadCompatibilidad').bootstrapTable({
+                url: compatibilityApi + '/ListarPruebasCompatibilidad',
+                method: 'post',
+                pagination: true,
+                sidePagination: 'server',
+                queryParamsType: 'Else',
+                pageSize: pageSize,
+                pageList: [10, 25, 50],
+                sortName: 'FechaCreacion',
+                sortOrder: 'desc',
+                queryParams: function (params) {
+                    return {
+                        id: receptorId,
+                        pageNumber: params.pageNumber,
+                        pageSize: params.pageSize,
+                        sortOrder: params.sortOrder,
+                        sortName: params.sortName
+                    };
+                }
+            });
+        }
+
+        window.traceRowNumber = function (value, row, index) {
+            return index + 1;
+        };
+
+        window.traceUnitFormatter = function (value, row) {
+            var hemocomponente = value || 'Hemocomponente no registrado';
+            var bolsa = row && row.NroBolsa ? row.NroBolsa : 'No registrada';
+            var lote = traceValue(row, 'Evaluacion.NumeroLoteDonante') || traceValue(row, 'Evaluacion.NumeroLoteCandidato') || 'No registrado';
+            return '<div class="trace-unit-cell">' +
+                '<strong>' + escapeHtml(hemocomponente) + '</strong>' +
+                '<span>Bolsa: ' + escapeHtml(bolsa) + '</span>' +
+                '<span>Lote: ' + traceLotLink(lote, row) + '</span>' +
+            '</div>';
+        };
+
+        window.traceLotFormatter = function (value, row) {
+            return traceLotLink(value, row);
+        };
+
+        function traceLotLink(lot, row) {
+            var value = $.trim(String(lot || ''));
+            var documentNumber = row && row.DocumentoPostulante ? row.DocumentoPostulante : '';
+            if (!value || !documentNumber || /^no registrado$/i.test(value)) {
+                return value ? '<span class="trace-lot-value">' + escapeHtml(value) + '</span>' : '<span class="trace-empty-cell">&mdash;</span>';
+            }
+            return '<button type="button" class="trace-lot-button" data-documento="' + escapeHtml(documentNumber) + '" data-lote="' + escapeHtml(value) + '" title="Ver trazabilidad integral del lote">' + escapeHtml(value) + '</button>';
+        }
+
+        window.traceDonorFormatter = function (value) {
+            return value
+                ? '<span class="trace-donor-name">' + escapeHtml(value) + '</span>'
+                : '<span class="trace-empty-cell">Sin donante</span>';
+        };
+
+        window.traceDonorGroupFactorFormatter = function (value) {
+            return '<span class="trace-status trace-status--compact trace-blood-factor">' +
+                escapeHtml(traceCompactGroupFactor(value)) + '</span>';
+        };
+
+        window.traceDonorPhenotypeFormatter = function (value) {
+            return value
+                ? '<span class="trace-phenotype-cell" title="' + escapeHtml(value) + '">' + escapeHtml(value) + '</span>'
+                : '<span class="trace-empty-cell">&mdash;</span>';
+        };
+
+        window.traceEvaluationReportFormatter = function (value, row) {
+            var evaluationId = row && (row.EvaluacionId || traceValue(row, 'Evaluacion.EvaluacionId'));
+            var evaluationCode = traceValue(row, 'Evaluacion.CodigoEvaluacion') || (row && row.CodigoEvaluacion) || '';
+            if (!evaluationId) {
+                return '<span class="trace-empty-cell">&mdash;</span>';
+            }
+            return '<button type="button" class="trace-evaluation-report trace-evaluation-report--icon" data-evaluation-id="' + escapeHtml(evaluationId) + '" data-evaluation-code="' + escapeHtml(evaluationCode) + '" title="Ver ficha de evaluaci&oacute;n" aria-label="Ver ficha de evaluaci&oacute;n"><i class="fa fa-file-text-o" aria-hidden="true"></i></button>';
+        };
+
+        function traceCompactGroupFactor(groupFactor) {
+            var value = $.trim(String(groupFactor || ''));
+            var match;
+            if (!value) { return '—'; }
+            match = value.match(/^(AB|A|B|O)\s*(POSITIVO|NEGATIVO|POS|NEG|\+|-)$/i);
+            if (!match) { return value; }
+            return match[1].toUpperCase() + (/^(POSITIVO|POS|\+)$/i.test(match[2]) ? '+' : '-');
+        }
+
+        window.traceEvaluationFormatter = function (value, row) {
+            var status = traceValue(row, 'Evaluacion.EstadoEvaluacionStr') || 'Pendiente';
+            var normalized = String(status).toUpperCase();
+            var cssClass = normalized.indexOf('NO APTO') >= 0 ? 'trace-status--warning' :
+                (normalized.indexOf('APTO') >= 0 ? 'trace-status--ok' : 'trace-status--neutral');
+            return '<span class="trace-status ' + cssClass + '">' + escapeHtml(status) + '</span>';
+        };
+
+        window.traceLastMovementFormatter = function (value, row) {
+            var date = value || 'Sin salida';
+            var movementDate = row && row.FechaCreacionStr ? row.FechaCreacionStr : '';
+            var user = row && row.NombreUserSalida ? row.NombreUserSalida : '';
+            return '<div class="trace-last-movement"><strong>' + escapeHtml(date) + '</strong>' +
+                (movementDate && movementDate !== date ? '<span>Mov.: ' + escapeHtml(movementDate) + '</span>' : '') +
+                (user ? '<span>' + escapeHtml(user) + '</span>' : '') + '</div>';
+        };
+
+        window.traceIntegralFormatter = function (value, row) {
+            var key = 'integral-' + (++integralSequence);
+            integralRows[key] = row;
+            return '<button type="button" class="trace-integral-button" data-integral-key="' + key + '" title="Ver detalle de la unidad" aria-label="Ver detalle de la unidad" aria-expanded="false"><i class="fa fa-plus" aria-hidden="true"></i><span class="sr-only">Ver detalle de la unidad</span></button>';
+        };
+
+        window.tracePostulanteFormatter = function (value, row) {
+            var key;
+            if (!row || !row.NombrePostulante) {
+                return '<span class="trace-empty-cell">Sin postulante</span>';
+            }
+
+            key = 'postulante-' + (++postulanteSequence);
+            postulantes[key] = row;
+            return '<button type="button" class="trace-postulante-button" data-postulante-key="' + key + '" title="Ver detalle del postulante" aria-label="Ver detalle del postulante" aria-expanded="false"><i class="fa fa-users" aria-hidden="true"></i><span class="sr-only">Ver detalle del postulante</span></button>';
+        };
+
+        window.traceTamizajeFormatter = function (value) {
+            var normalized = $.trim(String(value || '')).toUpperCase();
+            if (!normalized) {
+                return '<span class="trace-empty-cell">&mdash;</span>';
+            }
+            return '<span class="trace-status ' + (normalized === 'APTO' ? 'trace-status--ok' : 'trace-status--warning') + '">' + escapeHtml(value) + '</span>';
+        };
+
+        window.traceCompatibilityFormatter = function (value) {
+            var compatible = String(value || '').toUpperCase() === 'COMPATIBLE';
+            var pending = String(value || '').toUpperCase() === 'SIN PRUEBA';
+            return '<span class="trace-status ' + (compatible ? 'trace-status--ok' : (pending ? 'trace-status--neutral' : 'trace-status--warning')) + '">' + escapeHtml(value || 'Sin resultado') + '</span>';
+        };
+
+        window.traceAdverseReactionFormatter = function (value, row) {
+            var nombre = $.trim(String(value || ''));
+            var tieneReaccion = row && row.TipoReaccionAdversaId && nombre && !/^sin reacción adversa$/i.test(nombre);
+            if (!tieneReaccion) {
+                return '<span class="trace-empty-cell">&mdash;</span>';
+            }
+
+            var observacion = $.trim(String(row.ObservacionReaccionAdversa || ''));
+            var title = observacion ? ' title="' + escapeHtml(observacion) + '"' : '';
+            return '<span class="trace-status trace-status--adverse"' + title + '>' + escapeHtml(nombre) + '</span>';
+        };
+
+        function toggleIntegralSubitem($button, row) {
+            var $row = $button.closest('tr');
+            var $table = $row.closest('table');
+            var $currentSubitem = $row.next('.trace-integral-subrow');
+            var columns = $row.children('td').length;
+
+            if (!row || !$row.length) { return; }
+
+            $table.find('.trace-integral-subrow').remove();
+            $table.find('.trace-integral-button')
+                .removeClass('is-expanded')
+                .attr({ 'aria-expanded': 'false', title: 'Ver detalle de la unidad', 'aria-label': 'Ver detalle de la unidad' })
+                .find('i').removeClass('fa-minus').addClass('fa-plus');
+
+            if ($currentSubitem.length) { return; }
+
+            $row.after('<tr class="trace-integral-subrow"><td colspan="' + columns + '">' + integralSubitemHtml(row) + '</td></tr>');
+            $button
+                .addClass('is-expanded')
+                .attr({ 'aria-expanded': 'true', title: 'Ocultar detalle de la unidad', 'aria-label': 'Ocultar detalle de la unidad' })
+                .find('i').removeClass('fa-plus').addClass('fa-minus');
+            loadTraceComponents($row.next('.trace-integral-subrow'), row);
+        }
+
+        function integralSubitemHtml(row) {
+            var hemocomponente = row.AbreviaturaHemo || 'Hemocomponente';
+            var bolsa = row.NroBolsa || 'Sin bolsa';
+            var lote = traceValue(row, 'Evaluacion.NumeroLoteDonante') || traceValue(row, 'Evaluacion.NumeroLoteCandidato') || 'Sin lote';
+            return '<article class="trace-integral-inline" aria-label="Recorrido integral de la unidad">' +
+                '<header>' +
+                    '<div>' +
+                        '<div><span class="trace-eyebrow">Ruta de la unidad</span><h3>' + escapeHtml(hemocomponente) + ' · Bolsa ' + escapeHtml(bolsa) + ' · Lote ' + escapeHtml(lote) + '</h3></div>' +
+                    '</div>' +
+                '</header>' +
+                traceComponentsLoadingHtml() +
+                '<div class="trace-integral-timeline">' +
+                    traceTimelineItem('Extracción', 'fa-tint', traceUserName(row.UsuarioExtraccion), row.FechaExtraccionStr, '') +
+                    traceTimelineItem('Tamizaje', 'fa-flask', traceUserName(row.UsuarioTamizaje), row.FechaTamizajeStr, row.TamizajeAptoStr, row) +
+                    traceTimelineItem('Fraccionamiento', 'fa-random', traceUserName(row.UsuarioFracciona), row.FechaFraccionaStr, '') +
+                    traceTimelineItem('Almacenamiento', 'fa-archive', traceUserName(row.UsuarioAlmacena), row.FechaAlmacenadoStr, '') +
+                    traceTimelineItem('Compatibilidad', 'fa-check-circle', traceUserName(row.UsuarioPruebaComp), row.FechaPruebaComStr, '') +
+                    traceTimelineItem('Salida', 'fa-sign-out', traceUserName(row.NombreUserSalida), row.FechaHemoSalidaStr, '') +
+                '</div>' +
+            '</article>';
+        }
+
+        function traceComponentsLoadingHtml() {
+            return '<section class="trace-unit-components" aria-label="Hemocomponentes de la unidad">' +
+                '<div class="trace-unit-components__content" aria-live="polite">' +
+                    '<div class="trace-components-loading"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"></i> Cargando hemocomponentes...</div>' +
+                '</div>' +
+            '</section>';
+        }
+
+        function loadTraceComponents($subitem, row) {
+            var $content = $subitem.find('.trace-unit-components__content');
+            var fallback = traceComponentFallback(row);
+
+            if (!$content.length) { return; }
+
+            if (!row || !row.EvaluacionId || !row.BSAnalisisId) {
+                $content.html(traceComponentsMarkup([fallback]));
+                return;
+            }
+
+            $.ajax({
+                url: traceComponentsApi,
+                method: 'POST',
+                dataType: 'json',
+                data: {
+                    evaluacionId: row.EvaluacionId,
+                    bsAnalisisId: row.BSAnalisisId
+                }
+            }).done(function (response) {
+                var components = response && $.isArray(response.rows) ? response.rows : [];
+                if (!$.contains(document, $content[0])) { return; }
+                $content.html(traceComponentsMarkup(components.length ? components : [fallback]));
+            }).fail(function () {
+                if (!$.contains(document, $content[0])) { return; }
+                $content.html(traceComponentsMarkup([fallback]));
+            });
+        }
+
+        function traceComponentFallback(row) {
+            return {
+                CodigoHemocomponente: '',
+                NombreHemocomponente: row && (row.NombreHemocomponente || row.AbreviaturaHemo),
+                FechaVencimiento: row && row.FechaVencimientoStr,
+                Stock: row && row.ValorAlmacen,
+                SelloCalidad: row && row.SelloCalidadAlmacen
+            };
+        }
+
+        function traceComponentsMarkup(components) {
+            var rows = $.map(components || [], function (component, index) {
+                var name = component.NombreHemocomponente || component.SiglaHemocomponente || 'Hemocomponente no registrado';
+                var expiration = component.FechaVencimiento || component.FechaVencimientoStr || 'No registrada';
+                var stock = traceStorageValue(component.Stock);
+                var seal = component.SelloCalidad || 'No registrado';
+
+                return '<tr>' +
+                    '<td><span class="trace-component-table__name">' + escapeHtml(name) + '</span></td>' +
+                    '<td><span class="trace-component-table__value">' + escapeHtml(expiration) + '</span></td>' +
+                    '<td><span class="trace-component-table__value">' + escapeHtml(stock) + '</span></td>' +
+                    '<td><span class="trace-component-table__value">' + escapeHtml(seal) + '</span></td>' +
+                '</tr>';
+            }).join('');
+
+            return rows ? '<div class="trace-component-table-wrap"><table class="trace-component-table"><thead><tr>' +
+                '<th>Hemocomponente</th><th>Fecha vcto.</th><th>Valor almacen</th><th>Sello de calidad</th>' +
+                '</tr></thead><tbody>' + rows + '</tbody></table></div>' :
+                '<div class="trace-components-empty"><i class="fa fa-info-circle" aria-hidden="true"></i> No se encontraron hemocomponentes para esta unidad.</div>';
+        }
+
+        function traceStorageValue(value) {
+            var numericValue;
+            if (value === null || typeof value === 'undefined' || value === '') { return 'No registrado'; }
+            numericValue = Number(value);
+            if (isNaN(numericValue)) { return String(value); }
+            return numericValue % 1 === 0 ? String(numericValue) : numericValue.toFixed(2).replace(/\.?0+$/, '');
+        }
+
+        function traceTimelineItem(title, icon, user, date, result, row) {
+            var hasDate = !!date;
+            var resultHtml = result ? '<span class="trace-timeline__status">' + escapeHtml(result) + '</span>' : '';
+            var canOpenScreening = icon === 'fa-flask' && row && row.BSAnalisisId;
+            var lot = traceValue(row, 'Evaluacion.NumeroLoteDonante') || traceValue(row, 'Evaluacion.NumeroLoteCandidato') || '';
+            var wrapper = canOpenScreening ? 'button' : 'div';
+            var attributes = canOpenScreening
+                ? ' type="button" title="Ver resultados de tamizaje" aria-label="Ver resultados de tamizaje" data-bsanalisis-id="' + escapeHtml(row.BSAnalisisId) + '" data-bolsa="' + escapeHtml(row.NroBolsa || '') + '" data-lote="' + escapeHtml(lot) + '" data-donante="' + escapeHtml(row.NombrePostulante || '') + '"'
+                : '';
+            var tone = {
+                'fa-tint': 'extraction',
+                'fa-flask': 'screening',
+                'fa-random': 'fractionation',
+                'fa-archive': 'storage',
+                'fa-check-circle': 'compatibility',
+                'fa-sign-out': 'output'
+            }[icon] || 'default';
+            return '<' + wrapper + ' class="trace-timeline__item trace-timeline__item--' + tone + (hasDate ? ' is-complete' : '') + (canOpenScreening ? ' trace-screening-detail' : '') + '"' + attributes + '>' +
+                '<span class="trace-timeline__icon" aria-hidden="true"><i class="fa ' + icon + '"></i></span>' +
+                '<div><strong>' + escapeHtml(title) + '</strong><time>' + escapeHtml(date || 'Sin registro') + '</time><span>' + escapeHtml(user || 'Sin usuario registrado') + '</span>' + resultHtml + '</div>' +
+            '</' + wrapper + '>';
+        }
+
+        function openTraceScreening($button) {
+            var bsAnalisisId = Number($button.attr('data-bsanalisis-id'));
+            var requestVersion = ++screeningRequestVersion;
+            var $modal = $('#traceScreeningModal');
+
+            if (!bsAnalisisId) { return; }
+
+            $('#traceScreeningBag').text($button.attr('data-bolsa') || '—');
+            $('#traceScreeningLot').text($button.attr('data-lote') || '—');
+            $('#traceScreeningDonor').text($button.attr('data-donante') || '—');
+            $('#traceScreeningDate').text('—');
+            $('#traceScreeningResults').html('<div class="trace-screening-modal__loading"><i class="fa fa-circle-o-notch fa-spin" aria-hidden="true"></i> Cargando resultados...</div>');
+            $modal.modal('show');
+
+            if (screeningRequest && screeningRequest.readyState !== 4) {
+                screeningRequest.abort();
+            }
+
+            screeningRequest = $.ajax({
+                url: traceScreeningApi,
+                method: 'POST',
+                dataType: 'json',
+                data: { bsAnalisisId: bsAnalisisId }
+            }).done(function (response) {
+                if (requestVersion !== screeningRequestVersion) { return; }
+                $('#traceScreeningDate').text(response && response.realizado && response.fechaTamizaje ? response.fechaTamizaje : '—');
+                $('#traceScreeningResults').html(traceScreeningResultsMarkup(response));
+            }).fail(function (xhr, status) {
+                if (requestVersion !== screeningRequestVersion || status === 'abort') { return; }
+                $('#traceScreeningResults').html('<div class="trace-screening-modal__empty"><i class="fa fa-exclamation-circle" aria-hidden="true"></i> No fue posible cargar los resultados de tamizaje.</div>');
+            });
+        }
+
+        function traceScreeningResultsMarkup(response) {
+            var markerNames = [
+                { key: 'Anti VIH I/II', label: 'Anti VIH I/II' },
+                { key: 'Anti VHC', label: 'Anti VHC' },
+                { key: 'Anti HTLV I/II', label: 'Anti HTLV I/II' },
+                { key: 'Anti Core VHB', label: 'Anti Core VHB' },
+                { key: 'Anti Chagas', label: 'Anti Chagas' },
+                { key: 'Sifilis', label: 'S&iacute;filis' },
+                { key: 'HBsAg', label: 'HBsAg' }
+            ];
+            var values = {};
+            var markers = response && response.realizado && $.isArray(response.marcadores) ? response.marcadores : [];
+
+            $.each(markers, function (_, marker) {
+                if (marker && marker.nombre) {
+                    values[marker.nombre] = marker.resultado || '';
+                }
+            });
+
+            return '<table class="trace-screening-table"><thead><tr><th>Marcador</th><th>Resultado</th></tr></thead><tbody>' +
+                $.map(markerNames, function (marker) {
+                    return '<tr><td>' + marker.label + '</td><td>' + traceScreeningResultBadge(values[marker.key] || '') + '</td></tr>';
+                }).join('') +
+                '</tbody></table>';
+        }
+
+        function traceScreeningResultBadge(value) {
+            var normalized = $.trim(String(value || '')).toUpperCase();
+            if (normalized === 'REACTIVO') {
+                return '<span class="trace-screening-result trace-screening-result--reactive">Reactivo</span>';
+            }
+            if (normalized === 'NO REACTIVO') {
+                return '<span class="trace-screening-result trace-screening-result--safe">No reactivo</span>';
+            }
+            return '<span class="trace-screening-result trace-screening-result--empty">&mdash;</span>';
+        }
+
+        function traceUserName(user) {
+            if (!user) { return ''; }
+            if (typeof user === 'string') { return user; }
+            if (user.NombreCompletoAlt) { return user.NombreCompletoAlt; }
+            return $.grep([user.ApellidoPaterno, user.ApellidoMaterno, user.Nombres], function (part) {
+                return !!part;
+            }).join(' ');
+        }
+
+        function traceValue(object, path) {
+            var current = object;
+            $.each(path.split('.'), function (_, property) {
+                current = current == null ? null : current[property];
+            });
+            return current == null ? '' : current;
+        }
+
+        function togglePostulanteSubitem($button, row) {
+            var $row = $button.closest('tr');
+            var $table = $row.closest('table');
+            var $currentSubitem = $row.next('.trace-postulante-subrow');
+            var columns = $row.children('td').length;
+
+            if (!row || !$row.length) { return; }
+
+            $table.find('.trace-postulante-subrow').remove();
+            $table.find('.trace-postulante-button').removeClass('is-expanded').attr('aria-expanded', 'false');
+
+            if ($currentSubitem.length) { return; }
+
+            $row.after('<tr class="trace-postulante-subrow"><td colspan="' + columns + '">' + postulanteSubitemHtml(row) + '</td></tr>');
+            $button.addClass('is-expanded').attr('aria-expanded', 'true');
+        }
+
+        function postulanteSubitemHtml(row) {
+            return '<article class="trace-postulante-inline" aria-label="Detalle del postulante asociado">' +
+                '<header>' +
+                    '<h3>' + escapeHtml(row.NombrePostulante || 'Postulante no identificado') + '</h3>' +
+                    '<button type="button" class="trace-postulante-inline__close" title="Ocultar detalle" aria-label="Ocultar detalle del postulante"><i class="fa fa-times" aria-hidden="true"></i></button>' +
+                '</header>' +
+                '<dl class="trace-postulante-inline__grid">' +
+                    detailItem('DNI', row.DocumentoPostulante, 'No registrado') +
+                    detailItem('Sexo', row.SexoPostulante, 'No registrado') +
+                    detailItem('Fecha de evaluación', row.FechaEvaluacionPostulante, 'No registrada') +
+                    detailItem('Estado de evaluación', row.EstadoEvaluacionPostulante, 'Pendiente') +
+                    detailItem('Tipo de donación', row.TipoDonacionPostulante, 'No registrado') +
+                    detailItem('G. S. / F.', row.GrupoPostulante, 'No registrado') +
+                    detailItem('Fenotipo', row.FenotipoRH, 'No registrado') +
+                '</dl>' + traceEvaluationReportAction(row) +
+            '</article>';
+        }
+
+        function traceEvaluationReportAction(row) {
+            var evaluationId = row && (row.EvaluacionId || traceValue(row, 'Evaluacion.EvaluacionId'));
+            var evaluationCode = traceValue(row, 'Evaluacion.CodigoEvaluacion') || (row && row.CodigoEvaluacion) || '';
+            if (!evaluationId) { return ''; }
+            return '<footer class="trace-evaluation-access"><button type="button" class="trace-evaluation-report" data-evaluation-id="' + escapeHtml(evaluationId) + '" data-evaluation-code="' + escapeHtml(evaluationCode) + '">' +
+                '<i class="fa fa-file-text-o" aria-hidden="true"></i> Ver ficha de evaluaci&oacute;n</button></footer>';
+        }
+
+        function openEvaluationReport($button) {
+            var evaluationId = Number($button.attr('data-evaluation-id'));
+            var evaluationCode = $button.attr('data-evaluation-code') || '';
+            var reportWindow;
+
+            if (!evaluationId) { return; }
+
+            reportWindow = window.open('about:blank', 'fichaEvaluacion', 'width=1100,height=780,resizable=yes,scrollbars=yes');
+            if (!reportWindow) {
+                window.alert('El navegador bloque&oacute; la apertura de la ficha de evaluaci&oacute;n. Habilita las ventanas emergentes e int&eacute;ntalo nuevamente.');
+                return;
+            }
+
+            $button.prop('disabled', true).addClass('is-loading');
+            $.ajax({
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                url: evaluationReportApi,
+                dataType: 'json',
+                data: JSON.stringify({ evaluacionId: evaluationId, codigoEvaluacion: evaluationCode })
+            }).done(function () {
+                reportWindow.location.href = evaluationReportViewer;
+            }).fail(function () {
+                if (!reportWindow.closed) {
+                    reportWindow.close();
+                }
+                window.alert('No fue posible generar la ficha de evaluaci&oacute;n del donante.');
+            }).always(function () {
+                $button.prop('disabled', false).removeClass('is-loading');
+            });
+        }
+
+        function detailItem(label, value, fallback) {
+            return '<div><dt>' + escapeHtml(label) + '</dt><dd>' + escapeHtml(value || fallback) + '</dd></div>';
+        }
+
+        function escapeHtml(value) {
+            return $('<div/>').text(value == null ? '' : value).html();
+        }
+    }(jQuery));
+</script>

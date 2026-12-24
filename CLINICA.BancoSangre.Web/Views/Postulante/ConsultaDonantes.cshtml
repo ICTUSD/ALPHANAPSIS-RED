@@ -1,0 +1,250 @@
+﻿@using CLINICA.BancoSangre.Utilitarios;
+@{
+    var PAGESIZE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Grilla.pageSize");
+    var TODOS = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Todos");
+    var SELECCIONE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Seleccione");
+}
+<div id="view_list" class="donor-page">
+    <form class="donor-list-form">
+        <section class="maintenance-hero donor-hero" aria-labelledby="donorTitle">
+            <div class="maintenance-hero__intro">
+                <nav class="maintenance-breadcrumb" aria-label="Ruta de navegación">
+                    <a href="@Url.Content("~/Mantenimiento/Bienvenido")" title="Ir al inicio">
+                        <i class="fa fa-home" aria-hidden="true"></i>
+                        Inicio
+                    </a>
+                    <span class="maintenance-breadcrumb__separator" aria-hidden="true">/</span>
+                    <span>Donantes</span>
+                </nav>
+                <h1 id="donorTitle">Trazabilidad donantes</h1>
+                <p>Consulta la trazabilidad integral de los donantes.</p>
+            </div>
+
+            <div class="maintenance-hero__controls donor-hero__controls" aria-label="Filtros de consulta de donantes">
+                <div class="maintenance-filter-grid donor-filter-grid donor-traceability-filter-grid">
+                    <div class="maintenance-field">
+                        <label for="txtDonante">Donante</label>
+                        <input type="text" id="txtDonante" class="form-control" placeholder="DNI o apellidos y nombres" maxlength="100" />
+                    </div>
+                    <div class="maintenance-field">
+                        <label for="ddlTipoTrazabilidad">Trazabilidad</label>
+                        <select id="ddlTipoTrazabilidad" class="form-control" aria-label="Tipo de trazabilidad">
+                            <option value="donantes" selected="selected">Donantes</option>
+                            <option value="receptores">Receptores</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="maintenance-actions donor-actions">
+                    <button id="btnConsultar" type="button" class="btn maintenance-btn maintenance-btn--search">
+                        <i class="fa fa-search" aria-hidden="true"></i> Consultar
+                    </button>
+                    <button id="btnLimpiar" type="button" class="btn maintenance-btn maintenance-btn--clear">
+                        <i class="fa fa-eraser" aria-hidden="true"></i> Limpiar
+                    </button>
+                    <button id="btnDescargaReporte" type="button" class="btn maintenance-btn maintenance-btn--export">
+                        <i class="fa fa-download" aria-hidden="true"></i> Exportar
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="maintenance-table-card modern-table-card donor-table-card" aria-labelledby="donorListTitle">
+            <header class="maintenance-table-card__header donor-table-card__header">
+                <div>
+                    <h2 id="donorListTitle">Listado de donantes</h2>
+                    <p>Resultados de acuerdo con los filtros seleccionados.</p>
+                </div>
+                <span id="donorResultCount" class="donor-result-count" aria-live="polite">0 registros</span>
+            </header>
+            <div class="maintenance-table-card__body donor-table-scroll">
+                <table id="tblRegistros" data-row-style="rowStyle" class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="36">#</th>
+                            <th data-field="Donante" data-formatter="donorNameFormatter" data-align="left" data-halign="left" data-valign="middle" data-width="210">Donante</th>
+                            <th data-field="Sexo" data-formatter="donorGenderFormatter" data-align="center" data-halign="center" data-valign="middle" data-width="56">Sexo</th>
+                            <th data-field="NumeroDocumento" data-formatter="donorIdentityFormatter" data-align="center" data-halign="center" data-valign="middle" data-width="125">Documento</th>
+                            <th data-field="Edad" data-align="center" data-halign="center" data-valign="middle" data-width="52">Edad</th>
+                            <th data-field="GS" data-formatter="donorBloodGroupFormatter" data-align="center" data-halign="center" data-valign="middle" data-width="58">G. S.</th>
+                            <th data-field="Celular" data-formatter="donorContactFormatter" data-align="left" data-halign="left" data-valign="middle" data-width="105">Celular</th>
+                            <th data-field="Direccion" data-formatter="donorAddressFormatter" data-align="left" data-halign="left" data-valign="middle" data-width="185">Dirección</th>
+                            <th data-formatter="donorTraceActionFormatter" data-align="center" data-halign="center" data-valign="middle" data-width="126">Trazabilidad</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </section>
+    </form>
+</div>
+
+
+
+<script>
+    var PAGE_URL = '@Url.Content("~/Postulante")';
+    var PAGE_COMMON = '@Url.Content("~/Common")';
+    var TIPO_REPORTE = "@((int)CLINICA.BancoSangre.Utilitarios.TipoReporte.ReporteConsultaDonantes)";
+    var pathImg = '@Url.Content("~/dist/img")';
+    var rutaHandler = '@Url.Content("~/Handler/DocumentManager.ashx")';
+    var donorTraceUrl = '@Url.Action("TrazabilidadDonanteDetalle", "Postulante")';
+    var donorTraceabilityListUrl = '@Url.Action("ConsultaDonantes", "Postulante")';
+    var recipientTraceabilityListUrl = '@Url.Action("TrazabilidadHD", "Trazabilidad")';
+    var $table = $('#tblRegistros');
+    var PAGESIZE = '@PAGESIZE';
+        $(function () {
+            $("#btnDescargaReporte").click(DescargarReporte);
+            $("#btnConsultar").click(function () {
+                $table.bootstrapTable('refresh');
+            });
+
+            $("#txtDonante").on("keydown", function (event) {
+                if (event.which === 13) {
+                    event.preventDefault();
+                    $("#btnConsultar").trigger("click");
+                }
+            });
+
+        $("#btnLimpiar").click(function () {
+            $("#txtDonante").val("");
+            $("#btnConsultar").trigger("click");
+        });
+
+        $("#ddlTipoTrazabilidad").on("change", function () {
+            var destino = $(this).val() === "receptores"
+                ? recipientTraceabilityListUrl
+                : donorTraceabilityListUrl;
+
+            $(this).prop("disabled", true);
+            if (typeof NavegarConCarga === "function") {
+                NavegarConCarga(destino);
+            } else {
+                window.location.assign(destino);
+            }
+        });
+
+        $(".donor-list-form").on("submit", function (event) {
+            event.preventDefault();
+            $("#btnConsultar").trigger("click");
+        });
+
+        ListarRegistros();
+    });
+
+    $(document).on('keyup', "input[type=text]", function () {
+        $(this).val(function (_, val) {
+            return val.toUpperCase();
+        });
+    });
+
+    function DescargarReporte() {
+        window.location.href = String.Format("{0}?idTipoReporte={1}&donante={2}", rutaHandler, TIPO_REPORTE, $("#txtDonante").val());
+    }
+
+    function ListarRegistros() {
+        $table.bootstrapTable({
+            url: PAGE_URL + "/ListarConsultaDonantes",
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            pageList: [10, 25, 50, 100],
+            sortName: 'Nombre',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    donante : $("#txtDonante").val()=="" ? null : $("#txtDonante").val(),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                var total = res && typeof res.total !== "undefined" ? res.total : 0;
+                $("#donorResultCount").text(total + (total === 1 ? " registro" : " registros"));
+                return res;
+            }
+        });
+    }
+
+    function donorEscape(value) {
+        return $("<div />").text(value == null ? "" : value).html();
+    }
+
+    function donorBadge(value, modifier) {
+        var texto = value == null || $.trim(value.toString()) === "" || value === "-" ? "—" : donorEscape(value);
+        return "<span class='donor-badge " + modifier + "'>" + texto + "</span>";
+    }
+
+    function donorDateFormatter(value) {
+        var texto = value == null || $.trim(value.toString()) === "" || value === "-" ? "—" : donorEscape(value);
+        return "<span class='donor-date'>" + texto + "</span>";
+    }
+
+    function donorNameFormatter(value) {
+        var texto = value == null || $.trim(value.toString()) === "" || value === "-" ? "—" : donorEscape(value);
+        return "<span class='donor-list-name' title='" + texto + "'>" + texto + "</span>";
+    }
+
+    function donorIdentityFormatter(value, row) {
+        var numero = value == null || $.trim(value.toString()) === "" || value === "-" ? "—" : donorEscape(value);
+        var tipo = row && row.TipoDocumento ? donorEscape(row.TipoDocumento) : "Doc.";
+        return "<span class='donor-identity'><small>" + tipo + "</small><strong>" + numero + "</strong></span>";
+    }
+
+    function donorGenderFormatter(value) {
+        var sexo = value == null ? "" : $.trim(value.toString()).toUpperCase();
+        var modifier = sexo === "F" ? "donor-badge--female" : (sexo === "M" ? "donor-badge--male" : "donor-badge--muted");
+        return donorBadge(value, modifier);
+    }
+
+    function donorBloodGroupFormatter(value) {
+        return donorBadge(value, "donor-badge--blood");
+    }
+
+    function donorContactFormatter(value) {
+        var texto = value == null || $.trim(value.toString()) === "" || value === "-" ? "No registrado" : donorEscape(value);
+        return "<span class='donor-contact'>" + texto + "</span>";
+    }
+
+    function donorAddressFormatter(value) {
+        var texto = value == null || $.trim(value.toString()) === "" || value === "-" ? "No registrada" : donorEscape(value);
+        return "<span class='donor-address' title='" + texto + "'>" + texto + "</span>";
+    }
+
+    function donorTraceActionFormatter(value, row) {
+        var documento = row && row.NumeroDocumento ? $.trim(String(row.NumeroDocumento)) : "";
+
+        if (!documento || documento === "-") {
+            return "<span class='donor-trace-action donor-trace-action--disabled'><i class='fa fa-info-circle' aria-hidden='true'></i> Sin documento</span>";
+        }
+
+        return "<a class='donor-trace-action' href='" + donorTraceUrl + "?documento=" + encodeURIComponent(documento) + "' title='Ver trazabilidad completa del donante'>" +
+            "<i class='fa fa-sitemap' aria-hidden='true'></i><span>Trazabilidad</span></a>";
+    }
+
+    function donorInfoBadgeFormatter(value) {
+        return donorBadge(value, "donor-badge--info");
+    }
+
+    function donorEvaluationFormatter(value) {
+        var evaluacion = value == null ? "" : $.trim(value.toString()).toLowerCase();
+        var modifier = evaluacion === "apto" ? "donor-badge--success" : (evaluacion.indexOf("no apto") >= 0 ? "donor-badge--danger" : "donor-badge--muted");
+        return donorBadge(value, modifier);
+    }
+
+    function donorExclusionFormatter(value) {
+        var exclusion = value == null ? "" : $.trim(value.toString());
+        return donorBadge(value, exclusion === "" || exclusion === "-" ? "donor-badge--muted" : "donor-badge--warning");
+    }
+
+    function donorScreeningFormatter(value) {
+        var tamizaje = value == null ? "" : $.trim(value.toString()).toLowerCase();
+        var esReactivo = tamizaje.indexOf("reactivo") >= 0 && tamizaje.indexOf("no reactivo") < 0;
+        var esConforme = tamizaje.indexOf("no reactivo") >= 0 || tamizaje.indexOf("negativo") >= 0 || tamizaje.indexOf("apto") >= 0;
+        return donorBadge(value, esReactivo ? "donor-badge--danger" : (esConforme ? "donor-badge--success" : "donor-badge--muted"));
+    }
+
+</script>

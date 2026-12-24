@@ -1,0 +1,94 @@
+WORK\WBD ClinicaBancoSangre sa sa12345
+
+Command
+
+WORK\WBD ClinicaBancoSangre sa sa12345
+
+Command
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="DbUpdateException"
+Exception.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="UpdateException"
+Exception.InnerException1.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException1.Source="EntityFramework"
+Exception.InnerException2.Type="UpdateException"
+Exception.InnerException2.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException2.Source="EntityFramework"
+Exception.StackTrace="   en System.Data.Entity.Internal.InternalContext.SaveChanges()
+   en System.Data.Entity.Internal.LazyInternalContext.SaveChanges()
+   en System.Data.Entity.DbContext.SaveChanges()
+   en CLINICA.BancoSangre.Datos.EfRepositorio`1.Insert(T entity) en D:\Work\USD\ProyBS\Clinica HD\CLINICA.BancoSangre.Datos\EfRepositorio.cs:línea 35
+   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulante(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) en D:\Work\USD\ProyBS\Clinica HD\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 286"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="DbUpdateException"
+Exception.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="UpdateException"
+Exception.InnerException1.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException1.Source="EntityFramework"
+Exception.InnerException2.Type="UpdateException"
+Exception.InnerException2.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException2.Source="EntityFramework"
+Exception.StackTrace="   en System.Data.Entity.Internal.InternalContext.SaveChanges()
+   en System.Data.Entity.Internal.LazyInternalContext.SaveChanges()
+   en System.Data.Entity.DbContext.SaveChanges()
+   en CLINICA.BancoSangre.Datos.EfRepositorio`1.Insert(T entity) en D:\Work\USD\ProyBS\Clinica HD\CLINICA.BancoSangre.Datos\EfRepositorio.cs:línea 35
+   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulante(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) en D:\Work\USD\ProyBS\Clinica HD\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 286"
+
+
+WORK\WBD ClinicaBancoSangre sa sa12345
+
+Command
+
+WORK\WBD ClinicaBancoSangre sa sa12345
+
+Command
+
+WORK\WBD ClinicaBancoSangre sa sa12345
+
+Command
+
+WORK\WBD ClinicaBancoSangre sa sa12345
+
+Command
+
+WORK\WBD ClinicaBancoSangre sa sa12345
+
+Command
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="InvalidOperationException"
+Exception.Message="The model backing the 'ModelBD' context has changed since the database was created. Consider using Code First Migrations to update the database (http://go.microsoft.com/fwlink/?LinkId=238269)."
+Exception.Source="EntityFramework"
+Exception.StackTrace="   en System.Data.Entity.CreateDatabaseIfNotExists`1.InitializeDatabase(TContext context)
+   en System.Data.Entity.Internal.InternalContext.<>c__DisplayClassf`1.<CreateInitializationAction>b__e()
+   en System.Data.Entity.Internal.InternalContext.PerformInitializationAction(Action action)
+   en System.Data.Entity.Internal.InternalContext.PerformDatabaseInitialization()
+   en System.Data.Entity.Internal.LazyInternalContext.<InitializeDatabase>b__4(InternalContext c)
+   en System.Data.Entity.Internal.RetryAction`1.PerformAction(TInput input)
+   en System.Data.Entity.Internal.LazyInternalContext.InitializeDatabaseAction(Action`1 action)
+   en System.Data.Entity.Internal.LazyInternalContext.InitializeDatabase()
+   en System.Data.Entity.Internal.InternalContext.GetEntitySetAndBaseTypeForType(Type entityType)
+   en System.Data.Entity.Internal.Linq.InternalSet`1.Initialize()
+   en System.Data.Entity.Internal.Linq.InternalSet`1.get_InternalContext()
+   en System.Data.Entity.Infrastructure.DbQuery`1.System.Linq.IQueryable.get_Provider()
+   en System.Linq.Queryable.Where[TSource](IQueryable`1 source, Expression`1 predicate)
+   en CLINICA.BancoSangre.Servicios.Bussiness.UsuarioProvider.AutenticarUsuario(String username, String password) en D:\Work\USD\ProyBS\Clinica HD\CLINICA.BancoSangre.Servicios\Bussiness\UsuarioProvider.cs:línea 308"
+
+

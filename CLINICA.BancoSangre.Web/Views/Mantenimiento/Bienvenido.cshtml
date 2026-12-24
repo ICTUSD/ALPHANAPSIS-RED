@@ -1,0 +1,548 @@
+﻿
+@using CLINICA.BancoSangre.Entidades
+@{
+    ViewBag.Title = "Panel principal";
+
+    var usuarioActual = Session["LoginUsuario"] as Usuario;
+    var nombreUsuario = usuarioActual != null ? usuarioActual.NombreCompletoAlt.Trim() : "Usuario";
+
+    if (String.IsNullOrWhiteSpace(nombreUsuario) && usuarioActual != null)
+    {
+        nombreUsuario = usuarioActual.Username;
+    }
+
+    var usuarioId = Session["UsuarioId"] == null ? 0 : Convert.ToInt32(Session["UsuarioId"]);
+    var opcionesUsuario = new CLINICA.BancoSangre.Web.MetodosUtiles().ObtenerOpcionesUsuario(usuarioId);
+    Func<string, bool> puedeVer = ruta => CLINICA.BancoSangre.Web.AutorizacionPermisos.TieneRuta(opcionesUsuario, ruta);
+
+    var puedeReceptor = puedeVer("~/Receptor/ReceptorHD");
+    var puedePostulanteRegistro = puedeVer("~/Postulante/RegistroPostHD");
+    var puedePostulanteAdm = puedeVer("~/Postulante/PostulanteADMBS");
+    var puedeConsultaDonantes = puedeVer("~/Postulante/ConsultaDonantes");
+    var puedePostulante = puedePostulanteRegistro || puedePostulanteAdm || puedeConsultaDonantes;
+    var rutaPostulante = puedePostulanteRegistro
+        ? "~/Postulante/RegistroPostHD"
+        : (puedePostulanteAdm ? "~/Postulante/PostulanteADMBS" : "~/Postulante/ConsultaDonantes");
+    var textoPostulante = puedePostulanteRegistro ? "Nueva ficha de postulante" : (puedePostulanteAdm ? "Postulantes ADM" : "Trazabilidad de donantes");
+    var puedeExtraccion = puedeVer("~/BSAnalisis/ExtraccionHD");
+    var puedeTamizaje = puedeVer("~/BSAnalisis/TamizajeHD");
+    var puedeTamizajeGlobal = puedeVer("~/BSAnalisis/TamizajeGlobal");
+    var puedeFraccionamiento = puedeVer("~/BSAnalisis/FraccionamientoHD");
+    var puedeAlmacenamiento = puedeVer("~/BSAnalisis/AlmacenamientoHD");
+    var puedeAlmacenamientoAdm = puedeVer("~/BSAnalisis/AlmacenamientoAdminHD");
+    var puedeSerologia = puedeVer("~/BSAnalisis/SerologiaHD");
+    var puedeCompatibilidad = puedeVer("~/PruebaCompatibilidad/Index");
+    var puedeSalida = puedeVer("~/BSAnalisis/SalidaHemocomponenteHD");
+    var puedeReingreso = puedeVer("~/BSAnalisis/ReingresoHemocomponente");
+    var puedeEliminacionHemocomponente = puedeVer("~/BSAnalisis/EliminaHemocomponente");
+    var puedeTrazabilidad = puedeVer("~/Trazabilidad/TrazabilidadHD");
+    var puedeEstadistica = puedeVer("~/Reportes/EstadisticaPronahebas");
+    var puedeReceptores = puedeReceptor || puedeTrazabilidad;
+    var rutaReceptores = puedeReceptor
+        ? "~/Receptor/ReceptorHD"
+        : "~/Trazabilidad/TrazabilidadHD";
+    var textoReceptores = puedeReceptor ? "Gestionar receptores" : "Trazabilidad de receptores";
+    var puedeModuloTamizaje = puedeTamizaje || puedeTamizajeGlobal;
+    var rutaTamizaje = puedeTamizaje ? "~/BSAnalisis/TamizajeHD" : "~/BSAnalisis/TamizajeGlobal";
+    var textoTamizaje = puedeTamizaje ? "Revisar muestras" : "Tamizaje global";
+    var puedeModuloAlmacenamiento = puedeAlmacenamiento || puedeAlmacenamientoAdm;
+    var rutaAlmacenamiento = puedeAlmacenamiento
+        ? "~/BSAnalisis/AlmacenamientoHD"
+        : "~/BSAnalisis/AlmacenamientoAdminHD";
+    var textoAlmacenamiento = puedeAlmacenamiento ? "Consultar existencias" : "Administrar existencias";
+    var puedeModuloSalidas = puedeSalida || puedeReingreso || puedeEliminacionHemocomponente;
+    var rutaSalidas = puedeSalida
+        ? "~/BSAnalisis/SalidaHemocomponenteHD"
+        : (puedeReingreso ? "~/BSAnalisis/ReingresoHemocomponente" : "~/BSAnalisis/EliminaHemocomponente");
+    var textoSalidas = puedeSalida ? "Registrar salidas" : (puedeReingreso ? "Reingresar hemocomponentes" : "Gestionar hemocomponentes");
+    var puedeVerPanelesInferiores = puedeTrazabilidad || puedeEstadistica;
+    var tieneBandejas = puedeTamizaje || puedeSalida || puedeCompatibilidad;
+    var permisoDenegado = TempData["PermisoDenegado"] != null;
+}
+
+<div class="blood-dashboard">
+    <section class="dashboard-hero" aria-labelledby="dashboardTitle">
+        <div class="dashboard-hero__content">
+            <h1 id="dashboardTitle">Hospital Regional Honorio Delgado</h1>
+            <p class="dashboard-hero__service-name">Banco de sangre</p>
+            <p class="dashboard-eyebrow dashboard-eyebrow--welcome">Bienvenido, @nombreUsuario</p>
+            <p class="dashboard-hero__description">Consulta el estado de la operación y accede a los procesos clínicos principales.</p>
+        </div>
+    </section>
+
+    <section class="dashboard-section" aria-label="Accesos principales">
+        <div class="dashboard-applications">
+            @if (puedePostulante)
+            {
+                <article class="dashboard-app dashboard-app--applicants dashboard-module-card">
+                    <div class="dashboard-module-card__content">
+                        <span class="dashboard-app__top"><a class="dashboard-module-card__icon-link" href="@Url.Content(rutaPostulante)" aria-label="Abrir Postulantes"><span class="dashboard-app__icon"><i class="fa fa-users" aria-hidden="true"></i></span></a><span class="dashboard-app__metric"><b class="dashboard-total is-loading" data-dashboard-total="PostulantesHoy" aria-live="polite">0</b><em>Hoy</em></span></span>
+                        <a class="dashboard-module-card__title-link" href="@Url.Content(rutaPostulante)"><strong>Postulantes</strong></a><small>@textoPostulante</small>
+                    </div>
+                    <button type="button" class="dashboard-module-card__menu" data-dashboard-module-menu aria-expanded="false" aria-controls="dashboardPostulantesOptions" title="Ver opciones de Postulantes" aria-label="Ver opciones de Postulantes"><i class="fa fa-sliders" aria-hidden="true"></i></button>
+                    <nav id="dashboardPostulantesOptions" class="dashboard-module-card__options" aria-label="Opciones de Postulantes" aria-hidden="true">
+                        <span>Postulantes</span>
+                        @if (puedePostulanteRegistro) { <a href="@Url.Content("~/Postulante/RegistroPostHD")"><i class="fa fa-user-plus" aria-hidden="true"></i>Nueva ficha</a> }
+                        @if (puedePostulanteAdm) { <a href="@Url.Content("~/Postulante/PostulanteADMBS")"><i class="fa fa-users" aria-hidden="true"></i>Postulantes ADM</a> }
+                        @if (puedeConsultaDonantes) { <a href="@Url.Content("~/Postulante/ConsultaDonantes")"><i class="fa fa-sitemap" aria-hidden="true"></i>Trazabilidad de donantes</a> }
+                    </nav>
+                </article>
+            }
+            @if (puedeReceptores)
+            {
+                <article class="dashboard-app dashboard-app--requests dashboard-module-card">
+                    <div class="dashboard-module-card__content">
+                        <span class="dashboard-app__top"><a class="dashboard-module-card__icon-link" href="@Url.Content(rutaReceptores)" aria-label="Abrir Receptores"><span class="dashboard-app__icon"><i class="fa fa-clipboard" aria-hidden="true"></i></span></a><span class="dashboard-app__metric"><b class="dashboard-total is-loading" data-dashboard-total="ReceptoresHoy" aria-live="polite">0</b><em>Hoy</em></span></span>
+                        <a class="dashboard-module-card__title-link" href="@Url.Content(rutaReceptores)"><strong>Receptores</strong></a><small>@textoReceptores</small>
+                    </div>
+                    <button type="button" class="dashboard-module-card__menu" data-dashboard-module-menu aria-expanded="false" aria-controls="dashboardReceptoresOptions" title="Ver opciones de Receptores" aria-label="Ver opciones de Receptores"><i class="fa fa-sliders" aria-hidden="true"></i></button>
+                    <nav id="dashboardReceptoresOptions" class="dashboard-module-card__options" aria-label="Opciones de Receptores" aria-hidden="true">
+                        <span>Receptores</span>
+                        @if (puedeReceptor) { <a href="@Url.Content("~/Receptor/ReceptorHD")"><i class="fa fa-user-md" aria-hidden="true"></i>Gestión de receptores</a> }
+                        @if (puedeCompatibilidad) { <a href="@Url.Content("~/PruebaCompatibilidad/Index")"><i class="fa fa-check-circle-o" aria-hidden="true"></i>Compatibilidad</a> }
+                        @if (puedeTrazabilidad) { <a href="@Url.Content("~/Trazabilidad/TrazabilidadHD")"><i class="fa fa-sitemap" aria-hidden="true"></i>Trazabilidad de receptores</a> }
+                    </nav>
+                </article>
+            }
+            @if (puedeCompatibilidad)
+            {
+                <article class="dashboard-app dashboard-app--compatibility dashboard-module-card">
+                    <div class="dashboard-module-card__content">
+                        <span class="dashboard-app__top"><a class="dashboard-module-card__icon-link" href="@Url.Content("~/PruebaCompatibilidad/Index")" aria-label="Abrir Compatibilidad"><span class="dashboard-app__icon"><i class="fa fa-check-circle-o" aria-hidden="true"></i></span></a></span>
+                        <a class="dashboard-module-card__title-link" href="@Url.Content("~/PruebaCompatibilidad/Index")"><strong>Compatibilidad</strong></a><small>Gestionar pruebas de compatibilidad</small>
+                    </div>
+                    <button type="button" class="dashboard-module-card__menu" data-dashboard-module-menu aria-expanded="false" aria-controls="dashboardCompatibilidadOptions" title="Ver opciones de Compatibilidad" aria-label="Ver opciones de Compatibilidad"><i class="fa fa-sliders" aria-hidden="true"></i></button>
+                    <nav id="dashboardCompatibilidadOptions" class="dashboard-module-card__options" aria-label="Opciones de Compatibilidad" aria-hidden="true">
+                        <span>Compatibilidad</span>
+                        <a href="@Url.Content("~/PruebaCompatibilidad/Index")"><i class="fa fa-check-circle-o" aria-hidden="true"></i>Pruebas de compatibilidad</a>
+                        @if (puedeReceptor) { <a href="@Url.Content("~/Receptor/ReceptorHD")"><i class="fa fa-user-md" aria-hidden="true"></i>Gestión de receptores</a> }
+                        @if (puedeTrazabilidad) { <a href="@Url.Content("~/Trazabilidad/TrazabilidadHD")"><i class="fa fa-sitemap" aria-hidden="true"></i>Trazabilidad de receptores</a> }
+                    </nav>
+                </article>
+            }
+            @if (puedeExtraccion)
+            {
+                <article class="dashboard-app dashboard-app--extraction dashboard-module-card">
+                    <div class="dashboard-module-card__content">
+                        <span class="dashboard-app__top"><a class="dashboard-module-card__icon-link" href="@Url.Content("~/BSAnalisis/ExtraccionHD")" aria-label="Abrir Extracción"><span class="dashboard-app__icon"><i class="fa fa-tint" aria-hidden="true"></i></span></a><span class="dashboard-app__metric"><b class="dashboard-total is-loading" data-dashboard-total="ExtraccionesPendientes" aria-live="polite">0</b><em>Pendientes de tamizaje</em></span></span>
+                        <a class="dashboard-module-card__title-link" href="@Url.Content("~/BSAnalisis/ExtraccionHD")"><strong>Extracción</strong></a><small>Registrar extracciones</small>
+                    </div>
+                    <button type="button" class="dashboard-module-card__menu" data-dashboard-module-menu aria-expanded="false" aria-controls="dashboardExtraccionOptions" title="Ver opciones de Extracción" aria-label="Ver opciones de Extracción"><i class="fa fa-sliders" aria-hidden="true"></i></button>
+                    <nav id="dashboardExtraccionOptions" class="dashboard-module-card__options" aria-label="Opciones de Extracción" aria-hidden="true">
+                        <span>Extracción</span>
+                        <a href="@Url.Content("~/BSAnalisis/ExtraccionHD")"><i class="fa fa-tint" aria-hidden="true"></i>Registros de extracción</a>
+                    </nav>
+                </article>
+            }
+            @if (puedeModuloTamizaje)
+            {
+                <article class="dashboard-app dashboard-app--screening dashboard-module-card">
+                    <div class="dashboard-module-card__content">
+                        <span class="dashboard-app__top"><a class="dashboard-module-card__icon-link" href="@Url.Content(rutaTamizaje)" aria-label="Abrir Tamizaje"><span class="dashboard-app__icon"><i class="fa fa-flask" aria-hidden="true"></i></span></a><span class="dashboard-app__metric"><b class="dashboard-total is-loading" data-dashboard-total="TamizajesPendientes" aria-live="polite">0</b><em>Pendientes hoy</em></span></span>
+                        <a class="dashboard-module-card__title-link" href="@Url.Content(rutaTamizaje)"><strong>Tamizaje</strong></a><small>@textoTamizaje</small>
+                    </div>
+                    <button type="button" class="dashboard-module-card__menu" data-dashboard-module-menu aria-expanded="false" aria-controls="dashboardTamizajeOptions" title="Ver opciones de Tamizaje" aria-label="Ver opciones de Tamizaje"><i class="fa fa-sliders" aria-hidden="true"></i></button>
+                    <nav id="dashboardTamizajeOptions" class="dashboard-module-card__options" aria-label="Opciones de Tamizaje" aria-hidden="true">
+                        <span>Tamizaje</span>
+                        @if (puedeTamizaje) { <a href="@Url.Content("~/BSAnalisis/TamizajeHD")"><i class="fa fa-flask" aria-hidden="true"></i>Tamizaje</a> }
+                        @if (puedeTamizajeGlobal) { <a href="@Url.Content("~/BSAnalisis/TamizajeGlobal")"><i class="fa fa-globe" aria-hidden="true"></i>Tamizaje global</a> }
+                    </nav>
+                </article>
+            }
+            @if (puedeFraccionamiento)
+            {
+                <article class="dashboard-app dashboard-app--processing dashboard-module-card">
+                    <div class="dashboard-module-card__content">
+                        <span class="dashboard-app__top"><a class="dashboard-module-card__icon-link" href="@Url.Content("~/BSAnalisis/FraccionamientoHD")" aria-label="Abrir Fraccionamiento"><span class="dashboard-app__icon"><i class="fa fa-random" aria-hidden="true"></i></span></a><span class="dashboard-app__metric"><b class="dashboard-total is-loading" data-dashboard-total="FraccionamientoHoy" aria-live="polite">0</b><em>Hoy</em></span></span>
+                        <a class="dashboard-module-card__title-link" href="@Url.Content("~/BSAnalisis/FraccionamientoHD")"><strong>Fraccionamiento</strong></a><small>Procesar unidades</small>
+                    </div>
+                    <button type="button" class="dashboard-module-card__menu" data-dashboard-module-menu aria-expanded="false" aria-controls="dashboardFraccionamientoOptions" title="Ver opciones de Fraccionamiento" aria-label="Ver opciones de Fraccionamiento"><i class="fa fa-sliders" aria-hidden="true"></i></button>
+                    <nav id="dashboardFraccionamientoOptions" class="dashboard-module-card__options" aria-label="Opciones de Fraccionamiento" aria-hidden="true">
+                        <span>Fraccionamiento</span>
+                        <a href="@Url.Content("~/BSAnalisis/FraccionamientoHD")"><i class="fa fa-random" aria-hidden="true"></i>Procesar unidades</a>
+                    </nav>
+                </article>
+            }
+            @if (puedeModuloAlmacenamiento)
+            {
+                <article class="dashboard-app dashboard-app--inventory dashboard-module-card">
+                    <div class="dashboard-module-card__content">
+                        <span class="dashboard-app__top"><a class="dashboard-module-card__icon-link" href="@Url.Content(rutaAlmacenamiento)" aria-label="Abrir Almacenamiento"><span class="dashboard-app__icon"><i class="fa fa-archive" aria-hidden="true"></i></span></a><span class="dashboard-app__metric"><b class="dashboard-total is-loading" data-dashboard-total="AlmacenamientosHoy" aria-live="polite">0</b><em>Hoy</em></span></span>
+                        <a class="dashboard-module-card__title-link" href="@Url.Content(rutaAlmacenamiento)"><strong>Almacenamiento</strong></a><small>@textoAlmacenamiento</small>
+                    </div>
+                    <button type="button" class="dashboard-module-card__menu" data-dashboard-module-menu aria-expanded="false" aria-controls="dashboardAlmacenamientoOptions" title="Ver opciones de Almacenamiento" aria-label="Ver opciones de Almacenamiento"><i class="fa fa-sliders" aria-hidden="true"></i></button>
+                    <nav id="dashboardAlmacenamientoOptions" class="dashboard-module-card__options" aria-label="Opciones de Almacenamiento" aria-hidden="true">
+                        <span>Almacenamiento</span>
+                        @if (puedeAlmacenamiento) { <a href="@Url.Content("~/BSAnalisis/AlmacenamientoHD")"><i class="fa fa-archive" aria-hidden="true"></i>Almacenamiento</a> }
+                        @if (puedeAlmacenamientoAdm) { <a href="@Url.Content("~/BSAnalisis/AlmacenamientoAdminHD")"><i class="fa fa-cogs" aria-hidden="true"></i>Almacenamiento ADM</a> }
+                        @if (puedeSerologia) { <a href="@Url.Content("~/BSAnalisis/SerologiaHD")"><i class="fa fa-flask" aria-hidden="true"></i>Serología</a> }
+                        @if (puedeModuloSalidas) { <a href="@Url.Content(rutaSalidas)"><i class="fa fa-sign-out" aria-hidden="true"></i>Salidas de hemocomponentes</a> }
+                    </nav>
+                </article>
+            }
+            @if (puedeTrazabilidad || puedeConsultaDonantes)
+            {
+                <article class="dashboard-app dashboard-app--traceability dashboard-module-card">
+                    <div class="dashboard-module-card__content">
+                        <span class="dashboard-app__top"><a class="dashboard-module-card__icon-link" href="@Url.Content(puedeTrazabilidad ? "~/Trazabilidad/TrazabilidadHD" : "~/Postulante/ConsultaDonantes")" aria-label="Abrir Trazabilidad"><span class="dashboard-app__icon"><i class="fa fa-sitemap" aria-hidden="true"></i></span></a></span>
+                        <a class="dashboard-module-card__title-link" href="@Url.Content(puedeTrazabilidad ? "~/Trazabilidad/TrazabilidadHD" : "~/Postulante/ConsultaDonantes")"><strong>Trazabilidad</strong></a><small>Consultar recorridos y donaciones</small>
+                    </div>
+                    <button type="button" class="dashboard-module-card__menu" data-dashboard-module-menu aria-expanded="false" aria-controls="dashboardTrazabilidadOptions" title="Ver opciones de Trazabilidad" aria-label="Ver opciones de Trazabilidad"><i class="fa fa-sliders" aria-hidden="true"></i></button>
+                    <nav id="dashboardTrazabilidadOptions" class="dashboard-module-card__options" aria-label="Opciones de Trazabilidad" aria-hidden="true">
+                        <span>Trazabilidad</span>
+                        @if (puedeTrazabilidad) { <a href="@Url.Content("~/Trazabilidad/TrazabilidadHD")"><i class="fa fa-sitemap" aria-hidden="true"></i>Trazabilidad de receptores</a> }
+                        @if (puedeConsultaDonantes) { <a href="@Url.Content("~/Postulante/ConsultaDonantes")"><i class="fa fa-heartbeat" aria-hidden="true"></i>Trazabilidad de donantes</a> }
+                    </nav>
+                </article>
+            }
+            @if (puedeEstadistica)
+            {
+                <article class="dashboard-app dashboard-app--statistics dashboard-app--new dashboard-app--new-green dashboard-module-card">
+                    <span class="dashboard-app__new-ribbon"><i class="fa fa-star"></i> Nuevo</span>
+                    <div class="dashboard-module-card__content">
+                        <span class="dashboard-app__top"><a class="dashboard-module-card__icon-link" href="@Url.Content("~/Reportes/EstadisticaPronahebas")" aria-label="Abrir Indicadores PRONAHEBAS"><span class="dashboard-app__icon"><i class="fa fa-bar-chart" aria-hidden="true"></i></span></a></span>
+                        <a class="dashboard-module-card__title-link" href="@Url.Content("~/Reportes/EstadisticaPronahebas")"><strong>Estadísticas</strong></a><small>PRONAHEBAS</small>
+                    </div>
+                    <button type="button" class="dashboard-module-card__menu" data-dashboard-module-menu aria-expanded="false" aria-controls="dashboardIndicadoresOptions" title="Ver opciones de Indicadores" aria-label="Ver opciones de Indicadores"><i class="fa fa-sliders" aria-hidden="true"></i></button>
+                    <nav id="dashboardIndicadoresOptions" class="dashboard-module-card__options" aria-label="Opciones de Indicadores" aria-hidden="true">
+                        <span>Indicadores</span>
+                        <a href="@Url.Content("~/Reportes/EstadisticaPronahebas")"><i class="fa fa-bar-chart" aria-hidden="true"></i>Estadística PRONAHEBAS</a>
+                    </nav>
+                </article>
+            }
+            @if (puedeModuloSalidas)
+            {
+                <article class="dashboard-app dashboard-app--output dashboard-module-card">
+                    <div class="dashboard-module-card__content">
+                        <span class="dashboard-app__top"><a class="dashboard-module-card__icon-link" href="@Url.Content(rutaSalidas)" aria-label="Abrir Salidas"><span class="dashboard-app__icon"><i class="fa fa-sign-out" aria-hidden="true"></i></span></a><span class="dashboard-app__metric"><b class="dashboard-total is-loading" data-dashboard-total="SalidasHoy" aria-live="polite">0</b><em>Hoy</em></span></span>
+                        <a class="dashboard-module-card__title-link" href="@Url.Content(rutaSalidas)"><strong>Salida</strong></a><small>@textoSalidas</small>
+                    </div>
+                    <button type="button" class="dashboard-module-card__menu" data-dashboard-module-menu aria-expanded="false" aria-controls="dashboardSalidasOptions" title="Ver opciones de Salida" aria-label="Ver opciones de Salida"><i class="fa fa-sliders" aria-hidden="true"></i></button>
+                    <nav id="dashboardSalidasOptions" class="dashboard-module-card__options" aria-label="Opciones de Salida" aria-hidden="true">
+                        <span>Salida</span>
+                        @if (puedeSalida) { <a href="@Url.Content("~/BSAnalisis/SalidaHemocomponenteHD")"><i class="fa fa-sign-out" aria-hidden="true"></i>Salida de hemocomponentes</a> }
+                        @if (puedeReingreso) { <a href="@Url.Content("~/BSAnalisis/ReingresoHemocomponente")"><i class="fa fa-undo" aria-hidden="true"></i>Reingreso</a> }
+                        @if (puedeEliminacionHemocomponente) { <a href="@Url.Content("~/BSAnalisis/EliminaHemocomponente")"><i class="fa fa-trash-o" aria-hidden="true"></i>Eliminar hemocomponente</a> }
+                    </nav>
+                </article>
+            }
+        </div>
+    </section>
+
+    @if (puedeVerPanelesInferiores && (puedeAlmacenamiento || tieneBandejas))
+    {
+    <div class="dashboard-grid">
+        @if (puedeAlmacenamiento)
+        {
+        <section class="dashboard-panel dashboard-stock" aria-labelledby="stockTitle" aria-busy="true">
+            <div class="dashboard-panel__header dashboard-stock__header">
+                <div>
+                    <h2 id="stockTitle">Existencias vigentes por grupo</h2>
+                    <p>Disponibilidad actual de unidades en almacén.</p>
+                </div>
+                <div class="dashboard-stock__actions">
+                    <label class="sr-only" for="dashboardStockHemocomponente">Filtrar por hemocomponente</label>
+                    <select id="dashboardStockHemocomponente" class="form-control dashboard-stock__select" disabled="disabled">
+                        <option value="">Todos los hemocomponentes</option>
+                    </select>
+                </div>
+            </div>
+            <div id="dashboardStockChart" class="dashboard-stock__chart" role="img" aria-live="polite" aria-label="Cargando existencias vigentes por grupo sanguíneo.">
+                <div class="dashboard-stock__item" data-dashboard-stock-group="O+"><strong data-dashboard-stock-value>—</strong><span class="dashboard-stock__bar" data-dashboard-stock-bar></span><small>O+</small></div>
+                <div class="dashboard-stock__item" data-dashboard-stock-group="O-"><strong data-dashboard-stock-value>—</strong><span class="dashboard-stock__bar" data-dashboard-stock-bar></span><small>O−</small></div>
+                <div class="dashboard-stock__item" data-dashboard-stock-group="A+"><strong data-dashboard-stock-value>—</strong><span class="dashboard-stock__bar" data-dashboard-stock-bar></span><small>A+</small></div>
+                <div class="dashboard-stock__item" data-dashboard-stock-group="A-"><strong data-dashboard-stock-value>—</strong><span class="dashboard-stock__bar" data-dashboard-stock-bar></span><small>A−</small></div>
+                <div class="dashboard-stock__item" data-dashboard-stock-group="B+"><strong data-dashboard-stock-value>—</strong><span class="dashboard-stock__bar" data-dashboard-stock-bar></span><small>B+</small></div>
+                <div class="dashboard-stock__item" data-dashboard-stock-group="B-"><strong data-dashboard-stock-value>—</strong><span class="dashboard-stock__bar" data-dashboard-stock-bar></span><small>B−</small></div>
+                <div class="dashboard-stock__item" data-dashboard-stock-group="AB+"><strong data-dashboard-stock-value>—</strong><span class="dashboard-stock__bar" data-dashboard-stock-bar></span><small>AB+</small></div>
+                <div class="dashboard-stock__item" data-dashboard-stock-group="AB-"><strong data-dashboard-stock-value>—</strong><span class="dashboard-stock__bar" data-dashboard-stock-bar></span><small>AB−</small></div>
+            </div>
+        </section>
+        }
+
+        @if (tieneBandejas)
+        {
+        <section class="dashboard-panel dashboard-worklist" aria-labelledby="worklistTitle">
+            <div class="dashboard-panel__header">
+                <h2 id="worklistTitle">Bandejas de trabajo</h2>
+                <span>Por atender</span>
+            </div>
+            <ul>
+                @if (puedeTamizaje)
+                {
+                    <li><a href="@Url.Content("~/BSAnalisis/TamizajeHD")"><span>Evaluación</span><strong><b class="dashboard-total is-loading" data-dashboard-total="BandejaEvaluacion" aria-live="polite">0</b> <i class="fa fa-angle-right"></i></strong></a></li>
+                }
+                @if (puedeSalida)
+                {
+                    <li><a href="@Url.Content("~/BSAnalisis/SalidaHemocomponenteHD")"><span>Liberación</span><strong><b class="dashboard-total is-loading" data-dashboard-total="BandejaLiberacion" aria-live="polite">0</b> <i class="fa fa-angle-right"></i></strong></a></li>
+                }
+                @if (puedeCompatibilidad)
+                {
+                    <li><a href="@Url.Content("~/PruebaCompatibilidad/Index")"><span>Compatibilidad</span><strong><b class="dashboard-total is-loading" data-dashboard-total="BandejaCompatibilidad" aria-live="polite">0</b> <i class="fa fa-angle-right"></i></strong></a></li>
+                }
+            </ul>
+        </section>
+        }
+    </div>
+    }
+</div>
+
+<script>
+    (function ($) {
+        var stockRequest = null;
+
+        function cargarResumenDashboard() {
+            var $totales = $('[data-dashboard-total]');
+            var url = '@Url.Action("ObtenerResumenDashboard", "Mantenimiento")';
+
+            $.ajax({
+                url: url,
+                type: 'GET',
+                dataType: 'json',
+                cache: false,
+                timeout: 8000
+            }).done(function (resumen) {
+                $totales.each(function () {
+                    var $total = $(this);
+                    var clave = $total.attr('data-dashboard-total');
+                    var valor = resumen && resumen[clave];
+
+                    if (typeof valor === 'number' && isFinite(valor)) {
+                        $total.text(valor.toLocaleString('es-PE'));
+                    }
+                });
+            }).always(function () {
+                $totales.removeClass('is-loading').removeAttr('aria-busy');
+            });
+        }
+
+        function numeroStock(valor) {
+            var numero = parseFloat(valor);
+            return isFinite(numero) ? numero : 0;
+        }
+
+        function formatoStock(valor) {
+            var numero = numeroStock(valor);
+            return numero % 1 === 0
+                ? numero.toLocaleString('es-PE')
+                : numero.toLocaleString('es-PE', { maximumFractionDigits: 2 });
+        }
+
+        function actualizarSelectorStock(datos) {
+            var $selector = $('#dashboardStockHemocomponente');
+            var seleccionado = $selector.val();
+
+            if (!$selector.data('stock-options-loaded')) {
+                $.each((datos && datos.Hemocomponentes) || [], function () {
+                    $selector.append($('<option />').val(this.Id).text(this.Nombre));
+                });
+                $selector.data('stock-options-loaded', true);
+            }
+
+            if (seleccionado !== undefined && seleccionado !== null) {
+                $selector.val(seleccionado);
+            }
+            $selector.prop('disabled', false);
+        }
+
+        function actualizarEstadoCargaStock(cargando) {
+            var $panel = $('.dashboard-stock');
+            $panel.attr('aria-busy', cargando ? 'true' : 'false').toggleClass('is-loading', cargando);
+        }
+
+        function renderExistenciasPorGrupo(datos) {
+            var cantidades = {};
+            var descripcion = [];
+            var maximo = 1;
+            var $grafica = $('#dashboardStockChart');
+
+            $.each((datos && datos.Grupos) || [], function () {
+                var etiqueta = this.Etiqueta || '';
+                var cantidad = numeroStock(this.Cantidad);
+                cantidades[etiqueta] = cantidad;
+                maximo = Math.max(maximo, cantidad);
+            });
+
+            $grafica.find('[data-dashboard-stock-group]').each(function () {
+                var $item = $(this);
+                var etiqueta = $item.attr('data-dashboard-stock-group');
+                var cantidad = cantidades[etiqueta] || 0;
+                var alto = cantidad > 0 ? Math.max(10, Math.round((cantidad / maximo) * 62)) : 2;
+
+                $item.find('[data-dashboard-stock-value]').text(formatoStock(cantidad));
+                $item.find('[data-dashboard-stock-bar]').css('height', alto + 'px').toggleClass('is-empty', cantidad <= 0);
+                descripcion.push(etiqueta + ' ' + formatoStock(cantidad));
+            });
+
+            $grafica.attr('aria-label', 'Existencias vigentes por grupo sanguíneo: ' + descripcion.join(', ') + '.');
+        }
+
+        function cargarExistenciasPorGrupo() {
+            var $selector = $('#dashboardStockHemocomponente');
+            var url = '@Url.Action("ObtenerExistenciasPorGrupo", "Mantenimiento")';
+            var hemocomponenteId = $selector.val();
+
+            if (stockRequest && stockRequest.readyState !== 4) {
+                stockRequest.abort();
+            }
+
+            actualizarEstadoCargaStock(true);
+            stockRequest = $.ajax({
+                url: url,
+                type: 'GET',
+                dataType: 'json',
+                cache: false,
+                data: { hemocomponenteId: hemocomponenteId || null },
+                timeout: 10000
+            }).done(function (datos) {
+                actualizarSelectorStock(datos);
+                renderExistenciasPorGrupo(datos);
+            }).fail(function (_, estado) {
+                if (estado !== 'abort') {
+                    $('#dashboardStockChart').attr('aria-label', 'No se pudo actualizar la disponibilidad por grupo sanguíneo.');
+                }
+            }).always(function () {
+                actualizarEstadoCargaStock(false);
+            });
+        }
+
+        function inicializarOpcionesModulos() {
+            var selectorTarjeta = '.dashboard-module-card';
+            var selectorBotonMenu = '[data-dashboard-module-menu]';
+            var selectorMenu = '.dashboard-module-card__options';
+            var cierreHover;
+
+            function cambiarEstadoMenu($tarjeta, abierto) {
+                var $boton = $tarjeta.find('[data-dashboard-module-menu]').first();
+                var $menu = $tarjeta.find('.dashboard-module-card__options').first();
+
+                if (!$boton.length || !$menu.length) {
+                    return;
+                }
+
+                $tarjeta.toggleClass('is-menu-open', abierto);
+                $boton
+                    .attr('aria-expanded', abierto ? 'true' : 'false')
+                    .attr('title', abierto ? 'Cerrar opciones' : 'Ver opciones')
+                    .attr('aria-label', abierto ? 'Cerrar opciones' : 'Ver opciones')
+                    .find('i')
+                    .toggleClass('fa-sliders', !abierto)
+                    .toggleClass('fa-times', abierto);
+                $menu
+                    .toggleClass('is-open', abierto)
+                    .attr('aria-hidden', abierto ? 'false' : 'true')
+                    .find('a').attr('tabindex', abierto ? '0' : '-1');
+            }
+
+            $(selectorTarjeta).each(function () {
+                cambiarEstadoMenu($(this), false);
+            });
+
+            function cancelarCierreHover() {
+                if (cierreHover) {
+                    window.clearTimeout(cierreHover);
+                    cierreHover = null;
+                }
+            }
+
+            function abrirMenuDesdeControl($tarjeta) {
+                cancelarCierreHover();
+                $(selectorTarjeta).not($tarjeta).each(function () {
+                    cambiarEstadoMenu($(this), false);
+                });
+                cambiarEstadoMenu($tarjeta, true);
+            }
+
+            function cerrarMenuDespuesDeHover($tarjeta) {
+                cancelarCierreHover();
+                cierreHover = window.setTimeout(function () {
+                    var $boton = $tarjeta.find(selectorBotonMenu).first();
+                    var $menu = $tarjeta.find(selectorMenu).first();
+                    if (!$boton.is(':hover') && !$menu.is(':hover')) {
+                        cambiarEstadoMenu($tarjeta, false);
+                    }
+                }, 140);
+            }
+
+            $(document)
+                .off('click.dashboardModuleMenu', selectorBotonMenu)
+                .on('click.dashboardModuleMenu', selectorBotonMenu, function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    var $boton = $(this);
+                    var $tarjeta = $boton.closest(selectorTarjeta);
+                    var abrir = $boton.attr('aria-expanded') !== 'true';
+
+                    $(selectorTarjeta).not($tarjeta).each(function () {
+                        cambiarEstadoMenu($(this), false);
+                    });
+                    cambiarEstadoMenu($tarjeta, abrir);
+                })
+                .off('mouseenter.dashboardModuleMenu', selectorBotonMenu)
+                .on('mouseenter.dashboardModuleMenu', selectorBotonMenu, function () {
+                    abrirMenuDesdeControl($(this).closest(selectorTarjeta));
+                })
+                .off('focusin.dashboardModuleMenu', selectorBotonMenu)
+                .on('focusin.dashboardModuleMenu', selectorBotonMenu, function () {
+                    abrirMenuDesdeControl($(this).closest(selectorTarjeta));
+                })
+                .off('mouseleave.dashboardModuleMenu', selectorBotonMenu)
+                .on('mouseleave.dashboardModuleMenu', selectorBotonMenu, function () {
+                    cerrarMenuDespuesDeHover($(this).closest(selectorTarjeta));
+                })
+                .off('mouseenter.dashboardModuleOptions', selectorMenu)
+                .on('mouseenter.dashboardModuleOptions', selectorMenu, function () {
+                    cancelarCierreHover();
+                })
+                .off('mouseleave.dashboardModuleOptions', selectorMenu)
+                .on('mouseleave.dashboardModuleOptions', selectorMenu, function () {
+                    cerrarMenuDespuesDeHover($(this).closest(selectorTarjeta));
+                })
+                .off('click.dashboardModuleMenuOutside')
+                .on('click.dashboardModuleMenuOutside', function (event) {
+                    var $tarjetaObjetivo = $(event.target).closest(selectorTarjeta);
+                    if (!$tarjetaObjetivo.length || !$tarjetaObjetivo.hasClass('is-menu-open')) {
+                        $(selectorTarjeta).each(function () {
+                            cambiarEstadoMenu($(this), false);
+                        });
+                    }
+                })
+                .off('keydown.dashboardModuleMenu')
+                .on('keydown.dashboardModuleMenu', function (event) {
+                    if (event.key === 'Escape' || event.which === 27) {
+                        var $abierto = $(selectorTarjeta).filter(function () {
+                            return $(this).find('[data-dashboard-module-menu]').attr('aria-expanded') === 'true';
+                        }).last();
+
+                        if ($abierto.length) {
+                            event.preventDefault();
+                            cambiarEstadoMenu($abierto, false);
+                            $abierto.find('[data-dashboard-module-menu]').trigger('focus');
+                        }
+                    }
+                });
+        }
+
+        $(function () {
+            inicializarOpcionesModulos();
+            cargarResumenDashboard();
+            @if (puedeVerPanelesInferiores && puedeAlmacenamiento)
+            {
+                <text>
+                cargarExistenciasPorGrupo();
+                $('#dashboardStockHemocomponente').on('change', cargarExistenciasPorGrupo);
+                </text>
+            }
+            @if (permisoDenegado)
+            {
+                <text>
+                if (window.AppNotify) {
+                    window.AppNotify.warning('No tienes permisos para acceder a esta opción.');
+                }
+                </text>
+            }
+        });
+    })(jQuery);
+</script>
+

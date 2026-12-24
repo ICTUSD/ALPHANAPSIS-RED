@@ -1,0 +1,43 @@
+USD-SIS-003\USDSERV USDBS_HD sa sa$12345
+
+Command
+
+USD-SIS-003\USDSERV USDBS_HD sa sa$12345
+
+Command
+
+USD-SIS-003\USDSERV USDBS_HD sa sa$12345
+
+Command
+
+USD-SIS-003\USDSERV USDBS_HD sa sa$12345
+
+Command
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="EntityException"
+Exception.Message="The underlying provider failed on Open."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="SqlException"
+Exception.InnerException1.Message="Error relacionado con la red o específico de la instancia mientras se establecía una conexión con el servidor SQL Server. No se encontró el servidor o éste no estaba accesible. Compruebe que el nombre de la instancia es correcto y que SQL Server está configurado para admitir conexiones remotas. (provider: TCP Provider, error: 0 - Tiempo de espera de la operación de espera agotado.)"
+Exception.InnerException1.Source=".Net SqlClient Data Provider"
+Exception.InnerException2.Type="SqlException"
+Exception.InnerException2.Message="Error relacionado con la red o específico de la instancia mientras se establecía una conexión con el servidor SQL Server. No se encontró el servidor o éste no estaba accesible. Compruebe que el nombre de la instancia es correcto y que SQL Server está configurado para admitir conexiones remotas. (provider: TCP Provider, error: 0 - Tiempo de espera de la operación de espera agotado.)"
+Exception.InnerException2.Source=".Net SqlClient Data Provider"
+Exception.StackTrace="   en System.Data.Entity.Core.EntityClient.EntityConnection.Open()
+   en System.Data.Entity.Core.Objects.ObjectContext.EnsureConnection(Boolean shouldMonitorTransactions)
+   en System.Data.Entity.Core.Objects.ObjectContext.ExecuteInTransaction[T](Func`1 func, IDbExecutionStrategy executionStrategy, Boolean startLocalTransaction, Boolean releaseConnectionOnSuccess)
+   en System.Data.Entity.Core.Objects.ObjectQuery`1.<>c__DisplayClass7.<GetResults>b__5()
+   en System.Data.Entity.SqlServer.DefaultSqlExecutionStrategy.Execute[TResult](Func`1 operation)
+   en System.Data.Entity.Core.Objects.ObjectQuery`1.GetResults(Nullable`1 forMergeOption)
+   en System.Data.Entity.Core.Objects.ObjectQuery`1.<System.Collections.Generic.IEnumerable<T>.GetEnumerator>b__0()
+   en System.Data.Entity.Internal.LazyEnumerator`1.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.OpcionProvider.ListarOpciones(Int32 UsuarioId) en D:\Work\Projects\AlphanapsisBS_H\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\OpcionProvider.cs:línea 25"
+
+

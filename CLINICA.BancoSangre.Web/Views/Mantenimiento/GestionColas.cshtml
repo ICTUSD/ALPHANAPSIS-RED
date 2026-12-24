@@ -1,0 +1,52 @@
+@{
+    ViewBag.Title = "Gesti\u00f3n de colas";
+}
+
+<div class="queue-page">
+    <section class="queue-hero" aria-labelledby="queueTitle">
+        <div class="queue-hero__content">
+            <span class="queue-eyebrow"><a href="@Url.Content("~/Mantenimiento/CentroMantenimiento")" title="Ir al Centro de mantenimiento">Mantenimiento</a> / Atenci&oacute;n</span>
+            <div class="queue-title-row">
+                <h1 id="queueTitle">Gesti&oacute;n de colas</h1>
+                <span class="queue-new-badge"><i class="fa fa-star" aria-hidden="true"></i> Nuevo</span>
+            </div>
+            <p>Organiza el flujo de atenci&oacute;n y prepara el seguimiento de turnos del banco de sangre.</p>
+        </div>
+    </section>
+
+    <section class="queue-summary" aria-label="Resumen de colas">
+        <article class="queue-summary-card queue-summary-card--waiting">
+            <span class="queue-summary-card__icon"><i class="fa fa-clock-o" aria-hidden="true"></i></span>
+            <div>
+                <small>En espera</small>
+                <strong>0</strong>
+            </div>
+        </article>
+        <article class="queue-summary-card queue-summary-card--serving">
+            <span class="queue-summary-card__icon"><i class="fa fa-user-md" aria-hidden="true"></i></span>
+            <div>
+                <small>En atenci&oacute;n</small>
+                <strong>0</strong>
+            </div>
+        </article>
+        <article class="queue-summary-card queue-summary-card--completed">
+            <span class="queue-summary-card__icon"><i class="fa fa-check" aria-hidden="true"></i></span>
+            <div>
+                <small>Atendidos hoy</small>
+                <strong>0</strong>
+            </div>
+        </article>
+    </section>
+
+    <section class="queue-empty-state" aria-labelledby="queueEmptyTitle">
+        <span class="queue-empty-state__icon"><i class="fa fa-users" aria-hidden="true"></i></span>
+        <div class="queue-empty-state__content">
+            <span class="queue-empty-state__label">M&oacute;dulo preparado</span>
+            <h2 id="queueEmptyTitle">No hay turnos registrados</h2>
+            <p>Esta primera versi&oacute;n deja lista la pantalla para incorporar el registro, llamado y seguimiento de turnos.</p>
+        </div>
+        <a class="queue-back-button" href="@Url.Content("~/Mantenimiento/Bienvenido")">
+            <i class="fa fa-arrow-left" aria-hidden="true"></i> Volver al dashboard
+        </a>
+    </section>
+</div>

@@ -1,0 +1,285 @@
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarPruebasCompatibilidad>b__4_0(<>f__AnonymousType45`16 a) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 384
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarPruebasCompatibilidad(Int32 id, Int32 page, Int32 rows, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 383"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarPruebasCompatibilidad>b__4_0(<>f__AnonymousType45`16 a) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 384
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarPruebasCompatibilidad(Int32 id, Int32 page, Int32 rows, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 383"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarPruebasCompatibilidad>b__4_0(<>f__AnonymousType45`16 a) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 384
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarPruebasCompatibilidad(Int32 id, Int32 page, Int32 rows, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 383"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarPruebasCompatibilidad>b__4_0(<>f__AnonymousType45`16 a)
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarPruebasCompatibilidad(Int32 id, Int32 page, Int32 rows, Int32& nroTotalRegistros)"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarPruebasCompatibilidad>b__4_0(<>f__AnonymousType45`16 a) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 384
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarPruebasCompatibilidad(Int32 id, Int32 page, Int32 rows, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 383"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarPruebasCompatibilidad>b__4_0(<>f__AnonymousType45`16 a) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 384
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarPruebasCompatibilidad(Int32 id, Int32 page, Int32 rows, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 383"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarPruebasCompatibilidad>b__4_0(<>f__AnonymousType45`16 a) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 384
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarPruebasCompatibilidad(Int32 id, Int32 page, Int32 rows, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 383"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarPruebasCompatibilidad>b__4_0(<>f__AnonymousType45`16 a) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 384
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarPruebasCompatibilidad(Int32 id, Int32 page, Int32 rows, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 383"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarPruebasCompatibilidad>b__4_0(<>f__AnonymousType45`16 a) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 384
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarPruebasCompatibilidad(Int32 id, Int32 page, Int32 rows, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 383"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarPruebasCompatibilidad>b__4_0(<>f__AnonymousType45`16 a) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 384
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarPruebasCompatibilidad(Int32 id, Int32 page, Int32 rows, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 383"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarPruebasCompatibilidad>b__4_0(<>f__AnonymousType45`16 a) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 384
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarPruebasCompatibilidad(Int32 id, Int32 page, Int32 rows, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 383"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarPruebasCompatibilidad>b__4_0(<>f__AnonymousType45`16 a) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 384
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarPruebasCompatibilidad(Int32 id, Int32 page, Int32 rows, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 383"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarPruebasCompatibilidad>b__4_0(<>f__AnonymousType45`16 a)
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarPruebasCompatibilidad(Int32 id, Int32 page, Int32 rows, Int32& nroTotalRegistros)"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarPruebasCompatibilidad>b__4_0(<>f__AnonymousType45`16 a)
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarPruebasCompatibilidad(Int32 id, Int32 page, Int32 rows, Int32& nroTotalRegistros)"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarPruebasCompatibilidad>b__4_0(<>f__AnonymousType45`16 a)
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarPruebasCompatibilidad(Int32 id, Int32 page, Int32 rows, Int32& nroTotalRegistros)"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarPruebasCompatibilidad>b__4_0(<>f__AnonymousType45`16 a)
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarPruebasCompatibilidad(Int32 id, Int32 page, Int32 rows, Int32& nroTotalRegistros)"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarPruebasCompatibilidad>b__4_0(<>f__AnonymousType45`16 a)
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarPruebasCompatibilidad(Int32 id, Int32 page, Int32 rows, Int32& nroTotalRegistros)"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarPruebasCompatibilidad>b__4_0(<>f__AnonymousType45`16 a)
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarPruebasCompatibilidad(Int32 id, Int32 page, Int32 rows, Int32& nroTotalRegistros)"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarPruebasCompatibilidad>b__4_0(<>f__AnonymousType45`16 a)
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarPruebasCompatibilidad(Int32 id, Int32 page, Int32 rows, Int32& nroTotalRegistros)"
+
+

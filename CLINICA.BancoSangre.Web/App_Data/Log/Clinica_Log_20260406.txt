@@ -1,0 +1,32 @@
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="InvalidOperationException"
+Exception.Message="The specified cast from a materialized 'System.Int32' type to the 'System.String' type is not valid."
+Exception.Source="EntityFramework"
+Exception.StackTrace="   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper.ErrorHandlingValueReader`1.GetValue(DbDataReader reader, Int32 ordinal)
+   en lambda_method(Closure , Shaper )
+   en System.Data.Entity.Core.Common.Internal.Materialization.Coordinator`1.ReadNextElement(Shaper shaper)
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.SimpleEnumerator.MoveNext()
+   en System.Linq.Enumerable.Count[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.ConsultaDonantes(String donante, Nullable`1 anio, Nullable`1 mes, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 1705"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="InvalidOperationException"
+Exception.Message="The specified cast from a materialized 'System.Int32' type to the 'System.String' type is not valid."
+Exception.Source="EntityFramework"
+Exception.StackTrace="   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper.ErrorHandlingValueReader`1.GetValue(DbDataReader reader, Int32 ordinal)
+   en lambda_method(Closure , Shaper )
+   en System.Data.Entity.Core.Common.Internal.Materialization.Coordinator`1.ReadNextElement(Shaper shaper)
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.SimpleEnumerator.MoveNext()
+   en System.Linq.Enumerable.Count[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.ConsultaDonantes(String donante, Nullable`1 anio, Nullable`1 mes, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Projects\ALP PLUS\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 1705"
+
+

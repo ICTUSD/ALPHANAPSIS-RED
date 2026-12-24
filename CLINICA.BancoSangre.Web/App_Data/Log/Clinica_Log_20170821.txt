@@ -1,0 +1,138 @@
+WORK\WBD ClinicaBancoSangre sa sa12345
+
+Command
+
+WORK\WBD ClinicaBancoSangre sa sa12345
+
+Command
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="DbUpdateException"
+Exception.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="UpdateException"
+Exception.InnerException1.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException1.Source="EntityFramework"
+Exception.InnerException2.Type="UpdateException"
+Exception.InnerException2.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException2.Source="EntityFramework"
+Exception.StackTrace="   en System.Data.Entity.Internal.InternalContext.SaveChanges()
+   en System.Data.Entity.Internal.LazyInternalContext.SaveChanges()
+   en System.Data.Entity.DbContext.SaveChanges()
+   en CLINICA.BancoSangre.Datos.EfRepositorio`1.Update(T entity) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Datos\EfRepositorio.cs:línea 58
+   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulanteNo(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 457"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="DbUpdateException"
+Exception.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="UpdateException"
+Exception.InnerException1.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException1.Source="EntityFramework"
+Exception.InnerException2.Type="UpdateException"
+Exception.InnerException2.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException2.Source="EntityFramework"
+Exception.StackTrace="   en System.Data.Entity.Internal.InternalContext.SaveChanges()
+   en System.Data.Entity.Internal.LazyInternalContext.SaveChanges()
+   en System.Data.Entity.DbContext.SaveChanges()
+   en CLINICA.BancoSangre.Datos.EfRepositorio`1.Update(T entity) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Datos\EfRepositorio.cs:línea 58
+   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulante(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 205"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="DbUpdateException"
+Exception.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="UpdateException"
+Exception.InnerException1.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException1.Source="EntityFramework"
+Exception.InnerException2.Type="UpdateException"
+Exception.InnerException2.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException2.Source="EntityFramework"
+Exception.StackTrace="   en System.Data.Entity.Internal.InternalContext.SaveChanges()
+   en System.Data.Entity.Internal.LazyInternalContext.SaveChanges()
+   en System.Data.Entity.DbContext.SaveChanges()
+   en CLINICA.BancoSangre.Datos.EfRepositorio`1.Update(T entity) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Datos\EfRepositorio.cs:línea 58
+   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulanteNo(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 457"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="DbUpdateException"
+Exception.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="UpdateException"
+Exception.InnerException1.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException1.Source="EntityFramework"
+Exception.InnerException2.Type="UpdateException"
+Exception.InnerException2.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException2.Source="EntityFramework"
+Exception.StackTrace="   en System.Data.Entity.Internal.InternalContext.SaveChanges()
+   en System.Data.Entity.Internal.LazyInternalContext.SaveChanges()
+   en System.Data.Entity.DbContext.SaveChanges()
+   en CLINICA.BancoSangre.Datos.EfRepositorio`1.Update(T entity) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Datos\EfRepositorio.cs:línea 58
+   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulanteNo(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 457"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="DbUpdateException"
+Exception.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="UpdateException"
+Exception.InnerException1.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException1.Source="EntityFramework"
+Exception.InnerException2.Type="UpdateException"
+Exception.InnerException2.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException2.Source="EntityFramework"
+Exception.StackTrace="   en System.Data.Entity.Internal.InternalContext.SaveChanges()
+   en System.Data.Entity.Internal.LazyInternalContext.SaveChanges()
+   en System.Data.Entity.DbContext.SaveChanges()
+   en CLINICA.BancoSangre.Datos.EfRepositorio`1.Update(T entity) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Datos\EfRepositorio.cs:línea 58
+   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulanteNo(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 457"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="DbUpdateException"
+Exception.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="UpdateException"
+Exception.InnerException1.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException1.Source="EntityFramework"
+Exception.InnerException2.Type="UpdateException"
+Exception.InnerException2.Message="An error occurred while updating the entries. See the inner exception for details."
+Exception.InnerException2.Source="EntityFramework"
+Exception.StackTrace="   en System.Data.Entity.Internal.InternalContext.SaveChanges()
+   en System.Data.Entity.Internal.LazyInternalContext.SaveChanges()
+   en System.Data.Entity.DbContext.SaveChanges()
+   en CLINICA.BancoSangre.Datos.EfRepositorio`1.Update(T entity) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Datos\EfRepositorio.cs:línea 58
+   en CLINICA.BancoSangre.Servicios.Bussiness.PostulanteProvider.RegistrarPostulanteNo(Evaluacion evaluacion, List`1 protocolo, String usuarioActual) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\PostulanteProvider.cs:línea 457"
+
+
+WORK\WBD ClinicaBancoSangre sa sa12345
+
+Command
+

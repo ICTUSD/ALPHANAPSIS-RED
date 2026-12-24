@@ -1,0 +1,2981 @@
+﻿@using CLINICA.BancoSangre.Utilitarios;
+@{
+    var PAGESIZE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Grilla.pageSize");
+    var TODOS = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Todos");
+    var SELECCIONE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Seleccione");
+}
+
+<link href='@Url.Content("~/dist/css/bootstrap-multiselect.css")' rel="stylesheet" />
+<link href='@Url.Content("~/dist/css/jquery-ui.css")' rel="stylesheet" />
+<script src='@Url.Content("~/Scripts/jquery-ui.js")'></script>
+<script src='@Url.Content("~/Scripts/jquery.mask.js")'></script>
+<style>
+    .msg {
+        color: red;
+    }
+
+    select {
+        display: block;
+        width: 100%;
+        height: 34px;
+        padding: 6px 12px;
+        font-size: 14px;
+        line-height: 1.42857143;
+        color: #555;
+        background-color: #fff;
+        background-image: none;
+        border: 1px solid #ccc;
+    }
+
+    label span {
+        color: #ff3c3c;
+        font-size: 14px;
+        margin-left: 5px;
+    }
+</style>
+<section class="content-header">
+    <h1>
+        Postulantes ADM
+        <small>Gestión Banco Sangre</small>
+    </h1>
+</section>
+
+<div id="view_list">
+    <form>
+        <div class="col-sm-12">
+            <div id="alertBox" class="alert faded" role="alert">
+                &nbsp;
+            </div>
+        </div>
+
+        <div class="col-sm-12">
+            <div id="accordion" class="panel-group">
+                <div class="panel panel-default">
+                    <a data-toggle="collapse" data-target="#collapse_section" data-placement="auto" title="Despliega tus opciones de búsqueda" class="accordion-toggle">
+                        <div class="panel-heading">
+                            <h4 class="panel-title">Búsqueda<i class="indicator fa fa-search pull-right"></i></h4>
+                        </div>
+                    </a>
+
+                    <div id="collapse_section" class="collapse">
+
+                        <div class="col-sm-4">
+                            <div class="form-group">
+                                <label for="">Nombres / Apellidos / Nro Documento</label>
+                                <input type="text" placeholder="Ingresa Nombre / Apellidos / Nro Documento" id="ptxtNombres" maxlength="100" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label for="ddlAnio">Año</label>
+                                <select id="ddlAnio" class="form-control"></select>
+                            </div>
+                            <div class="form-group">
+                                <label for="">Nro Lote</label>
+                                <input type="text" placeholder="Nro Lote" id="ptxtLote" maxlength="11" class="form-control solo-numero" />
+                            </div>
+                        </div>
+                       
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="">Estado</label>
+                                <select id="pddlEstado" class="form-control">
+                                    <option value="" selected="selected">@TODOS</option>
+                                    <option value="0">Eliminado</option>
+                                    <option value="1">Apto</option>
+                                    <option value="2">No AptoTemporal</option>
+                                    <option value="3">No Apto Permanente</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group btn_mod">
+                                <button id="btnConsultar" type="button" class="btn btn-primary close_after_search">Consultar</button>
+                            </div>
+                            <div class="form-group btn_mod">
+                                <button id="btnLimpiar" type="button" class="btn btn-primary btn-danger">Limpiar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <table id="tblRegistros" data-row-style="rowStyle" class="table table-striped table-responsive">
+                <thead>
+                    <tr>
+                        <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="20">#</th>
+                        <th data-field="Postulante.CodigoPostulante" data-formatter="linkFormatter" data-halign="center" data-valign="middle" data-align="left" data-width="30">Código Postulante</th>
+                        <th data-field="Postulante.NombreCompleto" data-formatter="linkFormatter" data-align="left" data-halign="center" data-valign="middle">Nombre Completo </th>
+                        <th data-field="Postulante.NumeroDocumento" data-formatter="linkFormatter" data-align="left" data-halign="center" data-valign="middle">Número Documento</th>
+                        <th data-field="CodigoEvaluacion" data-align="left" data-halign="center" data-valign="middle" data-width="30">Código Evaluación</th>
+                        <th data-field="Postulante.Sexo" data-align="left" data-halign="center" data-valign="middle">Sexo</th>
+                        <th data-field="FechaCreacionStr" data-align="center" data-halign="center" data-valign="middle">Fecha Registro</th>
+                        <th data-field="EstadoEvaluacionId" data-formatter="linkEstadoFormatter" data-align="center" data-halign="center" data-valign="middle">Fecha Estado</th>
+                        <th data-field="TipoEvaluacion" data-align="center" data-halign="center" data-valign="middle">Tipo Evaluacion</th>
+                        <th data-field="NroLote" data-align="left" data-halign="center" data-valign="middle">Nro Lote</th>
+                        <th data-field="EstadoEvaluacionStr" data-align="center" data-halign="center" data-valign="middle">Estado Evaluación</th>
+                        <th data-field="TamizajeResultado" data-align="center" data-halign="center" data-valign="middle">Estado Tamizaje</th>
+                        <th data-width="20" data-field="Estado" data-formatter="OpcionCandidato" data-align="left" data-halign="center" data-valign="middle"></th>
+                        <th data-width="100" data-field="Estado" data-formatter="Opciones" data-align="left" data-halign="center" data-valign="middle">Opciones</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </form>
+</div>
+
+<div id="view_register">
+    <a id="lnkAgregarPostulante" href="#" title="Grabar Datos" class="btn_float"><span class="glyphicon glyphicon-floppy-disk"></span></a>
+    <div class="col-sm-12">
+        <div id="alertBoxModal" class="alert faded" role="alert">
+            &nbsp;
+        </div>
+    </div>
+    <input type="hidden" id="hdnPostulantePuedeDonar" />
+    <input type="hidden" id="hdnPostulanteId" />
+    <input type="hidden" id="hdnEvaluacionId" />
+    <input type="hidden" id="hdnExamenClinicoId" />
+    <input type="hidden" id="hdnExamenComplementarioId" />
+    <input type="hidden" id="hdnTamizajeApto" />
+
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <h3 class="panel-title">I DATOS GENERALES</h3>
+        </div>
+        <div class="panel-body">
+            <form name="step1" id="step1">
+                <table class="table table-bordered">
+                    <tr>
+                        <td>
+                            <label for="">Nro Hist. Clínica / Código Interno<span>(*)</span> </label>
+                        </td>
+                        <td colspan="2">
+                            <label for="">Receptor <span>(*)</span> </label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <input type="text" name="txtOrden" maxlength="20" id="txtOrden" class="form-control" />
+                        </td>
+                        <td colspan="2">
+                            <input type="text" disabled="disabled" name="txtNombreCompletoReceptor" maxlength="100" id="txtNombreCompletoReceptor" class="form-control" />
+                            <input type="hidden" name="hdnReceptorId" id="hdnReceptorId" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><label for="">Tipo Documento<span>(*)</span></label></td>
+                        <td><label for="">Número Documento<span>(*)</span></label></td>
+                        <td></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <select name="ddlTipoDocumento" clss="form-control form-postulante" id="ddlTipoDocumento"></select>
+                        </td>
+                        <td>
+                            <input type="text" name="txtNumeroDocumento" id="txtNumeroDocumento" placeholder="Número Documento" class="form-control form-postulante" />
+                        </td>
+                        <td>
+                            <span class="msg" id="lblMensajeErrorPostulante"></span>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="6">
+                            <label for="">Nombres y Apellidos<span>(*)</span></label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="6">
+                            <table style="width:100%">
+                                <tr>
+                                    <td style="width:25%" valign="top">
+                                        <input type="text" name="txtNombre" id="txtNombre" maxlength="20" placeholder="Nombres" class="form-control form-postulante" />
+
+                                    </td>
+                                    <td style="width:25%" valign="top">
+                                        <input type="text" name="txtApellidoPaterno" id="txtApellidoPaterno" maxlength="20" placeholder="Apellido Paterno" class="form-control form-postulante" />
+
+                                    </td>
+                                    <td style="width:25%; vertical-align:top" valign="top">
+                                        <input type="text" name="txtApellidoMaterno" id="txtApellidoMaterno" maxlength="20" placeholder="Apellido Materno" class="form-control form-postulante" />
+
+
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="width:16%"><label for="">Lugar Procedencia <span>(*)</span> </label></td>
+                        <td><label for="">Sexo<span>(*)</span></label></td>
+                        <td><label for="">Estado Civil<span>(*)</span></label></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <input type="text" name="txtUbigeoProcedencia" id="txtUbigeoProcedencia" maxlength="200" placeholder="Lugar Nacimiento" class="form-control form-postulante" />
+                            <input type="hidden" id="hdnUbigeoProcedencia" />
+                        </td>
+                        <td>
+                            <select name="ddlSexo" clss="form-control form-postulante" id="ddlSexo">
+                                <option value="">@SELECCIONE</option>
+                                <option value="M">Masculino</option>
+                                <option value="F">Femenino</option>
+                            </select>
+                        </td>
+                        <td>
+                            <select clss="form-control form-postulante" name="ddlEstadoCivil" id="ddlEstadoCivil"></select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="2"><label>Domicilio <span>(*)</span> </label></td>
+                        <td colspan="2"><label>Correo </label></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2">
+                            <input type="text" name="txtDomicilio" id="txtDomicilio" maxlength="100" class="form-control form-postulante" />
+                        </td>
+                        <td>
+                            <input type="text" name="txtCorreo" id="txtCorreo" maxlength="100" class="form-control form-postulante" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="width:16%"><label for="">Ocupación<span>(*)</span></label></td>
+                        <td style="width:16%"><label for="">Lugar Nacimiento<span>(*)</span></label></td>
+                        <td><label for="">Fecha. Nacimiento<span>(*)</span></label></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <input type="text" name="txtOcupacion" id="txtOcupacion" maxlength="100" placeholder="Ocupación" class="form-control form-postulante" />
+                        </td>
+                        <td>
+                            <input type="text" name="txtUbigeoNacimiento" id="txtUbigeoNacimiento" maxlength="200" placeholder="Lugar Nacimiento" class="form-control form-postulante" />
+                            <input type="hidden" id="hdnUbigeoNacimiento" />
+                        </td>
+                        <td>
+                            <input type="text" name="txtFechaNacimiento" id="txtFechaNacimiento" maxlength="10" placeholder="Fecha Nacimiento" class="form-control form-postulante mask-fecha" />
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="width:16%"><label for="">Centro Trabajo</label></td>
+                        <td><label for="">Teléfono</label></td>
+                        <td><label for="">Celular<span>(*)</span></label></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <input type="text" name="txtCentroTrabajo" id="txtCentroTrabajo" maxlength="50" placeholder="Centro Trabajo" class="form-control form-postulante" />
+                        </td>
+                        <td>
+                            <input type="text" name="txtTelefonoFijo" id="txtTelefonoFijo" maxlength="10" placeholder="Número Fijo" class="form-control form-postulante" />
+                        </td>
+                        <td>
+                            <input type="text" name="txtTelefonoCelular" id="txtTelefonoCelular" maxlength="11" placeholder="Número Celular" class="form-control form-postulante" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="width:16%"><label for="">Grupo Sanguineo</label></td>
+                        <td style="width:16%"><label for="">Factor Rh</label></td>
+                        <td style="width:16%"><label for="">Tipo de Donación<span>(*)</span></label></td>
+                    </tr>
+                    <tr>
+                        <td style="width:16%">
+                            <select clss="form-control form-postulante" name="ddlGrupoSanguineo" id="ddlGrupoSanguineo"></select>
+                        </td>
+                        <td style="width:16%">
+                            <select clss="form-control form-postulante" name="ddlFactor" id="ddlFactor"></select>
+                        </td>
+                        <td style="width:16%"><select clss="form-control form-postulante" name="ddlTipoDonacion" id="ddlTipoDonacion"></select></td>
+                    </tr>
+
+                </table>
+            </form>
+        </div>
+    </div>
+
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <h3 class="panel-title">II PROTOCOLO DE SELECCIÓN AL DONANTE DE SANGRE</h3>
+        </div>
+        <div class="panel-body">
+            <form name="step2" id="step2">
+                <table class="table table-bordered">
+                    <tbody>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="1">
+                                    1. ¿Ha donado sangre alguna vez?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="1" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="1" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="2">
+                                    2. ¿Donó sangre en los últimos tres meses?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="2" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="2" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="3">
+                                    3. ¿Se puso nervioso cuando donó sangre?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="3" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="3" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="4">
+                                    4. ¿Cuándo fue la última regla?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <input type="text" maxlength="10" name="4" value="" class="form-control" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="5">
+                                    5. ¿Cuántos días menstrúa?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <input type="text" maxlength="10" name="5" value="" class="form-control" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="6">
+                                    6. En su menstruación, el sangrado es:
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="6" value="3"> Abundante</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="6" value="4"> Moderado</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="6" value="5"> Escaso</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="7">
+                                    7. ¿Está gestando?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="7" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="7" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="8">
+                                    8. Fecha del último parto:
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <input type="text" maxlength="10" name="8" value="" class="form-control mask-fecha" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="9">
+                                    9. ¿Está dando de lactar?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="9" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="9" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="10">
+                                    10. ¿Ha sido operado en los últimos seis meses?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="10" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="10" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="11">
+                                    11. ¿De que fue operado?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <input type="text" maxlength="50" name="11" value="" class="form-control" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="12">
+                                    12. ¿Ha recibido sangre, transplante de órgano o tejidos? Hace que tiempo
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="12" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="12" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="13">
+                                    13. ¿Ha sido tatuado, se ha sometido a punción de piel para aretes, adornos, acupuntura o ha usado drogas ilegales?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="13" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="13" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="14">
+                                    14. ¿Qué medicina está tomando actualmente? ¿Por qué?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <input type="text" maxlength="100" name="14" value="" class="form-control" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:100%" colspan="2">
+                                <label id="15">
+                                    15. ¿Ha tenido o tiene alguna (s) de estas enfermedades o molestias?
+                                </label>
+                            </td>
+
+                        </tr>
+                        <tr>
+                            <td colspan="2">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <table class="table table-bordered" id="pregunta15" style="width:100%">
+                                                    <tbody>
+                                                        <tr><td style="width:25%"><label class="radio-inline"><input type="checkbox" name="15" value="6">Hepatitis</label></td><td><label class="radio-inline"><input type="checkbox" name="15" value="7">Tuberculosis (5a)</label></td><td><label class="radio-inline"><input type="checkbox" name="15" value="8">Fiebre Tifoidea (2a)</label></td><td><label class="radio-inline"><input type="checkbox" name="15" value="9">Fiebre Malta (3a)</label></td></tr>
+                                                        <tr><td style="width:25%"><label class="radio-inline"><input type="checkbox" name="15" value="10">Enfermedades venéreas (3a)</label></td><td><label class="radio-inline"><input type="checkbox" name="15" value="11">Paludismo</label></td><td><label class="radio-inline"><input type="checkbox" name="15" value="12">Chagas (Rp)</label></td><td><label class="radio-inline"><input type="checkbox" name="15" value="13">Bartonelosis</label></td></tr>
+                                                        <tr><td style="width:25%"><label class="radio-inline"><input type="checkbox" name="15" value="14">Cardiopatías (Rp)</label></td><td><label class="radio-inline"><input type="checkbox" name="15" value="15">Hipertensión Arteria</label></td><td><label class="radio-inline"><input type="checkbox" name="15" value="16">Convulsiones (Rp)</label></td><td><label class="radio-inline"><input type="checkbox" name="15" value="17">Hemorragias</label></td></tr>
+                                                        <tr><td style="width:25%"><label class="radio-inline"><input type="checkbox" name="15" value="18">Cáncer (Rp) </label></td><td><label class="radio-inline"><input type="checkbox" name="15" value="19">Diabetes (Rp)</label></td><td><label class="radio-inline"><input type="checkbox" name="15" value="20">Asma</label></td><td><label class="radio-inline"><input type="checkbox" name="15" value="21">Fiebre Reumática (Rp) </label></td></tr>
+                                                        <tr>
+                                                            <td style="width:25%"><label class="radio-inline"><input type="checkbox" name="15" value="22">Hipertiroidismo</label></td>
+                                                            <td style="width:25%"><label class="radio-inline"><input type="checkbox" name="15" value="23">Trastornos de Coagulación</label></td>
+                                                            <td style="width:25%">
+                                                                <label class="radio-inline">
+                                                                    <input type="checkbox" name="15" value="24">Dengue (1a)
+                                                                </label>
+                                                            </td>
+                                                            <td style="width:25%"><label class="radio-inline"><input type="checkbox" name="15" value="25">Fiebre Amarilla (1a)</label></td>
+                                                        </tr>
+                                                        <tr>
+                                                            <td style="width:25%">
+                                                                <label class="radio-inline">
+                                                                    <input type="checkbox" name="15" value="26">Amebiasis (1a)
+                                                                </label>
+                                                            </td>
+                                                            <td style="width:25%"><label class="radio-inline"><input type="checkbox" name="15" value="27">Mononucleosis</label></td>
+                                                            <td style="width:25%"><label class="radio-inline"><input type="checkbox" name="15" value="28">Osteomelitis (5a)</label></td>
+                                                            <td style="width:25%">
+                                                                <label class="radio-inline">
+                                                                    <input type="checkbox" name="15" value="29">Glomerulonefritis
+                                                                </label>
+                                                            </td>
+                                                        </tr>
+
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="16">
+                                    16. ¿Ha tenido contacto directo con personas que tengan hepatitis o ictericia?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="16" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="16" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="17">
+                                    17. ¿Ha viajado a zona endémica de paludismo?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="17" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="17" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="18">
+                                    18. ¿Consume usted drogas?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="18" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="18" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="19">
+                                    19. ¿Ha recibido vacunas? Cuáles:
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="19" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="19" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="20">
+                                    20. ¿Viajó fuera del país en los últimos años?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="20" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="20" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%" colspan="2">
+                                <label id="21">
+                                    21. Pertenece usted o ha tenido contacto sexual con grupo de riesgo?
+                                </label>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">
+                                <table class="table table-bordered" style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td style="width:15%"><label class="radio-inline"><input type="radio" name="21" value="30">Homosexual</label></td>
+                                            <td style="width:15%"><label class="radio-inline"><input type="radio" name="21" value="31">Bisexual</label></td>
+                                            <td style="width:15%"><label class="radio-inline"><input type="radio" name="21" value="32">Promiscuo</label></td>
+                                            <td style="width:15%"><label class="radio-inline"><input type="radio" name="21" value="33">Prostituta</label></td>
+                                            <td style="width:15%"><label class="radio-inline"><input type="radio" name="21" value="2">No</label></td>
+                                            <td style="width:30%">
+                                                <label class="radio-inline">Otro</label>
+                                                <input type="text" maxlength="100" name="21" value="" class="form-control" />
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td style="width:70%">
+                                <label id="22">
+                                    22. ¿Con cuántas personas tuvo contacto sexual en los últimos tres años?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <input type="text" maxlength="10" name="22" value="" class="form-control" />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="23">
+                                    23. ¿Tiene usted SIDA o ha tenido alguna prueba para SIDA positiva?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="23" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="23" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="24">
+                                    24. ¿Ha sido excluido como donante anteriormente? ¿Por qué?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="24" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="24" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="25">
+                                    25. ¿Ha tomado medicamentos para Psoriasis tales como Etretinato (Tegisón) en los últimos 3 años?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="25" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="25" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="26">
+                                    26. ¿Ha ofrecido dinero o drogas a alguna persona para tener sexo con Ud., en los últimos 12 meses?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="26" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="26" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="27">
+                                    27. ¿Ha tomado medicamentos tales como Isotretinoína (Acutante) (Roaccutan), Finasterida (Proscar) en las últimas 4 semanas?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="27" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="27" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="28">
+                                    28. ¿Ha tomado Aspirina o algún medicamento que contenga Acido Acetilsalicílico en los últimos 3 días?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="28" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="28" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="29">
+                                    29. ¿Ha donado sangre para que le hagan las pruebas para enfermedades hemotransmisibles?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="29" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="29" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="30">
+                                    30. ¿Comprende Ud., que de estar infectado con el virus del SIDA, puede transmitirlo con su donación de sangre a pesar de tener una prueba negativa para SIDA, y a pesar de que se sienta bien de salud?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="30" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="30" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="31">
+                                    31. ¿Ha leído y entendido toda la información presentada y han sido resueltas todas sus preguntas?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="31" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="31" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td style="width:70%">
+                                <label id="32">
+                                    32. ¿Se ha sometido a curación o extracción dental en los últimos 03 días?
+                                </label>
+                            </td>
+                            <td style="width:30%">
+                                <table style="width:100%">
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="32" value="1"> Si</label>
+                                            </td>
+                                            <td>
+                                                <label class="radio-inline"><input type="radio" name="32" value="2"> No</label>
+                                            </td>
+                                        </tr>
+
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </form>
+        </div>
+    </div>
+
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <h3 class="panel-title">III EXAMEN CLÍNICO</h3>
+        </div>
+        <div class="panel-body">
+            <form name="step3" id="step3">
+                <table style="width:100%" class="table table-bordered">
+                    <tr>
+                        <td><label>Peso: Kg</label></td>
+                        <td><label>Talla: m</label></td>
+                        <td><label>P.A.: mmHg</label></td>
+                        <td><label>Pulso: pul/min</label></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" class="form-control" id="txtPeso" value="" /></td>
+
+                        <td><input type="text" class="form-control" id="txtTalla" value="" /></td>
+
+                        <td><input type="text" class="form-control" id="txtPA" value="" /></td>
+
+                        <td><input type="text" class="form-control" id="txtPulso" value="" /></td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <label>Estado de accesos venosos:</label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <textarea id="txtEstadoVenoso" class="form-control"></textarea>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <label>Observaciones:</label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <textarea id="txtObservaciones" class="form-control"></textarea>
+                        </td>
+                    </tr>
+                </table>
+            </form>
+        </div>
+    </div>
+
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <h3 class="panel-title">IV EXAMENES COMPLEMENTARIOS</h3>
+        </div>
+        <div class="panel-body">
+            <form name="step4" id="step4">
+                <table style="width:100%" class="table table-bordered">
+                    <tr>
+                        <td><label>Hematocrito: Hb:</label></td>
+                        <td><label>Sífilis:</label></td>
+                        <td><label>Anti VIH:</label></td>
+                    </tr>
+                    <tr>
+                        <td><input type="text" value="" class="form-control" id="txtHematocrito" /></td>
+                        <td>
+                            @*<input type="text" value="" class="form-control" id="txtVDRL" />*@
+                            <select name="ddlVDRL" class="form-control form-postulante" disabled="disabled" id="ddlVDRL">
+                                <option value="">@SELECCIONE</option>
+                                <option value="Reactivo">Reactivo</option>
+                                <option value="No Reactivo">No Reactivo</option>
+                                <option value="Indeterminado">Indeterminado</option>
+                            </select>
+                        </td>
+                        <td>
+                            @*<input type="text" value="" class="form-control" id="txtAntiVIH" />*@
+                            <select name="ddlAntiVIH" disabled="disabled" class="form-control form-postulante" id="ddlAntiVIH">
+                                <option value="">@SELECCIONE</option>
+                                <option value="Reactivo">Reactivo</option>
+                                <option value="No Reactivo">No Reactivo</option>
+                                <option value="Indeterminado">Indeterminado</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><label>HBsAg:</label></td>
+                        <td><label>Anti Core VHB:</label></td>
+                        <td><label>Anti VHC:</label></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            @*<input type="text" value="" class="form-control" id="txtHBsAg" />*@
+                            <select name="ddlHBsAg" disabled="disabled" class="form-control form-postulante" id="ddlHBsAg">
+                                <option value="">@SELECCIONE</option>
+                                <option value="Reactivo">Reactivo</option>
+                                <option value="No Reactivo">No Reactivo</option>
+                                <option value="Indeterminado">Indeterminado</option>
+                            </select>
+                        </td>
+                        <td>
+                            @*<input type="text" value="" class="form-control" id="txtAntiCoreVHB" />*@
+                            <select name="ddlAntiCoreVHB" disabled="disabled" class="form-control form-postulante" id="ddlAntiCoreVHB">
+                                <option value="">@SELECCIONE</option>
+                                <option value="Reactivo">Reactivo</option>
+                                <option value="No Reactivo">No Reactivo</option>
+                                <option value="Indeterminado">Indeterminado</option>
+                            </select>
+                        </td>
+                        <td>
+                            @*<input type="text" value="" class="form-control" id="txtAntiVHC" />*@
+                            <select name="ddlAntiVHC" disabled="disabled" class="form-control form-postulante" id="ddlAntiVHC">
+                                <option value="">@SELECCIONE</option>
+                                <option value="Reactivo">Reactivo</option>
+                                <option value="No Reactivo">No Reactivo</option>
+                                <option value="Indeterminado">Indeterminado</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><label>Anti HTLV:</label></td>
+                        <td><label>Anti Chagas:</label></td>
+                        <td><label>Otros: Malaria</label></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            @*<input type="text" value="" class="form-control" id="txtAntiHTLV" />*@
+                            <select name="ddlAntiHTLV" disabled="disabled" class="form-control form-postulante" id="ddlAntiHTLV">
+                                <option value="">@SELECCIONE</option>
+                                <option value="Reactivo">Reactivo</option>
+                                <option value="No Reactivo">No Reactivo</option>
+                                <option value="Indeterminado">Indeterminado</option>
+                            </select>
+                        </td>
+                        <td>
+                            @*<input type="text" value="" class="form-control" id="txtAntiChagas" />*@
+                            <select name="ddlAntiChagas" disabled="disabled" class="form-control form-postulante" id="ddlAntiChagas">
+                                <option value="">@SELECCIONE</option>
+                                <option value="Reactivo">Reactivo</option>
+                                <option value="No Reactivo">No Reactivo</option>
+                                <option value="Indeterminado">Indeterminado</option>
+                            </select>
+                        </td>
+                        <td>
+                            @*<input type="text" value="" class="form-control" id="txtOtrosMalariaBartonella" />*@
+                            <select name="ddlOtrosMalaria" class="form-control form-postulante" id="ddlOtrosMalaria">
+                                <option value="">@SELECCIONE</option>
+                                <option value="Reactivo">Reactivo</option>
+                                <option value="No Reactivo">No Reactivo</option>
+                                <option value="Indeterminado">Indeterminado</option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><label>Grupo Sanguíneo:</label></td>
+                        <td><label>Factor Rh:</label></td>
+                        <td><label>Variante Du:</label></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <select class="form-control form-postulante" name="ddlGrupoSanguineoEC" id="ddlGrupoSanguineoEC"></select>
+                            @*<input type="text" value="" class="form-control" id="txtGrupoSanguineo" />*@
+                        </td>
+                        <td>
+                            <select class="form-control form-postulante" name="ddlFactorEC" id="ddlFactorEC"></select>
+                            @*<input type="text" value="" class="form-control" id="txtFactorRh" />*@
+                        </td>
+                        <td><input type="text" value="" class="form-control" id="txtVarianteDu" /></td>
+                    </tr>
+                    <tr>
+                        <td><label></label></td>
+                        <td><label>Fenotipo Rh:</label></td>
+                        <td><label></label></td>
+                    </tr>
+                    <tr>
+                        <td></td>
+                        <td><input type="text" value="" class="form-control" id="txtFenotipoRh" /></td>
+                        <td></td>
+                    </tr>
+                </table>
+            </form>
+        </div>
+    </div>
+
+    <div class="panel panel-default">
+        <div class="panel-heading">
+            <h3 class="panel-title">V CALIFICACIÓN DEL DONANTE</h3>
+        </div>
+        <div class="panel-body">
+            <form name="step5" id="step5">
+                <table style="width:100%" class="table table-bordered">
+                    <tr>
+                        <td></td>
+                        <td>
+                            <div class="checkbox">
+                                <label>
+                                    <input type="radio" name="EstadoEvaluacion" value="@((int)EstadoEvaluacion.Apto)" id="chkApto">
+                                    APTO
+                                </label>
+                            </div>
+                        </td>
+                        <td></td>
+                    </tr>
+
+                    <tr>
+                        <td style="text-align:center">
+                            <div class="checkbox">
+                                <label>
+                                    <input type="radio" name="EstadoEvaluacion" value="@((int)EstadoEvaluacion.NoAptoTemporal)" id="chkNoAptoTemporal" />
+                                    NO APTO TEMPORALMENTE
+                                </label>
+                            </div>
+                        </td>
+                        <td></td>
+                        <td style="text-align:center">
+                            <div class="checkbox">
+                                <label>
+                                    <input type="radio" name="EstadoEvaluacion" value="@((int)EstadoEvaluacion.NoAptoPermanente)" id="chkNoAptoPermanente" />
+                                    NO APTO PERMANENTEMENTE
+                                </label>
+                            </div>
+                        </td>
+                    </tr>
+
+                </table>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" data-keyboard="false" data-backdrop="static" aria-labelledby="gridSystemModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="gridSystemModalLabel">Restricciones</h4>
+            </div>
+            <div class="modal-body">
+                <div class="col-sm-12">
+                    <div id="alertBox" class="alert faded" role="alert">
+                    </div>
+                </div>
+                <div class="col-sm-12">
+                    <div class="col-sm-12" id="rtemporal" style="display:none">
+                        <div class="form-group">
+                            <label for="txtFiltro">El postulante ingresado tiene una restricción de donación hasta:</label>
+                            <input type="text" class="form-control" id="txtFechaHastaCuandoNoPuedeDonar" value="" />
+                            <label for="txtFiltro">Motivo:</label>
+                            <textarea class="form-control observacion-postulante"></textarea>
+                        </div>
+                    </div>
+                    <div class="col-sm-12" id="rpermanente" style="display:none">
+                        <label for="txtFiltro">El postulante ingresado tiene una restricción de donación definitiva desde el:</label>
+                        <input type="text" class="form-control" id="txtFechaModificacion" value="" />
+                        <label for="txtFiltro">Motivo:</label>
+                        <textarea class="form-control observacion-postulante"></textarea>
+                    </div>
+
+
+                </div>
+                <div class="col-sm-12">
+                    <br />
+                    @*<table style="width:100%">
+                            <tr>
+                                <td style="width:60%"></td>
+                                <td style="width:20%">
+                                    <button type="button" class="btn btn-default" i="btnCerrar" data-dismiss="modal">Cerrar</button>
+                                </td>
+                                <td style="width:20%">
+                                    <button type="button" id="btnRegistrar" class="btn btn-primary">Registrar</button>
+                                </td>
+                            </tr>
+                        </table>*@
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="myModalEstado" tabindex="-1" role="dialog" data-keyboard="false" data-backdrop="static" aria-labelledby="gridSystemModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="gridSystemModalLabel">Observaciones</h4>
+            </div>
+            <div class="modal-body">
+                <div class="col-sm-12">
+                    <div id="alertBoxModalObservacion" class="alert faded" role="alert">
+                    </div>
+                </div>
+                <table>
+                    <tr>
+                        <td><label id="lblTituloEstado">Ha seleccionado el estado:{0}, debera completar los siguientes datos:</label></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <label for="txtFiltro">Fecha:</label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <div class='input-group date input_date_time'>
+                                <input type="text" class="form-control pull-right " value='' id="txtFechaObservacion" name="txtFechaObservacion" />
+                                <span class="input-group-addon">
+                                    <span class="glyphicon glyphicon-calendar"></span>
+                                </span>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <label for="txtFiltro">Motivo:</label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <textarea class="form-control" id="txtObservacionPostulante"></textarea>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td><BR /></td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <button type="button" class="btn btn-default" i="btnCerrar" data-dismiss="modal">Cerrar</button>
+                            <button type="button" id="btnRegistroFinal" class="btn btn-primary">Grabar</button>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+
+        </div>
+
+        <div class="modal-footer">
+
+        </div>
+    </div>
+</div>
+
+<div id="modal_tipo_evaluacion" class="modal fade">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h5 class="modal-title" id="titulo_log">Asignar Tipo Evaluación</h5>
+            </div>
+            <div class="modal-body">
+                <form id="frm_registro_tipo_evaluacion">
+                    <div class="col-sm-12">
+                        <div class="col-sm-4">
+                            <label for="ddlTipoEvaluacion">Tipo Evaluacion</label>
+                            <select id="ddlTipoEvaluacion" name="ddlTipoEvaluacion" class="form-control"></select>
+                        </div>
+                        <div class="col-sm-4">
+                            <label for="txtFechaTipoEvaluacion">Fecha:</label>
+                            <input type="text" id="txtFechaTipoEvaluacion" name="txtFechaTipoEvaluacion" maxlength="10" value="" class="form-control form-postulante mask-fecha" />
+                        </div>
+                        <div class="col-sm-4">
+                            <label for="txtNumeroLoteCandidato">Nro Lote:</label>
+                            <input type="text" class="form-control" disabled="disabled" style="text-align:right" name="txtNumeroLoteCandidato" id="txtNumeroLoteCandidato" value="" />
+                        </div>
+                    </div>
+                    <div class="clearfix"></div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnGrabarTipoEvaluacion" class="btn btn-primary" data-loading-text="Procesando...">Grabar</button>
+                <button type="button" id="btnCerrar" class="btn btn-primary" data-dismiss="modal">Cerrar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="myModalHistorico" tabindex="-1" role="dialog" data-keyboard="false" data-backdrop="static" aria-labelledby="gridSystemModalLabel">
+
+    <div class="modal-dialog" role="document">
+
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="gridSystemModalLabel">Donaciones</h4>
+                <input type="hidden" id="hdfPostulanteId" value="" />
+            </div>
+            <div class="modal-body">
+                <div class="col-sm-12">
+
+                    <div class="col-sm-12">
+                        <table id="tblHistDonacion" data-row-style="rowStyle" class="table table-striped table-responsive">
+                            <thead>
+                                <tr>
+                                    <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="30">#</th>
+                                    <th data-field="CodigoEvaluacion" data-halign="center" data-align="left" data-valign="middle" data-width="150">Código Evaluacion </th>
+                                    <th data-field="NroLoteCodBarra" data-align="left" data-halign="center" data-valign="middle">Nro. de Lote </th>
+                                    <th data-field="BSAnalisis.FechaExtraccionStr" data-align="left" data-halign="center" data-valign="middle">Fec. Extracción</th>
+                                    <th data-field="EstadoEvaluacionStr" data-align="left" data-halign="center" data-valign="middle">Evaluación Ficha </th>
+                                    <th data-field="TamizajeResultado" data-align="left" data-halign="center" data-valign="middle">Tamizaje </th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+
+                    <br />
+                    <br />
+                </div>
+                <div class="col-sm-12">
+                    <br />
+                    <table style="width:100%">
+                        <tr>
+                            <td style="width:60%"></td>
+                            <td style="width:20%">
+                                <button type="button" class="btn btn-default" i="btnCerrarHistorico" data-dismiss="modal">Cerrar</button>
+                            </td>
+                            <td style="width:20%"></td>
+                        </tr>
+                    </table>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var $table = $('#tblRegistros');
+    var $tableHistDon = $('#tblHistDonacion');
+    var PAGE_URL = '@Url.Content("~/Postulante")';
+    var URL_IMAGEN = '@Url.Content("~/dist/img/")';
+    var PAGE_COMMON = '@Url.Content("~/Common")';
+    var PAGESIZE = '@PAGESIZE';
+    var MESES_MASCULINO = 4;
+    var MESES_FEMENINO = 3;
+    $(function () {
+        CargarCombos();
+        CargarAnios();
+        ListarRegistros();
+        $("#txtNumeroDocumento").change(function () {
+            var span = $("#lblMensajeErrorPostulante");
+            var evaluacion = ObtenerUltimaEvaluacion();
+            if (evaluacion.Postulante != null && ((evaluacion.Postulante.Sexo == "M" && evaluacion.BSAnalisis.MesesTranscurridos <= MESES_MASCULINO) ||
+                                    (evaluacion.Postulante.Sexo == "F" && evaluacion.BSAnalisis.MesesTranscurridos <= MESES_FEMENINO))) {
+                span.html(String.Format("El postulante tiene una donación hace {0} (meses).", evaluacion.BSAnalisis.MesesTranscurridos));
+
+            } else {
+                span.html("");
+            }
+        });
+        $('.mask-fecha').mask("00/00/0000", { placeholder: 'DD/MM/YYYY' });
+        $('#txtTelefonoCelular').mask('000000000');
+        $('#txtTelefonoFijo').mask('(00)0000000');
+        validarCamposStep1();
+        validarCamposTipoEvaluacion();
+        $("#lnkAgregarPostulante").click(VerificaDatosParaGrabar);
+        BuscarReceptor();
+        BuscarLugarNacimiento();
+        BuscarLugarProcedencia();
+        BuscarPostulante();
+        $("#ddlTipoDocumento").change(LimpiarDatosPostulante);
+
+        $("input[type='radio']").dblclick(function () {
+            $(this).removeAttr("checked");
+        });
+
+        $("#btnConsultar").click(function () {
+            $table.bootstrapTable('refresh');
+        });
+        $("#btnLimpiar").click(function () {
+            LimpiarControlesRegistro();
+            $table.bootstrapTable('refresh');
+        });
+        $("#btnRegistroFinal").click(RegistroFinal);
+        CargarComboTipoEvaluacion();
+        $("#btnGrabarTipoEvaluacion").click(GrabarTipoEvaluacion);
+        $("#ddlTipoEvaluacion").change(SeleccionaTipoEvaluacion);
+
+    });
+
+    $(document).on('keyup', "input[type=text]", function () {
+        $(this).val(function (_, val) {
+            return val.toUpperCase();
+        });
+    });
+
+    function ModalTipoEvaluacion(EvaluacionId) {
+        $("#hdnEvaluacionId").val(EvaluacionId);
+        var fecha = '@DateTime.Now.ToString("dd/MM/yyyy")';
+        $("#ddlTipoEvaluacion").val("");
+        $("#txtNumeroLoteCandidato").val("");
+        $("#txtFechaTipoEvaluacion").val(fecha);
+        $("#modal_tipo_evaluacion").modal("show");
+    }
+
+    function SeleccionaTipoEvaluacion() {
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + '/ObtenerCorreltivo',
+            data: JSON.stringify({ tipoEvaluacionId: $("#ddlTipoEvaluacion").val() == "" ? null : $("#ddlTipoEvaluacion").val() }),
+            dataType: "json",
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        $("#txtNumeroLoteCandidato").val(data);
+                    }
+                }
+            },
+            async: false
+        });
+    }
+
+    function CargarComboTipoEvaluacion() {
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + '/ListarTipoEvaluacion',
+            dataType: "json",
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+
+                        var combo = $("#ddlTipoEvaluacion");
+                        combo.append($("<option />").val("").text('@SELECCIONE'));
+
+                        $.each(data, function () {
+                            combo.append($("<option />").val(this.Item1).text(this.Item2));
+                        });
+                    }
+                }
+            },
+            async: false
+        });
+    }
+
+    function validarCamposTipoEvaluacion() {
+        $.validator.addMethod("fechaCheck2", function (value, element) {
+            return convertirFechaTipoEvaluacion();
+        });
+        $("#frm_registro_tipo_evaluacion").validate({
+            ignore: ".ignore",
+            errorClass: "my-error-class",
+            validClass: "my-valid-class",
+            rules: {
+                //FORMULARIO REGISTRO
+
+                ddlTipoEvaluacion: {
+                    required: true
+                },
+                txtFechaTipoEvaluacion: {
+                    required: true,
+                    minlength: 10,
+                    maxlength: $("#txtFechaTipoEvaluacion").prop("maxlength"),
+                    fechaCheck2: true
+                }
+            },
+            messages: {
+                ddlTipoEvaluacion: {
+                    required: "Debes seleccionar una opción valida."
+                },
+                txtFechaTipoEvaluacion: {
+                    required: "Debes ingresar la Fecha de Nacimiento.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres."),
+                    fechaCheck2: "La fecha debe tener el formato DD/MM/YYYY"
+                }
+            }
+        });
+    }
+
+    function ValidarNroLoteGenerado(idEvaluacion) {
+        var rpta = null;
+        var params = {
+            evaluacionId: idEvaluacion
+        };
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/ValidarNroLoteCandidatoGenerado",
+            dataType: "json",
+            data: JSON.stringify(params),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    rpta = dataObject;
+                }
+            },
+
+            async: false
+        });
+
+        return rpta;
+    }
+
+    function GrabarTipoEvaluacion() {
+        var validator = $("#frm_registro_tipo_evaluacion").validate();
+        validator.resetForm();
+        var bGrabar = true;
+        var rpt1 = $("#frm_registro_tipo_evaluacion").valid();
+        if (rpt1) {
+            if ($("#ddlTipoEvaluacion").val() == '@((int)TipoEvaluacion.Candidato)') {
+                var bResultado = ValidarNroLoteGenerado($("#hdnEvaluacionId").val());
+                if (bResultado) {
+                    bGrabar = false;
+                    bootbox.alert(String.Format("<strong>Adventencia!</strong> {0}", "Esta evaluación ya tiene un Nro de Lote Candidato Generado, refrescar la grilla."));
+                    return;
+                }
+            }
+
+            if (bGrabar) {
+
+                var $btn = $("#btnGrabarTipoEvaluacion");
+                $btn.button('loading');
+
+                var data = {
+                    evaluacionId: $("#hdnEvaluacionId").val(),
+                    tipoEvaluacionId: $("#ddlTipoEvaluacion").val(),
+                    fechaTipoEvaluacion: toDate($("#txtFechaTipoEvaluacion").val())
+                };
+
+                $.ajax({
+                    type: 'POST',
+                    contentType: "application/json; charset=utf-8",
+                    url: PAGE_URL + '/ActualizarTipoEvaluacion',
+                    data: JSON.stringify(data),
+                    dataType: "json",
+                    success: function (dataObject, textStatus) {
+                        if (textStatus == "success") {
+                            bootbox.alert("La evaluación se actualizo correctamente.");
+                        }
+                    },
+                    error: function (err) {
+                        bootbox.alert("Se ha producido un error.");
+                    },
+                    complete: function (data) {
+                        $btn.button('reset');
+                        $table.bootstrapTable('refresh');
+                        $('#modal_tipo_evaluacion').modal('hide');
+                    },
+                    async: true
+                });
+            }
+        }
+    }
+
+    function convertirFechaTipoEvaluacion() {
+        var texto = $("#txtFechaTipoEvaluacion").val();
+        let partes = (texto || '').split('/'),
+            fechaGenerada = new Date(partes[2], --partes[1], partes[0]);
+
+        if (partes.length == 3 && fechaGenerada
+         && partes[0] == fechaGenerada.getDate()
+         && partes[1] == fechaGenerada.getMonth()
+         && partes[2] == fechaGenerada.getFullYear()) {
+            return fechaGenerada;
+        }
+        return false; //Inválida
+    }
+    function convertirFecha() {
+        var texto = $("#txtFechaNacimiento").val();
+        let partes = (texto || '').split('/'),
+            fechaGenerada = new Date(partes[2], --partes[1], partes[0]);
+
+        if (partes.length == 3 && fechaGenerada
+         && partes[0] == fechaGenerada.getDate()
+         && partes[1] == fechaGenerada.getMonth()
+         && partes[2] == fechaGenerada.getFullYear()) {
+            return fechaGenerada;
+        }
+        return false; //Inválida
+    }
+
+    function validarCamposStep1() {
+
+        $.validator.addMethod("fechaCheck", function (value, element) {
+            return convertirFecha();
+        });
+
+
+        $("#step1").validate({
+            ignore: ".ignore",
+            errorClass: "my-error-class",
+            validClass: "my-valid-class",
+            rules: {
+                //FORMULARIO REGISTRO
+
+                //ddlGrupoSanguineo: {
+                //    required: true
+                //},
+                //ddlFactor: {
+                //    required: true
+                //},
+                ddlTipoDocumento: {
+                    required: true
+                },
+                ddlTipoDonacion: {
+                    required: true
+                },
+                txtNumeroDocumento: {
+                    required: true,
+                    minlength: 6,
+                    maxlength: $("#txtCodigoDonante").prop("maxlength")
+                },
+                txtNombre: {
+                    required: true,
+                    minlength: 1,
+                    maxlength: $("#txtNombre").prop("maxlength")
+                },
+                txtApellidoPaterno: {
+                    required: true,
+                    minlength: 1,
+                    maxlength: $("#txtApellidoPaterno").prop("maxlength")
+                },
+                txtApellidoMaterno: {
+                    required: true,
+                    minlength: 1,
+                    maxlength: $("#txtApellidoMaterno").prop("maxlength")
+                },
+                ddlSexo: {
+                    required: true
+                },
+                ddlEstadoCivil: {
+                    required: true
+                },
+                txtOcupacion: {
+                    required: true,
+                    minlength: 1,
+                    maxlength: $("#txtOcupacion").prop("maxlength")
+                },
+                txtDomicilio: {
+                    required: true,
+                    minlength: 1,
+                    maxlength: $("#txtDomicilio").prop("maxlength")
+                },
+                txtCorreo: {
+                    email: true
+                },
+                txtUbigeoNacimiento: {
+                    required: true,
+                    maxlength: $("#txtUbigeoNacimiento").prop("maxlength")
+                },
+                txtUbigeoProcedencia: {
+                    required: true,
+                    maxlength: $("#txtUbigeoProcedencia").prop("maxlength")
+                },
+                txtFechaNacimiento: {
+                    required: true,
+                    minlength: 10,
+                    maxlength: $("#txtFechaNacimiento").prop("maxlength"),
+                    fechaCheck: true
+                    //}, txtCentroTrabajo: {
+                    //    required: true,
+                    //    minlength: 3,
+                    //    maxlength: $("#txtCentroTrabajo").prop("maxlength")
+                    //}, txtTelefonoFijo: {
+                    //    required: true,
+                    //    minlength: 3,
+                    //    maxlength: $("#txtTelefonoFijo").prop("maxlength")
+                }, txtTelefonoCelular: {
+                    required: true,
+                    minlength: 3,
+                    maxlength: $("#txtTelefonoCelular").prop("maxlength")
+                }
+            },
+            messages: {
+                //ddlGrupoSanguineo: {
+                //    required: "Debes seleccionar una opción valida."
+                //},
+                //ddlFactor: {
+                //    required: "Debes seleccionar una opción valida."
+                //},
+
+                ddlTipoDocumento: {
+                    required: "Debes seleccionar una opción valida."
+                },
+                ddlTipoDonacion: {
+                    required: "Debes seleccionar una opción valida."
+                },
+                txtNumeroDocumento: {
+                    required: "Debes ingresar el Número de omento.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                },
+                txtDomicilio: {
+                    required: "Debes ingresar el Domicilio.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                },
+                txtCorreo: {
+                    email: "Por favor, escribe una dirección de correo válida."
+                },
+                txtNombre: {
+                    required: "Debes ingresar el Nombre.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                },
+                txtApellidoPaterno: {
+                    required: "Debes ingresar el Apellido Paterno.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                },
+                txtApellidoMaterno: {
+                    required: "Debes ingresar el Apellido Materno.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                },
+
+                ddlSexo: {
+                    required: "Debes seleccionar una opción valida."
+                },
+                ddlEstadoCivil: {
+                    required: "Debes seleccionar una opción valida."
+                },
+
+
+
+                txtOcupacion: {
+                    required: "Debes ingresar la Ocupación.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                },
+                txtUbigeoNacimiento: {
+                    required: "Debes ingresar el Ubigeo.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                },
+                txtUbigeoProcedencia: {
+                    required: "Debes ingresar el Ubigeo.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                },
+                txtFechaNacimiento: {
+                    required: "Debes ingresar la Fecha de Nacimiento.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres."),
+                    fechaCheck: "La fecha debe tener el formato DD/MM/YYYY"
+                },
+                //txtCentroTrabajo: {
+                //    required: "Debes ingresar el Centro de Trabajo.",
+                //    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                //    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                //},
+                //txtTelefonoFijo: {
+                //    required: "Debes ingresar el Teléfono Fijo.",
+                //    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                //    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                //},
+                txtTelefonoCelular: {
+                    required: "Debes ingresar el Teléfono Celular.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                }
+
+
+            }
+
+        });
+    }
+
+    function RegistroFinal() {
+        var estadoEvaluacion = $('input:radio[name=EstadoEvaluacion]:checked').val() == undefined ? null : $('input:radio[name=EstadoEvaluacion]:checked').val();
+        var fecha = null;
+        if (estadoEvaluacion == '@((int)EstadoEvaluacion.NoAptoTemporal)') {
+            fecha = toDate($("#txtFechaObservacion").val());
+        } else if (estadoEvaluacion == '@((int)EstadoEvaluacion.NoAptoPermanente)') {
+            fecha = null;
+        }
+
+        if ($("#txtFechaObservacion").val() != "" || $("#txtObservacionPostulante").val() != "") {
+            GrabarDatos(fecha, $("#txtObservacionPostulante").val(), false);
+            $('#myModalEstado').modal('toggle');
+            $("#txtObservacionPostulante").val("");
+            $("#txtFechaObservacion").val("");
+        } else {
+            MostrarAlerta("alertBoxModalObservacion", "alert-success", String.Format("Debe completar la [Fecha] y [Observación]."));
+        }
+
+    }
+    function VerificaDatosParaGrabar() {
+        var estadoEvaluacion = $('input:radio[name=EstadoEvaluacion]:checked').val() == undefined ? null : $('input:radio[name=EstadoEvaluacion]:checked').val();
+
+        //var rpt1 = $("#step1").valid();
+        //if (rpt1) {
+        $("#txtFechaObservacion").attr("disabled", false);
+        $("#txtFechaObservacion").val("");
+        $("#txtObservacionPostulante").val("");
+
+        var TamizajeApto = $("#hdnTamizajeApto").val();
+        //alert(TamizajeApto);
+        if (TamizajeApto == 'false' && estadoEvaluacion == '@((int)EstadoEvaluacion.Apto)') {
+            bootbox.alert("El Resultado del Tamizaje es NO APTO, no puede grabar la evaluación.");
+        }
+        else if (estadoEvaluacion == '@((int)EstadoEvaluacion.NoAptoTemporal)') {
+            $("#lblTituloEstado").text("Ha seleccionado el estado: No Apto Temporalmente, debera completar los siguientes datos");
+            $("#myModalEstado").modal();
+        } else if (estadoEvaluacion == '@((int)EstadoEvaluacion.NoAptoPermanente)') {
+            $("#lblTituloEstado").text("Ha seleccionado el estado: No Apto Permanente, debera completar los siguientes datos");
+            $("#txtFechaObservacion").val('@DateTime.Now.ToString("dd/MM/yyyy")');
+            $("#txtFechaObservacion").attr("disabled", true);
+            $("#myModalEstado").modal();
+        } else {
+            GrabarDatos(null, null, true);
+        }
+        //}
+    }
+    function GrabarDatos(vFechaHastaCuandoNoPuedeDonar, vObservacion, vPuedeDonar) {
+
+
+        var estadoEvaluacion = $('input:radio[name=EstadoEvaluacion]:checked').val() == undefined ? null : $('input:radio[name=EstadoEvaluacion]:checked').val();
+
+        var rpt1 = $("#step1").valid();
+
+        var ddlGrupoSanguineo = $("#ddlGrupoSanguineo option:selected").text();
+        var ddlFactor = $("#ddlFactor option:selected").text();
+        var ddlGrupoSanguineoEC = $("#ddlGrupoSanguineoEC").val();
+        var ddlFactorEC = $("#ddlFactorEC").val();
+
+        if (rpt1) {
+
+            if ((ddlGrupoSanguineoEC != "" && ddlGrupoSanguineo != "") && (ddlGrupoSanguineo != ddlGrupoSanguineoEC)) {
+                bootbox.alert("El Grupo Sanguineo deben ser los mismos valores en DATOS GENERALES y EXAMENES COMPLEMENTARIOS.");
+            } if ((ddlFactorEC != "" && ddlFactor != "") && (ddlFactor != ddlFactorEC)) {
+                bootbox.alert("El Factor deben ser los mismos valores en DATOS GENERALES y EXAMENES COMPLEMENTARIOS.");
+            } else {
+                var postulante = {
+                    PostulanteId: $("#hdnPostulanteId").val() == "" ? 0 : $("#hdnPostulanteId").val(),
+                    GrupoId: $("#ddlGrupoSanguineo").val() == "" ? null : $("#ddlGrupoSanguineo").val(),
+                    FactorId: $("#ddlFactor").val() == "" ? null : $("#ddlFactor").val(),
+                    TipoDonacionId: $("#ddlTipoDonacion").val() == "" ? null : $("#ddlTipoDonacion").val(),
+                    TipoDocumentoId: $("#ddlTipoDocumento").val() == "" ? null : $("#ddlTipoDocumento").val(),
+                    NumeroDocumento: $("#txtNumeroDocumento").val() == "" ? null : $("#txtNumeroDocumento").val(),
+                    Nombres: $("#txtNombre").val() == "" ? null : $("#txtNombre").val(),
+                    ApellidoPaterno: $("#txtApellidoPaterno").val() == "" ? null : $("#txtApellidoPaterno").val(),
+                    ApellidoMaterno: $("#txtApellidoMaterno").val() == "" ? null : $("#txtApellidoMaterno").val(),
+                    FechaNacimiento: $("#txtFechaNacimiento").val() == "" ? null : $("#txtFechaNacimiento").val(),
+                    Sexo: $("#ddlSexo").val() == "" ? null : $("#ddlSexo").val(),
+                    Ocupacion: $("#txtOcupacion").val() == "" ? null : $("#txtOcupacion").val(),
+                    LugarNacimiento: $("#hdnUbigeoNacimiento").val() == "" ? null : $("#hdnUbigeoNacimiento").val(),
+                    LugarNacimientoStr: $("#txtUbigeoNacimiento").val() == "" ? null : $("#txtUbigeoNacimiento").val(),
+                    LugarProcedencia: $("#hdnUbigeoProcedencia").val() == "" ? null : $("#hdnUbigeoProcedencia").val(),
+                    LugarProcedenciaStr: $("#txtUbigeoProcedencia").val() == "" ? null : $("#txtUbigeoProcedencia").val(),
+                    CentroTrabajo: $("#txtCentroTrabajo").val() == "" ? null : $("#txtCentroTrabajo").val(),
+                    EstadoCivilId: $("#ddlEstadoCivil").val() == "" ? null : $("#ddlEstadoCivil").val(),
+                    Domicilio: $("#txtDomicilio").val() == "" ? null : $("#txtDomicilio").val(),
+                    Correo: $("#txtCorreo").val() == "" ? null : $("#txtCorreo").val(),
+                    Telefono: $("#txtTelefonoFijo").val() == "" ? null : $("#txtTelefonoFijo").val(),
+                    Celular: $("#txtTelefonoCelular").val() == "" ? null : $("#txtTelefonoCelular").val(),
+                    FechaHastaCuandoNoPuedeDonar: vFechaHastaCuandoNoPuedeDonar,
+                    Observacion: vObservacion,
+                    PuedeDonar: vPuedeDonar,
+                    CodigoInterno: $("#txtCodigoInterno").val() == "" ? null : $("#txtCodigoInterno").val(),
+                };
+
+                var examenClinico = {
+                    ExamenClinicoId: $("#hdnExamenClinicoId").val() == "" ? 0 : $("#hdnExamenClinicoId").val(),
+                    Peso: $("#txtPeso").val(),
+                    Talla: $("#txtTalla").val(),
+                    PAmmhg: $("#txtPA").val(),
+                    Pulso: $("#txtPulso").val(),
+                    EstadoAccesoVenoso: $("#txtEstadoVenoso").val(),
+                    Observaciones: $("#txtObservaciones").val()
+                };
+
+                var examenComplementario = {
+                    ExamenComplementarioId: $("#hdnExamenComplementarioId").val() == "" ? 0 : $("#hdnExamenComplementarioId").val(),
+                    Hematocrito: $("#txtHematocrito").val(),
+                    //VDRLRPR: $("#txtVDRL").val(),
+                    VDRLRPR: $("#ddlVDRL").val() == "" ? null : $("#ddlVDRL").val(),
+                    //AntiVIH: $("#txtAntiVIH").val(),
+                    AntiVIH: $("#ddlAntiVIH").val() == "" ? null : $("#ddlAntiVIH").val(),
+                    //HBsAg: $("#txtHBsAg").val(),
+                    HBsAg: $("#ddlHBsAg").val() == "" ? null : $("#ddlHBsAg").val(),
+                    //AntiCoreVHB: $("#txtAntiCoreVHB").val(),
+                    AntiCoreVHB: $("#ddlAntiCoreVHB").val() == "" ? null : $("#ddlAntiCoreVHB").val(),
+                    //AntiVHC: $("#txtAntiVHC").val(),
+                    AntiVHC: $("#ddlAntiVHC").val() == "" ? null : $("#ddlAntiVHC").val(),
+                    //AntiHTLV: $("#txtAntiHTLV").val(),
+                    AntiHTLV: $("#ddlAntiHTLV").val() == "" ? null : $("#ddlAntiHTLV").val(),
+                    //AntiChagas: $("#txtAntiChagas").val(),
+                    AntiChagas: $("#ddlAntiChagas").val() == "" ? null : $("#ddlAntiChagas").val(),
+                    //OtrosMalariaBartonella: $("#txtOtrosMalariaBartonella").val(),
+                    OtrosMalariaBartonella: $("#ddlOtrosMalaria").val() == "" ? null : $("#ddlOtrosMalaria").val(),
+                    GrupoSanguineo: $("#ddlGrupoSanguineoEC").val(),
+                    FactorRh: $("#ddlFactorEC").val(),
+                    VarianteDu: $("#txtVarianteDu").val(),
+                    FenotipoRh: $("#txtFenotipoRh").val()
+                };
+
+                var evaluacion = {
+                    ReceptorId: $("#hdnReceptorId").val() == "" || $("#hdnReceptorId").val() == "0" ? null : $("#hdnReceptorId").val(),
+                    PostulanteId: $("#hdnPostulanteId").val() == "" ? 0 : $("#hdnPostulanteId").val(),
+                    EvaluacionId: $("#hdnEvaluacionId").val() == "" ? 0 : $("#hdnEvaluacionId").val(),
+                    EstadoEvaluacionId: $('input:radio[name=EstadoEvaluacion]:checked').val() == undefined ? null : $('input:radio[name=EstadoEvaluacion]:checked').val(),
+                    Postulante: postulante,
+                    ExamenClinico: examenClinico,
+                    ExamenComplementario: examenComplementario
+                };
+
+                var protocolo = [];
+                for (i = 1; i <= 32; i++) {
+                    var pro = {};
+                    if (i == 4 || i == 5 || i == 8 || i == 11 || i == 14 || i == 22) {
+                        pro = {
+                            PreguntaId: i,
+                            ValorRespuesta: $('input:text[name=' + i + ']').val() == "" ? null : $('input:text[name=' + i + ']').val()
+                        };
+                    }
+                    else if (i == 21) {
+                        pro = {
+                            PreguntaId: i,
+                            ValorRespuesta: $('input:radio[name=' + i + ']:checked').val() == undefined ? null : $('input:radio[name=' + i + ']:checked').val() + "|" + $('input:text[name=' + i + ']').val()
+                        };
+                    } else if (i == 15) {
+                        var selected = new Array();
+                        $('#pregunta15 input[type="checkbox"]:checked').each(function () {
+                            selected.push($(this).val());
+                        });
+                        pro = {
+                            PreguntaId: i,
+                            ValorRespuesta: selected.join()
+                        };
+                    } else {
+                        pro = {
+                            PreguntaId: i,
+                            ValorRespuesta: $('input:radio[name=' + i + ']:checked').val() == undefined ? null : $('input:radio[name=' + i + ']:checked').val()
+                        };
+                    }
+                    protocolo.push(pro);
+                }
+
+                var param = { evaluacion: evaluacion, protocolo: protocolo }
+                if (estadoEvaluacion == null) {
+                    EnviarDatos(param);
+                } else {
+                    bootbox.setLocale("es");
+                    bootbox.confirm("Estás asignando estado a la <strong>Evaluación</strong>, el registro ya no podrá ser modificado ¿Deseas continuar?", function (result) {
+                        if (result) {
+                            if (estadoEvaluacion == "@((int)EstadoEvaluacion.Apto)") {
+                                var evaluacion = ObtenerUltimaEvaluacion();
+                                if (evaluacion.Postulante!=null && ((evaluacion.Postulante.Sexo == "M" && evaluacion.BSAnalisis.MesesTranscurridos <= MESES_MASCULINO) ||
+                                    (evaluacion.Postulante.Sexo == "F" && evaluacion.BSAnalisis.MesesTranscurridos <= MESES_FEMENINO)))
+                                {
+                                    bootbox.confirm({
+                                        message: String.Format("El postulante tiene una donación hace {0}.<br/>Dese continuar?", evaluacion.BSAnalisis.MesesTranscurridos),//, evaluacion.Postulante.Sexo == "M" ? MESES_MASCULINO : MESES_FEMENINO),
+                                        callback: function (result3) {
+                                            if (result3) {
+                                                bootbox.confirm({
+                                                    message: "Luego de haber respondido las <strong>preguntas</strong>, usted desea donar?",
+                                                    buttons: {
+                                                        confirm: {
+                                                            label: 'Si',
+                                                            className: 'btn-success'
+                                                        },
+                                                        cancel: {
+                                                            label: 'No',
+                                                            className: 'btn-danger'
+                                                        }
+                                                    },
+                                                    callback: function (result2) {
+                                                        if (result2) { //Si
+                                                            EnviarDatos(param);
+                                                        } else { //No
+                                                            EnviarDatosNo(param);
+                                                        }
+                                                    }
+                                                });
+                                            }
+                                        }
+                                    });
+                                } else   {
+                                    bootbox.confirm({
+                                        message: "Luego de haber respondido las <strong>preguntas</strong>, usted desea donar?",
+                                        buttons: {
+                                            confirm: {
+                                                label: 'Si',
+                                                className: 'btn-success'
+                                            },
+                                            cancel: {
+                                                label: 'No',
+                                                className: 'btn-danger'
+                                            }
+                                        },
+                                        callback: function (result2) {
+                                            if (result2) { //Si
+                                                EnviarDatos(param);
+                                            } else { //No
+                                                EnviarDatosNo(param);
+                                            }
+                                        }
+                                    });
+                                }
+                            } else {
+                                EnviarDatos(param);
+                            }
+                        }
+                    });
+                }
+            }
+        }
+
+    }
+
+    function EnviarDatos(param) {
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/RegistrarPostulante",
+            data: JSON.stringify(param),
+            dataType: "json",
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    $("#hdnPostulanteId").val(data.PostulanteId);
+                    $("#hdnEvaluacionId").val(data.EvaluacionId);
+                    $("#hdnExamenClinicoId").val(data.ExamenClinicoId);
+                    $("#hdnExamenComplementarioId").val(data.ExamenComplementarioId);
+                    LimpiarCamposRegistro();
+
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            },
+            complete: function (data) {
+                IrListado();
+            }
+        });
+    }
+    function EnviarDatosNo(param) {
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/RegistrarPostulanteNo",
+            data: JSON.stringify(param),
+            dataType: "json",
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    $("#hdnPostulanteId").val(data.PostulanteId);
+                    $("#hdnEvaluacionId").val(data.EvaluacionId);
+                    $("#hdnExamenClinicoId").val(data.ExamenClinicoId);
+                    $("#hdnExamenComplementarioId").val(data.ExamenComplementarioId);
+                    LimpiarCamposRegistro();
+
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            },
+            complete: function (data) {
+                IrListado();
+            }
+        });
+    }
+    function BuscarLugarNacimiento() {
+        $("#txtUbigeoNacimiento").autocomplete({
+            source: function (request, response) {
+                $.ajax({
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    url: PAGE_COMMON + '/ListarDepartamentoProvinciaDistrito',
+                    dataType: "json",
+                    data: JSON.stringify({
+                        "query": request.term
+                    }),
+                    success: function (data) {
+                        response($.map(data, function (item) {
+                            return item
+                        }))
+                    }
+                });
+            },
+            delay: 0,
+            minLength: 4,
+            open: function () {
+
+            },
+            close: function () {
+
+
+            },
+            select: function (event, ui) {
+                $(this).val(ui.item.Departamento + " - " + ui.item.Provincia + " - " + ui.item.Distrito);
+                $("#hdnUbigeoNacimiento").val(ui.item.Codigo);
+                return false;
+            }
+        }).focus(function (event, ui) {
+            $(this).autocomplete("search", "");
+        }).data("ui-autocomplete")._renderItem = function (ul, item) {
+            return $("<li>")
+                .append("<a><b>" + item.Departamento + "</b> - <b>" + item.Provincia + "</b> - <b>" + item.Distrito + "</b></a>")
+                .appendTo(ul);
+        };
+    }
+
+    function BuscarReceptor() {
+        $("#txtOrden").autocomplete({
+            source: function (request, response) {
+                $.ajax({
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    url: PAGE_COMMON + '/ListarReceptor',
+                    dataType: "json",
+                    data: JSON.stringify({
+                        "query": request.term
+                    }),
+                    success: function (data) {
+                        response($.map(data, function (item) {
+                            return item
+                        }))
+                    }
+                });
+            },
+            delay: 0,
+            minLength: 3,
+            open: function () {
+
+            },
+            close: function () {
+
+
+            },
+            select: function (event, ui) {
+                $(this).val(ui.item.CodigoInterno);
+                $("#hdnReceptorId").val(ui.item.ReceptorId);
+                $("#txtNombreCompletoReceptor").val(ui.item.NombreCompleto);
+                return false;
+            }
+        }).focus(function (event, ui) {
+            $(this).autocomplete("search", "");
+        }).data("ui-autocomplete")._renderItem = function (ul, item) {
+            return $("<li>")
+                .append("<a><b>" + item.CodigoInterno + "</b> - <b>" + item.NombreCompleto + "</b></a>")
+                .appendTo(ul);
+        };
+    }
+    function MostrarDatosPostulante(postulanteId) {
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/ObtenerPostulante",
+            dataType: "json",
+            data: JSON.stringify({ postulanteId: postulanteId }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        $('#hdnPostulantePuedeDonar').val(data.PuedeDonar == null ? "" : (data.PuedeDonar == true ? 1 : 0));
+                        $('#txtNumeroDocumento').val(data.NumeroDocumento);
+                        $('#ddlTipoDocumento').val(data.TipoDocumentoId);
+                        $('#txtNombre').val(data.Nombres);
+                        $('#txtApellidoPaterno').val(data.ApellidoPaterno);
+                        $('#txtApellidoMaterno').val(data.ApellidoMaterno);
+                        $('#ddlSexo').val(data.Sexo);
+                        $('#ddlEstadoCivil').val(data.EstadoCivilId);
+                        $('#txtUbigeoProcedencia').val(data.LugarProcedenciaStr);
+                        $('#hdnUbigeoProcedencia').val(data.LugarProcedencia);
+                        $('#txtDomicilio').val(data.Domicilio);
+                        $('#txtCorreo').val(data.Correo);
+                        $('#txtOcupacion').val(data.Ocupacion);
+                        $('#txtUbigeoNacimiento').val(data.LugarNacimientoStr);
+                        $('#hdnUbigeoNacimiento').val(data.LugarNacimiento);
+                        $('#txtFechaNacimiento').val(data.FechaNacimientoStr);
+                        $('#txtCentroTrabajo').val(data.CentroTrabajo);
+                        $('#txtTelefonoFijo').val(data.Telefono);
+                        $('#txtTelefonoCelular').val(data.Celular);
+
+                        $('#ddlGrupoSanguineo').val(data.GrupoId);
+                        $('#ddlFactor').val(data.FactorId);
+                        $('#ddlTipoDonacion').val(data.TipoDonacionId);
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+    function MostrarDatosExamenClinico(examenClinicoId) {
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/ObtenerExamenClinico",
+            dataType: "json",
+            data: JSON.stringify({ examenClinicoId: examenClinicoId }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        $("#txtPeso").val(data.Peso);
+                        $("#txtTalla").val(data.Talla);
+                        $("#txtPA").val(data.PAmmhg);
+                        $("#txtPulso").val(data.Pulso);
+                        $("#txtEstadoVenoso").val(data.EstadoAccesoVenoso);
+                        $("#txtObservaciones").val(data.Observaciones);
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+    function MostrarDatosExamenComplementario(examenComplementarioId) {
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/ObtenerExamenComplementario",
+            dataType: "json",
+            data: JSON.stringify({ examenComplementarioId: examenComplementarioId }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        $("#txtHematocrito").val(data.Hematocrito);
+                        //$("#txtVDRL").val(data.VDRLRPR);
+                        $("#ddlVDRL").val(data.VDRLRPR);
+                        //$("#txtAntiVIH").val(data.AntiVIH);
+                        $("#ddlAntiVIH").val(data.AntiVIH);
+                        //$("#txtHBsAg").val(data.HBsAg);
+                        $("#ddlHBsAg").val(data.HBsAg);
+                        //$("#txtAntiCoreVHB").val(data.AntiCoreVHB);
+                        $("#ddlAntiCoreVHB").val(data.AntiCoreVHB);
+                        //$("#txtAntiVHC").val(data.AntiVHC);
+                        $("#ddlAntiVHC").val(data.AntiVHC);
+                        //$("#txtAntiHTLV").val(data.AntiHTLV);
+                        $("#ddlAntiHTLV").val(data.AntiHTLV);
+                        //$("#txtAntiChagas").val(data.AntiChagas);
+                        $("#ddlAntiChagas").val(data.AntiChagas);
+                        //$("#txtOtrosMalariaBartonella").val(data.OtrosMalariaBartonella);
+                        $("#ddlOtrosMalaria").val(data.OtrosMalariaBartonella);
+                        //$("#txtGrupoSanguineo").val(data.GrupoSanguineo);
+                        $("#ddlGrupoSanguineoEC").val(data.GrupoSanguineo);
+                        //$("#txtFactorRh").val(data.FactorRh);
+                        $("#ddlFactorEC").val(data.FactorRh);
+                        $("#txtVarianteDu").val(data.VarianteDu);
+                        $("#txtFenotipoRh").val(data.FenotipoRh);
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+
+    function MostrarDatosEvaluacion(evaluacionId) {
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/ObtenerEvaluacion",
+            dataType: "json",
+            data: JSON.stringify({ evaluacionId: evaluacionId }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        var receptor = data.Receptor;
+                        if (receptor != null)
+                            $("#txtOrden").val(receptor.CodigoInterno);
+                        $("#txtNombreCompletoReceptor").val(receptor.NombreCompleto);
+                        $("#hdnReceptorId").val(receptor.ReceptorId);
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+    function MostrarDatosProtocolo(evaluacionId) {
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/ObtenerProtocolo",
+            dataType: "json",
+            data: JSON.stringify({ evaluacionId: evaluacionId }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        $.each(data, function (i, item) {
+
+                            if (item.PreguntaId == 4 || item.PreguntaId == 5 || item.PreguntaId == 8 || item.PreguntaId == 11 || item.PreguntaId == 14 || item.PreguntaId == 22) {
+                                $("#step2 input:text[name=" + item.PreguntaId + "]").val(item.ValorRespuesta);
+                            } else if (item.PreguntaId == 21) {
+                                if (item.ValorRespuesta != null && item.ValorRespuesta != "") {
+                                    var rpt = item.ValorRespuesta.split('|');
+                                    $("#step2 input:text[name=" + item.PreguntaId + "]").val(rpt[1]);
+                                    $("#step2 input:radio[name=" + item.PreguntaId + "][value=" + rpt[0] + "]").prop('checked', true);
+                                }
+
+                            } else if (item.PreguntaId == 15) {
+                                if (item.ValorRespuesta != null) {
+                                    var rpta = item.ValorRespuesta.split(",");
+                                    for (i = 0; i <= rpta.length - 1; i++) {
+                                        var check = $('#pregunta15').find('input[type=checkbox][value=' + rpta[i] + ']');
+                                        check.prop('checked', true);
+                                    }
+                                }
+                            }
+                            else {
+                                $("#step2 input:radio[name=" + item.PreguntaId + "][value=" + item.ValorRespuesta + "]").prop('checked', true);
+                            }
+
+                        });
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+    function BuscarPostulante() {
+        $("#txtNumeroDocumento").autocomplete({
+            source: function (request, response) {
+                $.ajax({
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    url: PAGE_COMMON + '/FiltrarPostulante',
+                    dataType: "json",
+                    data: JSON.stringify({
+                        "query": request.term,
+                        tipoDocumento: $("#ddlTipoDocumento").val() == "" ? null : $("#ddlTipoDocumento").val()
+                    }),
+                    success: function (data) {
+                        response($.map(data, function (item) {
+                            return item
+                        }))
+                    }
+                });
+            },
+            delay: 0,
+            minLength: 4,
+            open: function () {
+
+            },
+            close: function () {
+
+
+            },
+            select: function (event, ui) {
+                var postulante = ui.item;
+                if (postulante.PuedeDonar == false && postulante.FechaHastaCuandoNoPuedeDonar == null) {
+                    $("#rtemporal").css("display", "none");
+                    $("#rpermanente").css("display", "inline");
+                    $("#txtFechaModificacion").val(postulante.FechaModificacionStr);
+                    $(".observacion-postulante").val(postulante.Observacion);
+                    $("#hdnPostulanteId").val("");
+                    $("#hdnPostulantePuedeDonar").val("")
+                    $(this).val("");
+                    LimpiarCamposRegistro();
+                    $("#myModal").modal();
+                } else if (postulante.PuedeDonar == false && postulante.FechaHastaCuandoNoPuedeDonar != null) {
+                    $("#rtemporal").css("display", "inline");
+                    $("#rpermanente").css("display", "none");
+                    $("#txtFechaHastaCuandoNoPuedeDonar").val(postulante.FechaHastaCuandoNoPuedeDonarStr);
+                    $(".observacion-postulante").val(postulante.Observacion);
+                    $("#hdnPostulanteId").val("");
+                    $("#hdnPostulantePuedeDonar").val("")
+                    $(this).val("");
+                    LimpiarCamposRegistro();
+                    $("#myModal").modal();
+                } else {
+                    $(this).val(ui.item.NumeroDocumento);
+                    $("#hdnPostulanteId").val(ui.item.PostulanteId);
+                    $("#hdnPostulantePuedeDonar").val(ui.item.PuedeDonar == null ? "" : (ui.item.PuedeDonar == true ? 1 : 0));
+                    MostrarDatosPostulante(ui.item.PostulanteId);
+                }
+                return false;
+            }
+        }).focus(function (event, ui) {
+            $(this).autocomplete("search", "");
+        }).data("ui-autocomplete")._renderItem = function (ul, item) {
+            return $("<li>")
+                .append("<a><b>" + item.NumeroDocumento + "</b> - <b>" + item.NombreCompleto + "</b></a>")
+                .appendTo(ul);
+        };
+    }
+    function BuscarLugarProcedencia() {
+        $("#txtUbigeoProcedencia").autocomplete({
+            source: function (request, response) {
+                $.ajax({
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    url: PAGE_COMMON + '/ListarDepartamentoProvinciaDistrito',
+                    dataType: "json",
+                    data: JSON.stringify({
+                        "query": request.term
+                    }),
+                    success: function (data) {
+                        response($.map(data, function (item) {
+                            return item
+                        }))
+                    }
+                });
+            },
+            delay: 0,
+            minLength: 4,
+            open: function () {
+
+            },
+            close: function () {
+
+
+            },
+            select: function (event, ui) {
+                $(this).val(ui.item.Departamento + " - " + ui.item.Provincia + " - " + ui.item.Distrito);
+                $("#hdnUbigeoProcedencia").val(ui.item.Codigo);
+                return false;
+            }
+        }).focus(function (event, ui) {
+            $(this).autocomplete("search", "");
+        }).data("ui-autocomplete")._renderItem = function (ul, item) {
+            return $("<li>")
+                .append("<a><b>" + item.Departamento + "</b> - <b>" + item.Provincia + "</b> - <b>" + item.Distrito + "</b></a>")
+                .appendTo(ul);
+        };
+    }
+    function ObtenerUltimaEvaluacion() {
+        var idTipoDocumento = $("#ddlTipoDocumento").val();
+        var numeroDocumento = $("#txtNumeroDocumento").val();
+        var evaluacion = null;
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL + "/ObtenerUltimaEvaluacion",
+            dataType: "json",
+            async: false,
+            data: JSON.stringify({ TipoDonacionId: idTipoDocumento, NumeroDocumento: numeroDocumento }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    evaluacion = dataObject;
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+            },
+            complete: function (data) {
+            }
+        });
+        return evaluacion;
+    }
+
+    function LimpiarDatosPostulante() {
+        var idTipoDocumento = $("#ddlTipoDocumento").val() == "" ? 0 : $("#ddlTipoDocumento").val();
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_COMMON + "/ObtenerTipoDocumento",
+            dataType: "json",
+            async: false,
+            data: JSON.stringify({ tipoDocumentoId: idTipoDocumento }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    $("#txtNumeroDocumento").prop("maxlength", dataObject.Longitud);
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                //var error = JSON.parse(xhr.responseText);
+                //MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+            }
+        });
+
+        if ($("#hdnPostulanteId").val() == "")
+            $(".form-postulante").val("");
+
+    }
+    function IrListado() {
+        irListado();
+        $table.bootstrapTable('refresh');
+    }
+    function LimpiarCamposRegistro() {
+        $(".form-postulante").val("");
+        $("#ddlTipoDocumento").val("");
+        $("#ddlSexo").val("");
+        $("#ddlVDRL").val("");
+        $("#ddlAntiVIH").val("");
+        $("#ddlHBsAg").val("");
+        $("#ddlAntiCoreVHB").val("");
+        $("#ddlAntiVHC").val("");
+        $("#ddlAntiHTLV").val("");
+        $("#ddlAntiChagas").val("");
+        $("#ddlOtrosMalaria").val("");
+
+        $("#ddlEstadoCivil").val("");
+        $("#ddlGrupoSanguineo").val("");
+        $("#ddlGrupoSanguineoEC").val("");
+
+        $("#ddlFactor").val("");
+        $("#ddlFactorEC").val("");
+        $("#ddlTipoDonacion").val("");
+
+        $("#hdnPostulanteId").val("");
+        $("#hdnEvaluacionId").val("");
+        $("#hdnExamenClinicoId").val("");
+        $("#hdnExamenComplementarioId").val("");
+        $("#hdnTamizajeApto").val("");
+        $("#hdnReceptorId").val("");
+        $("#txtNombreCompletoReceptor").val("");
+        $("#txtOrden").val("");
+        $("#txtEstadoVenoso").val("");
+        $("#txtObservaciones").val("");
+
+        $("#step2").find("input:radio").prop("checked", false).end();
+        $('#step2').find('input:text').val("");
+        $('#step3').find('input:text').val("");
+        $('#step4').find('input:text').val("");
+        $("#step5").find("input:radio").prop("checked", false).end();
+
+    }
+    function LimpiarControlesRegistro() {
+        $("#ptxtNombres").val("");
+        $("#ptxtLote").val("");
+        $("#pddlEstado").val("");
+        $("#ddlAnio").val("");
+    }
+    function ListarRegistros() {
+        $table.bootstrapTable({
+            url: PAGE_URL + "/ListarEvaluacionPostulante",
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            sortName: 'ApellidoPaterno',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    periodo: '@((int)PeriodoPregunta.Periodo2017)',
+                    nombreCompleto: $("#ptxtNombres").val() == "" ? null : $("#ptxtNombres").val(),
+                    anio: $("#ddlAnio").val() == "" ? null : $("#ddlAnio").val(),
+                    numeroLote: $("#ptxtLote").val() == "" ? null : Number($("#ptxtLote").val()),
+                    estadoEvaluacionId: $("#pddlEstado").val() == "" || $("#pddlEstado").val() == null ? null : $("#pddlEstado").val(),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                return res;
+            }
+        });
+    }
+
+
+    function linkFormatter(value, row, index) {
+        //if (row.EstadoEvaluacionId != null)
+        //    return value;
+        //else
+            return String.Format("<a class='editable editable-click' href='javascript:IrModificarRegistro({0},{1},{2},{3},{4},{5})' >{6}</a>",
+                                    row.PostulanteId, row.EvaluacionId, row.ExamenClinicoId, row.ExamenComplementarioId, row.EstadoEvaluacionId, row.TamizajeApto, value);
+
+    }
+
+    function linkEstadoFormatter(value, row, index) {
+        if (row.EstadoEvaluacionId != null)
+            return row.FechaModificacionStr;
+        else
+            return "";
+
+    }
+    function IrModificarRegistro(PostulanteId, EvaluacionId, ExamenClinicoId, ExamenComplementarioId, EstadoEvaluacionId, TamizajeApto) {
+        $("#hdnPostulanteId").val(PostulanteId);
+        $("#hdnEvaluacionId").val(EvaluacionId);
+        $("#hdnExamenClinicoId").val(ExamenClinicoId);
+        $("#hdnExamenComplementarioId").val(ExamenComplementarioId);
+        $("#hdnTamizajeApto").val(TamizajeApto);
+
+        MostrarDatosPostulante(PostulanteId);
+        MostrarDatosExamenClinico(ExamenClinicoId);
+        MostrarDatosExamenComplementario(ExamenComplementarioId);
+        MostrarDatosProtocolo(EvaluacionId);
+        MostrarDatosEvaluacion(EvaluacionId);
+        if (ExamenComplementarioId != null) {
+            $("#step5 input:radio[value=" + EstadoEvaluacionId + "]").prop('checked', true);
+        }
+
+        irRegistro();
+
+    }
+
+    function OpcionCandidato(value, row, index) {
+        var TipoEvaluacion = '';
+        //if (row.TipoEvaluacionId == null && (row.EstadoEvaluacionId == '@((int)EstadoEvaluacion.Apto)' || row.EstadoEvaluacionId == null)) {
+        if ((row.NumeroLoteDonante == null || row.NumeroLoteDonante == "") && (row.NumeroLoteCandidato == null || row.NumeroLoteCandidato == "")) {
+            //if (row.TipoEvaluacionId == null && row.EstadoEvaluacionId == '@((int)EstadoEvaluacion.Apto)') {
+            TipoEvaluacion = String.Format("<img class='imRojo icon_input' style='cursor: pointer'  src='{0}alert_red_signal.png' title='Pendiente Seleccione el Tipo Evaluación' onclick='ModalTipoEvaluacion({1});' />", URL_IMAGEN, row.EvaluacionId);
+        }
+        return TipoEvaluacion;
+    }
+
+    function Opciones(value, row, index) {
+        var eliminar = '';
+        if (row.EstadoEvaluacionId != '@((int)EstadoEvaluacion.Eliminado)') {
+            if (row.BSAnalisisId == null)
+                eliminar = String.Format("<a href='javascript:EliminarRegistro({0});' ><i class='glyphicon glyphicon-trash'></i></a>", row.EvaluacionId);
+        }
+        var iconoCartaResultado = "";
+        if (row.TamizajeApto != null) {
+            iconoCartaResultado = String.Format("<a href='javascript:DescargarCartaResultado({0});' title='Descargar Carta Resultado'><i class='glyphicon glyphicon-download-alt'></i></a>", row.BSAnalisisId);
+        }
+
+        var iconoHistDonacion = String.Format("<a href='javascript:VerHistDonacion({0});' title='Donaciones'><i class='glyphicon glyphicon-credit-card'></i></a>", row.Postulante.PostulanteId);
+
+        var print = String.Format("<a href=\"javascript:ModalPrint({0},'{1}');\"  title='{2}'><i style='font-size: 16px' class='glyphicon glyphicon-print'></i></a>", row.EvaluacionId, row.CodigoEvaluacion, "Imprimir Ficha Evaluación");
+
+        var printBC = "";
+        if (row.TipoEvaluacionId == '@((int)TipoEvaluacion.Candidato)') {
+            printBC = String.Format("<a href=\"javascript:ModalPrintBC('{0}','{1}','{2}','{3}','{4}','{5}','{6}');\"  title='{7}'><img class='imRojo icon_input' style='cursor: pointer'  src='{8}barcode.png' /></a>", row.Postulante.CodigoPostulante, row.NombrePostulanteEtiqueta, row.NroLoteCodBarra, row.NroLoteCodEquipo, row.FechaCodBarra, row.NombreGrupo, row.NombreFactor, "Imprimir Código", URL_IMAGEN);
+        }
+
+        return print + iconoHistDonacion + iconoCartaResultado + printBC + eliminar;
+    }
+
+    function ModalPrintBC(codigoPostulante, nombreCompleto, NroLoteCodBarra, NroLoteCodEquipo, FechaCodBarra, GrupoSanguineo, NombreFactor) {
+        var PAGE_URL_BS = '@Url.Content("~/BSAnalisis")';
+        var data = { nroLote: NroLoteCodEquipo, codigoPostulante: codigoPostulante, FechaCodBarra: FechaCodBarra };
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL_BS + "/ObtenerBarcodePostulante",
+            dataType: "json",
+            async: false,
+            data: JSON.stringify(data),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var src = "data:image/png;base64," + dataObject.img;
+
+                    var body = "<div style='  padding: 0 0rem;margin: 0rem;border: 0px solid #ccc;text-align: left;width:100%'>"
+                    body = body + "<table border='0' style='width:100%'>";
+
+                    body = body + "<tr><td style='text-align:left;width:100%;font-size:14px' >" + NroLoteCodBarra + "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;G: " + GrupoSanguineo + "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;F: " + NombreFactor + "</td></tr>";
+                    body = body + "<tr><td style='text-align:left;width:100%;font-size:14px' >" + nombreCompleto + "</td></tr>";
+                    body = body + "<tr><td style='text-align:left;width:100%' ><img border='0' src='" + src + "' /></td></tr>";
+                    body = body + "</table>"
+                    body = body + "</div> ";
+
+
+                    var imagen = "<html><head><script>function step1(){\n" +
+                    "setTimeout('step2()', 10);}\n" +
+                    "function step2(){window.print();window.close()}\n" +
+                    "</scri" + "pt></head><body onload='step1()'>\n" +
+                    body + "</body></html>";
+
+                    Pagelink = "about:blank";
+                    var pwa = window.open(Pagelink, "_new");
+                    pwa.document.open();
+                    pwa.document.write(imagen);
+                    pwa.document.close();
+
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+            }
+        });
+    }
+
+    function DescargarCartaResultado(analisisId) {
+
+        var TIPO_REPORTE = "@((int)CLINICA.BancoSangre.Utilitarios.TipoReporte.CartaResultadoTamizaje)";
+        var rutaHandler = '@Url.Content("~/Handler/DocumentManager.ashx")';
+        window.location.href = String.Format("{0}?&analisisId={1}&idTipoReporte={2}", rutaHandler, analisisId, TIPO_REPORTE);
+    }
+    function ModalPrint(EvalId, CodEval) {
+
+        var param = { evaluacionId: EvalId, codigoEvaluacion: CodEval };
+
+
+        $.ajax({
+            type: "POST",
+            contentType: "application/json; charset=utf-8",
+            url: '@Url.Content("~/Reporte/VerReporte")',
+            dataType: "json",
+            data: JSON.stringify(param),
+            success: function (dataObject, textStatus) {
+                layaout = null;
+                window.open("../Reporte/VerReporteFichaEval", 'mywindow', 'fullscreen=yes, scrollbars=auto');
+            },
+            beforeSend: function () {
+                //__ShowAjaxStart();
+            },
+            complete: function () {
+                //__ShowAjaxComplete();
+            },
+            error: function (e, xhr, settings, exception) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            }
+        });
+
+    }
+    function EliminarRegistro(id) {
+        bootbox.setLocale("es");
+        bootbox.confirm("¿Estás seguro que deseas <strong>eliminar</strong> el registro seleccionado?", function (result) {
+            if (result) {
+                var params = {
+                    evaluacionId: id
+                };
+                $.ajax({
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    url: PAGE_URL + "/EliminaEvaluacion",
+                    dataType: "json",
+                    data: JSON.stringify(params),
+                    success: function (dataObject, textStatus) {
+                        if (textStatus == "success") {
+                            var result = dataObject;
+                            MostrarAlerta("alertBox", "alert-success", String.Format("Se eliminó con éxito el registro."));
+                            $table.bootstrapTable('refresh');
+                        }
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                        var error = JSON.parse(xhr.responseText);
+                        MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+                    },
+                    complete: function (data) {
+                    }
+                });
+            }
+        });
+    }
+    function VerHistDonacion(id) {
+
+        $("#myModalHistorico").modal();
+
+        $("#hdfPostulanteId").val(id);
+        var params = {
+            id: id,
+        };
+
+        $tableHistDon.bootstrapTable('refresh');
+
+        $tableHistDon.bootstrapTable({
+            url: PAGE_URL + "/ListarHistoricoDonacion",
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            sortName: 'FechaCreacion',
+            sortOder: 'desc',
+            queryParams: function (p) {
+                return {
+                    id: $("#hdfPostulanteId").val(),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                return res;
+            }
+        });
+
+    }
+    function CambiarEstado(id, estado) {
+        bootbox.setLocale("es");
+        var msg = "";
+        if (estado == false) {
+            msg = String.Format("¿Estás seguro que deseas <strong>{0}</strong> el registro seleccionado? <br> *Deberás indicar la fecha de ingreso nuevamente.", estado ? "desactivar" : "activar");
+        }
+        if (estado == true) {
+            msg = String.Format("¿Estás seguro que deseas <strong>{0}</strong> el registro seleccionado? <br> *La fecha de <b>cese</b> será igual a la fecha <b>actual</b>", estado ? "desactivar" : "activar");
+        }
+        bootbox.confirm(msg, function (result) {
+            if (result) {
+                var params = {
+                    id: id,
+                    estado: !estado
+                };
+                $.ajax({
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    url: PAGE_URL + "/CambiarEstado",
+                    dataType: "json",
+                    data: JSON.stringify(params),
+                    success: function (dataObject, textStatus) {
+                        if (textStatus == "success") {
+                            MostrarAlerta("alertBox", "alert-success", String.Format("Se cambió con éxito el estado del registro."));
+                            $table.bootstrapTable('refresh');
+                        }
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                        var error = JSON.parse(xhr.responseText);
+                        MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+                    },
+                    complete: function (data) {
+                    }
+                });
+            }
+        });
+    }
+    function CargarCombos() {
+        var comboGrupoSanguineo = $("#ddlGrupoSanguineo");
+        var comboGrupoSanguineoEC = $("#ddlGrupoSanguineoEC");
+
+        var comboFactor = $("#ddlFactor");
+        var comboFactorEC = $("#ddlFactorEC");
+        var comboTipoDonacion = $("#ddlTipoDonacion");
+        var comboEstadoCivil = $("#ddlEstadoCivil");
+        var comboTipoDocumento = $("#ddlTipoDocumento");
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarCombosPostulante",
+            dataType: "json",
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        comboGrupoSanguineo.html('');
+                        comboGrupoSanguineoEC.html('');
+                        comboFactor.html('');
+                        comboFactorEC.html('');
+                        comboTipoDonacion.html('');
+                        comboEstadoCivil.html('');
+                        comboTipoDocumento.html('');
+
+                        comboGrupoSanguineo.append($("<option />").val("").text('@SELECCIONE'));
+                        comboGrupoSanguineoEC.append($("<option />").val("").text('@SELECCIONE'));
+                        comboFactor.append($("<option />").val("").text('@SELECCIONE'));
+                        comboFactorEC.append($("<option />").val("").text('@SELECCIONE'));
+                        comboTipoDonacion.append($("<option />").val("").text('@SELECCIONE'));
+                        comboEstadoCivil.append($("<option />").val("").text('@SELECCIONE'));
+                        comboTipoDocumento.append($("<option />").val("").text('@SELECCIONE'));
+
+                        $.each(data.EstadoCivil, function () {
+                            comboEstadoCivil.append($("<option />").val(this.EstadoCivilId).text(this.Nombre));
+                        });
+                        $.each(data.GrupoSanguineo, function () {
+                            comboGrupoSanguineo.append($("<option />").val(this.GrupoId).text(this.Nombre));
+                            comboGrupoSanguineoEC.append($("<option />").val(this.Nombre).text(this.Nombre));
+                        });
+                        $.each(data.Factor, function () {
+                            comboFactor.append($("<option />").val(this.FactorId).text(this.Nombre));
+                            comboFactorEC.append($("<option />").val(this.Nombre).text(this.Nombre));
+                        });
+                        $.each(data.TipoDonacion, function () {
+                            comboTipoDonacion.append($("<option />").val(this.TipoDonacionId).text(this.Nombre));
+                        });
+                        $.each(data.TipoDocumentoIdentidad, function () {
+                            comboTipoDocumento.append($("<option />").val(this.TipoDocumentoId).text(this.Nombre));
+                        });
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+
+    function CargarAnios() {
+        var comboAnio = $("#ddlAnio");
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarAnios",
+            dataType: "json",
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        comboAnio.html('');
+                        comboAnio.append($("<option />").val("").text('@TODOS'));
+                        $.each(data, function () {
+                            comboAnio.append($("<option />").val(this.Value).text(this.Text));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+
+</script>

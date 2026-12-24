@@ -1,0 +1,998 @@
+﻿@using CLINICA.BancoSangre.Utilitarios
+@{
+    Response.ContentEncoding = System.Text.Encoding.UTF8;
+    Response.ContentType = "text/html; charset=utf-8";
+    var util = new MetodosUtiles();
+    var HTML_MENU = util.CargaMenuPrincipal(1);
+
+    var SETINTERVAL = Util.Get<string>("APP.SetInterval");
+    var AHORA = DateTime.Now;
+    var DIAS_CORTOS = new[] { "Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb" };
+    var MESES = new[] { "enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre" };
+    var HORA_12 = AHORA.Hour % 12 == 0 ? 12 : AHORA.Hour % 12;
+    var PERIODO = AHORA.Hour >= 12 ? "p. m." : "a. m.";
+    var FECHA_ENCABEZADO = String.Format("{0} {1} {2} - {3}:{4} {5}", DIAS_CORTOS[(int)AHORA.DayOfWeek], AHORA.Day, MESES[AHORA.Month - 1], HORA_12, AHORA.Minute.ToString("00"), PERIODO);
+    var USUARIO_ACTUAL = Session["LoginUsuario"] as CLINICA.BancoSangre.Entidades.Usuario;
+    var NOMBRE_USUARIO = USUARIO_ACTUAL != null ? USUARIO_ACTUAL.NombreCompletoAlt.Trim() : "Usuario";
+    var CORREO_USUARIO = USUARIO_ACTUAL != null ? USUARIO_ACTUAL.CorreoElectronico : String.Empty;
+    var ROL_USUARIO = USUARIO_ACTUAL != null ? USUARIO_ACTUAL.PerfilesCadena : String.Empty;
+
+    if (String.IsNullOrWhiteSpace(NOMBRE_USUARIO) && USUARIO_ACTUAL != null)
+    {
+        NOMBRE_USUARIO = USUARIO_ACTUAL.Username;
+    }
+
+    if (String.IsNullOrWhiteSpace(ROL_USUARIO) && USUARIO_ACTUAL != null && USUARIO_ACTUAL.ListaPerfiles != null)
+    {
+        var NOMBRES_ROLES = new System.Collections.Generic.List<string>();
+        foreach (var PERFIL in USUARIO_ACTUAL.ListaPerfiles)
+        {
+            if (PERFIL != null && !String.IsNullOrWhiteSpace(PERFIL.Nombre))
+            {
+                NOMBRES_ROLES.Add(PERFIL.Nombre);
+            }
+        }
+        ROL_USUARIO = String.Join(", ", NOMBRES_ROLES);
+    }
+
+    if (String.IsNullOrWhiteSpace(ROL_USUARIO) && USUARIO_ACTUAL != null)
+    {
+        ROL_USUARIO = USUARIO_ACTUAL.CargoNombre;
+    }
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>ALPHANAPSIS RED | Banco Sangre</title>
+    <link rel="icon" type="image/png" href='@Url.Content("~/dist/img/icon_win.png")?v=20261109-02' />
+    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css?family=Quicksand" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css?family=Quicksand" rel="stylesheet" /></noscript>
+    <link rel="stylesheet" href='@Url.Content("~/bootstrap/css/bootstrap.min.css")' />
+    <link href='@Url.Content("~/dist/css/nav.min.css")' rel="stylesheet" />
+    <link rel="stylesheet" href='@Url.Content("~/dist/css/animate.css")' />
+    <link href='@Url.Content("~/dist/css/ionicons.min.css")' rel="stylesheet" />
+    <link href='@Url.Content("~/dist/css/font-awesome.min.css")' rel="stylesheet" />
+    <link href='@Url.Content("~/dist/css/blue.css")' rel="stylesheet" />
+    <link rel="stylesheet" href='@Url.Content("~/dist/css/AdminLTE.css")' />
+    <link rel="stylesheet" href='@Url.Content("~/dist/css/skins/skin-blue.min.css")' />
+    <link href='@Url.Content("~/dist/css/bootstrap-datetimepicker.min.css")' rel="stylesheet" />
+    <link href='@Url.Content("~/dist/css/app.css")' rel="stylesheet" />
+    <link href='@Url.Content("~/dist/css/app-redesign.css")?v=20261120-3' rel="stylesheet" />
+    <link href='@Url.Content("~/dist/css/app-notifications.css")?v=20261111-1' rel="stylesheet" />
+
+    <script src='@Url.Content("~/plugins/jQuery/jquery-2.2.3.min.js")'></script>
+</head>
+<body id="main" class="hold-transition skin-blue sidebar-mini sidebar-collapse main-container alphanapsis-shell">
+
+    <div class="wrapper">
+        <header class="main-header">
+            <a href="@Url.Content("~/Mantenimiento/Bienvenido")" class="logo" aria-label="Ir al panel principal">
+                <span class="app-header-brand">
+                    <img src="@Url.Content("~/dist/img/alphanapsis-red.png")" alt="Alphanapsis Red" />
+                </span>
+            </a>
+
+            <nav class="navbar navbar-static-top" role="navigation">
+                <a href="#" class="sidebar-toggle" data-toggle="offcanvas" role="button">
+                    <span class="sr-only">Toggle navigation</span>
+                </a>
+                <div class="header-context header-context--date header-context--left hidden-xs">
+                    <span id="headerCurrentDateTime">@FECHA_ENCABEZADO</span>
+                </div>
+                <div class="navbar-custom-menu">
+                    <ul class="nav navbar-nav">
+                        <li class="dropdown">
+                            @*<select CssClass="form-control ddlPerfiles">
+                                    <option>User 1</option>
+                                    <option>User 2</option>
+                                    <option>User 3</option>
+                                </select>*@
+                        </li>
+                        <li class="dropdown user user-menu">
+                            <a href="#" class="dropdown-toggle" data-toggle="dropdown" title="@NOMBRE_USUARIO" aria-label="Abrir información del usuario">
+                                <span class="header-user-name hidden-xs">@NOMBRE_USUARIO</span>
+                                <img src='@Url.Content("~/dist/img/user.jpg")' class="user-image" alt="User Image" />
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li class="user-header">
+                                    <div class="user-profile-summary">
+                                        <img src='@Url.Content("~/dist/img/user.jpg")' class="img-circle" alt="Foto del usuario" />
+                                        <div class="user-profile-summary__details">
+                                            <strong>@NOMBRE_USUARIO</strong>
+                                            @if (!String.IsNullOrWhiteSpace(CORREO_USUARIO))
+                                            {
+                                                <span><i class="fa fa-envelope-o"></i>@CORREO_USUARIO</span>
+                                            }
+                                            @if (!String.IsNullOrWhiteSpace(ROL_USUARIO))
+                                            {
+                                                <span><i class="fa fa-shield"></i>@ROL_USUARIO</span>
+                                            }
+                                        </div>
+                                    </div>
+                                </li>
+                                <li class="user-footer">
+                                    <div class="pull-right">
+                                        <a href="javascript:EjecutarCerrarSesion();" class="btn btn-default btn-flat"><i class="fa fa-sign-out"></i>Cerrar sesión</a>
+                                    </div>
+                                </li>
+                            </ul>
+                        </li>
+
+                    </ul>
+                </div>
+            </nav>
+        </header>
+
+        <aside class="main-sidebar">
+            <section id="menu" class="sidebar">
+                @Html.Raw(HTML_MENU)
+            </section>
+        </aside>
+
+        <div class="content-wrapper">
+            <section class="content">
+                @RenderBody()
+            </section>
+        </div>
+        <div class="control-sidebar-bg"></div>
+    </div>
+    <div id="div-loading" style="display: none;">
+        <br />
+        <div>
+            <center>
+                <img src="@Url.Content("~/dist/img/loadingBlue.gif")" alt="" />
+            </center>
+        </div>
+        <br />
+        <div class="MsgInformation">
+            <center>
+                Espere un momento, estamos procesando su petición
+            </center>
+        </div>
+    </div>
+
+    <div id="appNavigationLoading" class="app-navigation-loading" aria-hidden="true">
+        <div class="app-navigation-loading__content" role="status" aria-live="polite">
+            <img src="@Url.Content("~/dist/img/icon-alphanapsis-loading.png")" alt="" aria-hidden="true" />
+            <strong>Cargando...</strong>
+        </div>
+    </div>
+
+    <div id="appRequestLoading" class="app-request-loading" aria-hidden="true">
+        <div class="app-navigation-loading__content app-request-loading__content" role="status" aria-live="polite">
+            <img src="@Url.Content("~/dist/img/icon-alphanapsis-loading.png")" alt="" aria-hidden="true" />
+            <strong>Cargando...</strong>
+        </div>
+    </div>
+
+    <nav id="sidebarFlyout" class="sidebar-flyout" aria-hidden="true" aria-label="Subopciones del menú">
+        <div class="sidebar-flyout__header">
+            <span class="sidebar-flyout__module-icon"><i id="sidebarFlyoutIcon" class="fa fa-folder-open"></i></span>
+            <span class="sidebar-flyout__heading">
+                <small id="sidebarFlyoutEyebrow">Opciones</small>
+                <strong id="sidebarFlyoutTitle">Módulo</strong>
+            </span>
+        </div>
+        <ul id="sidebarFlyoutOptions" class="sidebar-flyout__options" role="menu"></ul>
+    </nav>
+
+    <script src='@Url.Content("~/dist/js/moment.min.js")'></script>
+    <script src='@Url.Content("~/bootstrap/js/bootstrap.min.js")'></script>
+    <script src='@Url.Content("~/dist/js/bootbox.min.js")'></script>
+    <script src='@Url.Content("~/dist/js/app-notifications.js")?v=20261111-2'></script>
+    <script src='@Url.Content("~/dist/js/bootstrap-table.min.js")'></script>
+    <script src='@Url.Content("~/dist/js/locales/bootstrap-table-es-SP.min.js")'></script>
+    <script src='@Url.Content("~/dist/js/table-skeleton.js")?v=20261112-3'></script>
+    <script src='@Url.Content("~/dist/js/bootstrap-datepicker.js")'></script>
+    <script src='@Url.Content("~/dist/js/bootstrap-datepicker.es.js")'></script>
+    <script src='@Url.Content("~/dist/js/maintenance-listings.js")?v=20261114-12'></script>
+    <script src='@Url.Content("~/dist/js/report-listings.js")?v=20261114-23'></script>
+    <script src='@Url.Content("~/dist/js/jquery.inputmask.js")'></script>
+    <script src='@Url.Content("~/dist/js/jquery.inputmask.date.extensions.js")'></script>
+    <script src='@Url.Content("~/dist/js/jquery.inputmask.extensions.js")'></script>
+    <script src='@Url.Content("~/dist/js/icheck.min.js")'></script>
+    <script src='@Url.Content("~/dist/js/jquery.smoothState.min.js")'></script>
+    <script src='@Url.Content("~/dist/js/jquery.validate.js")'></script>
+    <script src='@Url.Content("~/dist/js/app.js")'></script>
+    <script src='@Url.Content("~/dist/js/bundle.js")?v=20261115-1'></script>
+    <script src='@Url.Content("~/dist/js/maintenance-register.js")?v=20261108-4'></script>
+    <script src='@Url.Content("~/dist/js/bootstrap-datetimepicker.min.js")'></script>
+    <script src='@Url.Content("~/dist/js/es.js")'></script>
+    <script src='@Url.Content("~/dist/js/util.js")?v=20261111-1'></script>
+    <script>
+        var PAGE_URL_LOGIN = '@Url.Content("~/Login")';
+        var navigationLoadingTimer = null;
+        var navigationLoadingDestination = null;
+        var requestLoadingTimer = null;
+        var sidebarFlyoutHideTimer = null;
+        var sidebarFlyoutGroup = null;
+
+        function MostrarCargaNavegacion() {
+            $("#appNavigationLoading").addClass("is-active").attr("aria-hidden", "false");
+            $("body").addClass("app-is-loading");
+        }
+
+        function OcultarCargaNavegacion() {
+            if (navigationLoadingTimer) {
+                window.clearTimeout(navigationLoadingTimer);
+                navigationLoadingTimer = null;
+            }
+
+            $("#appNavigationLoading").removeClass("is-active").attr("aria-hidden", "true");
+            $("body").removeClass("app-is-loading");
+        }
+
+        function ProgramarCargaNavegacion() {
+            if (navigationLoadingTimer) window.clearTimeout(navigationLoadingTimer);
+            navigationLoadingTimer = window.setTimeout(MostrarCargaNavegacion, 120);
+        }
+
+        // Para navegaciones iniciadas desde JavaScript (por ejemplo, selects),
+        // muestra primero el cargador institucional y luego cambia de pantalla.
+        function NavegarConCarga(destino) {
+            if (!destino || navigationLoadingDestination) return;
+
+            navigationLoadingDestination = destino;
+            MostrarCargaNavegacion();
+
+            window.setTimeout(function () {
+                window.location.assign(destino);
+            }, 40);
+        }
+
+        function MostrarCargaSolicitud(mensaje) {
+            var $loader = $("#appRequestLoading");
+
+            if (!$loader.length) return;
+
+            if (requestLoadingTimer) {
+                window.clearTimeout(requestLoadingTimer);
+                requestLoadingTimer = null;
+            }
+
+            $loader.find('strong').text(mensaje || 'Cargando...');
+            $loader.addClass('is-active').attr('aria-hidden', 'false');
+        }
+
+        function OcultarCargaSolicitud() {
+            if (requestLoadingTimer) {
+                window.clearTimeout(requestLoadingTimer);
+                requestLoadingTimer = null;
+            }
+
+            $("#appRequestLoading").removeClass('is-active').attr('aria-hidden', 'true');
+        }
+
+        function ProgramarCargaSolicitud() {
+            if (requestLoadingTimer || $("#appRequestLoading").hasClass('is-active')) return;
+
+            requestLoadingTimer = window.setTimeout(function () {
+                requestLoadingTimer = null;
+                MostrarCargaSolicitud('Cargando...');
+            }, 180);
+        }
+
+        function ModuloSinFiltroDeEstado() {
+            var ruta = (window.location.pathname || '').toLowerCase();
+            return /\/(mantenimiento|bsanalisis|postulante|receptor|trazabilidad|institucional)(\/|$)/.test(ruta);
+        }
+
+        function QuitarFiltrosDeEstado() {
+            if (!ModuloSinFiltroDeEstado()) return;
+
+            $('select#pddlEstado').each(function () {
+                var $selector = $(this);
+                var $bloquePreservado = $selector.closest('[class*="preserved-filter"]');
+                var $campoModerno = $selector.closest('.maintenance-field');
+                var $columna = $selector.closest('[class*="col-"]');
+                var $grupo = $selector.closest('.form-group');
+                var $contenedor = $bloquePreservado.length ? $bloquePreservado : ($campoModerno.length ? $campoModerno : ($columna.length ? $columna : $grupo));
+                var $valorSinFiltro = $('<input />', { type: 'hidden', id: 'pddlEstado', value: '' });
+
+                if ($contenedor.length) {
+                    if ($campoModerno.length) {
+                        $campoModerno.parent().addClass('filter-status-removed');
+                    }
+                    $valorSinFiltro.insertBefore($contenedor);
+                    $contenedor.remove();
+                } else {
+                    $selector.replaceWith($valorSinFiltro);
+                }
+            });
+        }
+
+        function CancelarOcultarFlyout() {
+            if (sidebarFlyoutHideTimer) {
+                window.clearTimeout(sidebarFlyoutHideTimer);
+                sidebarFlyoutHideTimer = null;
+            }
+        }
+
+        function OcultarFlyoutSidebar() {
+            var mantenerExpandido;
+
+            CancelarOcultarFlyout();
+            $("#sidebarFlyout").removeClass("is-open").attr("aria-hidden", "true");
+
+            if (sidebarFlyoutGroup) {
+                mantenerExpandido = !$('body').hasClass('sidebar-collapse') &&
+                    sidebarFlyoutGroup.hasClass('active') &&
+                    sidebarFlyoutGroup.children('ul.treeview-menu').length > 0;
+                sidebarFlyoutGroup.removeClass("flyout-open").children("a").attr("aria-expanded", mantenerExpandido ? "true" : "false");
+                sidebarFlyoutGroup = null;
+            }
+        }
+
+        function ProgramarOcultarFlyout() {
+            CancelarOcultarFlyout();
+            sidebarFlyoutHideTimer = window.setTimeout(OcultarFlyoutSidebar, 220);
+        }
+
+        function PosicionarFlyoutSidebar($grupo) {
+            var $flyout = $("#sidebarFlyout");
+            var grupoRect = $grupo[0].getBoundingClientRect();
+            var sidebarRect = $(".main-sidebar")[0].getBoundingClientRect();
+            var altoFlyout = $flyout.outerHeight();
+            var altoVentana = $(window).height();
+            var top = Math.max(62, Math.min(grupoRect.top - 6, altoVentana - altoFlyout - 12));
+
+            $flyout.css({
+                top: top + "px",
+                left: (sidebarRect.right + 8) + "px"
+            });
+        }
+
+        function normalizarRutaSidebar(url) {
+            var enlace;
+            var ruta;
+
+            if (!url || url === '#' || String(url).toLowerCase().indexOf('javascript:') === 0) return '';
+
+            enlace = document.createElement('a');
+            enlace.href = url;
+            ruta = enlace.pathname || '/';
+
+            try {
+                ruta = decodeURIComponent(ruta);
+            } catch (error) {
+                ruta = enlace.pathname || '/';
+            }
+
+            ruta = ruta.replace(/\/{2,}/g, '/').replace(/\/+$/, '').toLowerCase();
+            return ruta || '/';
+        }
+
+        function asegurarOpcionInicioSidebar() {
+            var $menu = $('.main-sidebar .sidebar-menu').first();
+            var $header = $menu.children('li.header').first();
+            var urlInicio = $('.main-header .logo').attr('href') || '/Mantenimiento/Bienvenido';
+            var $item;
+            var $enlace;
+
+            if (!$menu.length || $menu.children('li.sidebar-home-item').length) return;
+
+            $item = $('<li/>', { 'class': 'sidebar-home-item' });
+            $enlace = $('<a/>', { href: urlInicio, name: urlInicio })
+                .append($('<i/>', { 'class': 'fa fa-home', 'aria-hidden': 'true' }))
+                .append($('<span/>').text('Inicio'));
+            $item.append($enlace);
+
+            if ($header.length) {
+                $header.after($item);
+            } else {
+                $menu.prepend($item);
+            }
+        }
+
+        function marcarOpcionSidebarActiva() {
+            var $menu = $('.main-sidebar .sidebar-menu').first();
+            var $enlaces = $menu.find('a[href]');
+            var rutaActual = normalizarRutaSidebar(window.location.pathname);
+            var $seleccionado = $();
+            var mejorLongitud = -1;
+
+            $menu.find('li.active, li.menu-open, li.is-current').removeClass('active menu-open is-current');
+            $enlaces.removeAttr('aria-current');
+
+            $enlaces.each(function () {
+                var $enlace = $(this);
+                var ruta = normalizarRutaSidebar($enlace.attr('href'));
+
+                if (ruta && ruta === rutaActual && ruta.length > mejorLongitud) {
+                    $seleccionado = $enlace;
+                    mejorLongitud = ruta.length;
+                }
+            });
+
+            if (!$seleccionado.length) {
+                $enlaces.each(function () {
+                    var $enlace = $(this);
+                    var ruta = normalizarRutaSidebar($enlace.attr('href'));
+
+                    if (ruta && ruta !== '/' && rutaActual.indexOf(ruta + '/') === 0 && ruta.length > mejorLongitud) {
+                        $seleccionado = $enlace;
+                        mejorLongitud = ruta.length;
+                    }
+                });
+            }
+
+            if (!$seleccionado.length) return;
+
+            $seleccionado.attr('aria-current', 'page').parent('li').addClass('active is-current');
+            $seleccionado.parentsUntil($menu, 'li').addClass('active menu-open');
+            $seleccionado.parents('ul.treeview-menu').show();
+            $seleccionado.parents('li').children('a').attr('aria-expanded', 'true');
+        }
+
+        function MostrarFlyoutSidebar($grupo) {
+            var $submenu;
+            var $opciones;
+            var $enlaceGrupo;
+            var $flyout;
+            var $lista;
+            var etiquetaGrupo;
+            var iconoGrupo;
+            var tieneSubmenu;
+            var hrefGrupo;
+
+            if (!$('body').hasClass('sidebar-collapse') || $(window).width() < 768) return;
+
+            $enlaceGrupo = $grupo.children('a[href]').first();
+            if (!$enlaceGrupo.length) return;
+
+            $submenu = $grupo.children('ul.treeview-menu');
+            $opciones = $submenu.find('li > a[href]');
+            tieneSubmenu = $opciones.length > 0;
+            hrefGrupo = $enlaceGrupo.attr('href');
+
+            if (!tieneSubmenu && !normalizarRutaSidebar(hrefGrupo)) return;
+
+            CancelarOcultarFlyout();
+
+            if (sidebarFlyoutGroup && sidebarFlyoutGroup[0] !== $grupo[0]) {
+                sidebarFlyoutGroup.removeClass('flyout-open').children('a').attr('aria-expanded', 'false');
+            }
+
+            sidebarFlyoutGroup = $grupo;
+            $flyout = $('#sidebarFlyout');
+            $lista = $('#sidebarFlyoutOptions').empty();
+            etiquetaGrupo = $.trim($enlaceGrupo.children('span').first().text()) || 'Módulo';
+            iconoGrupo = $enlaceGrupo.children('i.fa').first().attr('class') || 'fa fa-folder-open';
+
+            $flyout.toggleClass('is-single', !tieneSubmenu);
+            $('#sidebarFlyoutEyebrow').text(tieneSubmenu ? 'Opciones' : 'Módulo');
+            $('#sidebarFlyoutTitle').text(etiquetaGrupo);
+            $('#sidebarFlyoutIcon').attr('class', iconoGrupo);
+
+            if (!tieneSubmenu) {
+                $opciones = $enlaceGrupo;
+            }
+
+            $opciones.each(function () {
+                var $origen = $(this);
+                var etiqueta = tieneSubmenu ?
+                    ($.trim($origen.children('span').first().text()) || $.trim($origen.text())) :
+                    'Ir a ' + etiquetaGrupo;
+                var icono = $origen.children('i.fa').first().attr('class') || 'fa fa-circle-o';
+                var $item = $('<li/>');
+                var $enlace = $('<a/>', {
+                    href: $origen.attr('href'),
+                    role: 'menuitem'
+                });
+
+                $enlace.append($('<i/>', { 'class': icono }));
+                $enlace.append($('<span/>').text(etiqueta));
+                $enlace.append($('<i/>', { 'class': 'fa fa-angle-right sidebar-flyout__arrow' }));
+
+                if (normalizarRutaSidebar($origen.attr('href')) === normalizarRutaSidebar(window.location.pathname)) {
+                    $item.addClass('is-active');
+                }
+
+                $item.append($enlace).appendTo($lista);
+            });
+
+            $grupo.addClass('flyout-open');
+            $enlaceGrupo.attr('aria-expanded', 'true');
+            $flyout.addClass('is-open').attr('aria-hidden', 'false');
+            PosicionarFlyoutSidebar($grupo);
+        }
+
+        function actualizarFechaEncabezado() {
+            var elemento = document.getElementById('headerCurrentDateTime');
+            var fecha;
+            var dias;
+            var meses;
+            var horas;
+            var periodo;
+
+            if (!elemento) return;
+
+            fecha = new Date();
+            dias = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+            meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+            horas = fecha.getHours();
+            periodo = horas >= 12 ? 'p. m.' : 'a. m.';
+            horas = horas % 12 || 12;
+
+            elemento.textContent = dias[fecha.getDay()] + ' ' + fecha.getDate() + ' ' + meses[fecha.getMonth()] +
+                ' - ' + horas + ':' + ('0' + fecha.getMinutes()).slice(-2) + ' ' + periodo;
+        }
+
+        function normalizarEtiquetaMenu(etiqueta) {
+            return $.trim(etiqueta || '')
+                .toLowerCase()
+                .replace(/[áàäâ]/g, 'a')
+                .replace(/[éèëê]/g, 'e')
+                .replace(/[íìïî]/g, 'i')
+                .replace(/[óòöô]/g, 'o')
+                .replace(/[úùüû]/g, 'u')
+                .replace(/ñ/g, 'n');
+        }
+
+        function agregarBreadcrumbMantenimiento() {
+            var rutaActual = normalizarRutaSidebar(window.location.pathname);
+            var rutaCentro = '@Url.Content("~/Mantenimiento/CentroMantenimiento")';
+
+            if (rutaActual.indexOf('/mantenimiento/') !== 0 || rutaActual === '/mantenimiento/centromantenimiento') return;
+
+            $('.content-header').each(function () {
+                var $encabezado = $(this);
+                var $titulo = $encabezado.children('h1').first();
+                var tituloModulo;
+                var $breadcrumb;
+
+                if (!$titulo.length || $encabezado.children('.maintenance-legacy-breadcrumb').length) return;
+
+                tituloModulo = $.trim($titulo.clone().children('small').remove().end().text());
+                if (!tituloModulo) return;
+
+                $breadcrumb = $('<nav/>', {
+                    'class': 'maintenance-legacy-breadcrumb',
+                    'aria-label': 'Ruta de navegación'
+                });
+                $breadcrumb
+                    .append($('<a/>', { href: '@Url.Content("~/Mantenimiento/Bienvenido")', title: 'Ir al inicio' })
+                        .append($('<i/>', { 'class': 'fa fa-home', 'aria-hidden': 'true' }))
+                        .append(document.createTextNode(' Inicio')))
+                    .append($('<span/>', { 'class': 'maintenance-legacy-breadcrumb__separator', 'aria-hidden': 'true' }).text('/'))
+                    .append($('<a/>', { href: rutaCentro, title: 'Ir al Centro de mantenimiento' }).text('Mantenimiento'))
+                    .append($('<span/>', { 'class': 'maintenance-legacy-breadcrumb__separator', 'aria-hidden': 'true' }).text('/'))
+                    .append($('<span/>').text(tituloModulo));
+
+                $titulo.before($breadcrumb);
+            });
+        }
+
+        function coincideOpcionSidebar($enlace, regla) {
+            var etiqueta = normalizarEtiquetaMenu($enlace.children('span').first().text());
+            var ruta = normalizarRutaSidebar($enlace.attr('href'));
+            var coincide = false;
+            var contieneTodos = true;
+
+            $.each(regla.rutas || [], function (_, rutaRegla) {
+                if (ruta === normalizarRutaSidebar(rutaRegla)) {
+                    coincide = true;
+                    return false;
+                }
+            });
+
+            if (coincide) return true;
+
+            $.each(regla.etiquetas || [], function (_, etiquetaRegla) {
+                if (etiqueta === normalizarEtiquetaMenu(etiquetaRegla)) {
+                    coincide = true;
+                    return false;
+                }
+            });
+
+            if (coincide) return true;
+
+            if (regla.contiene && regla.contiene.length) {
+                $.each(regla.contiene, function (_, termino) {
+                    if (etiqueta.indexOf(normalizarEtiquetaMenu(termino)) < 0) {
+                        contieneTodos = false;
+                        return false;
+                    }
+                });
+                return contieneTodos;
+            }
+
+            return false;
+        }
+
+        function buscarOpcionPrincipalSidebar($menu, regla) {
+            var $resultado = $();
+
+            $menu.children('li').each(function () {
+                var $item = $(this);
+                var $enlace;
+
+                if ($item.hasClass('header') || $item.hasClass('sidebar-home-item') || $item.children('ul.treeview-menu').length) return;
+
+                $enlace = $item.children('a[href]').first();
+                if ($enlace.length && coincideOpcionSidebar($enlace, regla)) {
+                    $resultado = $item;
+                    return false;
+                }
+            });
+
+            return $resultado;
+        }
+
+        function crearGrupoOperativoSidebar($menu, configuracion) {
+            var opcionesEncontradas = [];
+            var nodosUsados = [];
+            var $referencia;
+            var indiceReferencia;
+            var $grupo;
+            var $enlaceGrupo;
+            var $submenu;
+
+            $.each(configuracion.opciones, function (_, regla) {
+                var $item = buscarOpcionPrincipalSidebar($menu, regla);
+
+                if ($item.length && $.inArray($item[0], nodosUsados) < 0) {
+                    opcionesEncontradas.push({ item: $item, regla: regla });
+                    nodosUsados.push($item[0]);
+                }
+            });
+
+            if (opcionesEncontradas.length < 2) return;
+
+            $referencia = opcionesEncontradas[0].item;
+            indiceReferencia = $referencia.index();
+
+            $.each(opcionesEncontradas, function (_, opcion) {
+                var indice = opcion.item.index();
+                if (indice < indiceReferencia) {
+                    $referencia = opcion.item;
+                    indiceReferencia = indice;
+                }
+            });
+
+            $grupo = $('<li/>', {
+                'class': 'sidebar-organized-group',
+                'data-sidebar-group': configuracion.id
+            });
+            $enlaceGrupo = $('<a/>', {
+                href: '#',
+                'class': 'hide-links',
+                'aria-expanded': 'false'
+            });
+            $enlaceGrupo
+                .append($('<i/>', { 'class': configuracion.icono, 'aria-hidden': 'true' }))
+                .append($('<span/>').text(configuracion.titulo))
+                .append($('<span/>', { 'class': 'pull-right-container' }))
+                .append($('<i/>', { 'class': 'fa fa-angle-left pull-right', 'aria-hidden': 'true' }));
+
+            $submenu = $('<ul/>', { 'class': 'treeview-menu' });
+            $grupo.append($enlaceGrupo).append($submenu);
+            $referencia.before($grupo);
+
+            $.each(opcionesEncontradas, function (_, opcion) {
+                var $enlace = opcion.item.children('a[href]').first();
+                if (opcion.regla.etiquetaVisible) {
+                    $enlace.children('span').first().text(opcion.regla.etiquetaVisible);
+                }
+                $submenu.append(opcion.item);
+            });
+        }
+
+        function agruparOpcionesOperativasSidebar() {
+            var $menu = $('.main-sidebar .sidebar-menu').first();
+            var grupos;
+
+            if (!$menu.length || $menu.data('operationalGroupsReady')) return;
+
+            grupos = [
+                {
+                    id: 'donantes',
+                    titulo: 'Donantes',
+                    icono: 'fa fa-users',
+                    opciones: [
+                        { rutas: ['/Postulante/ConsultaDonantes'], etiquetas: ['Consulta Donantes'], etiquetaVisible: 'Trazabilidad de donantes' },
+                        { rutas: ['/Postulante/PostulanteADMBS'], etiquetas: ['Postulante ADM'], etiquetaVisible: 'Postulantes ADM' },
+                        { rutas: ['/Postulante/RegistroPostHD'], etiquetas: ['Postulante Nueva Ficha'], etiquetaVisible: 'Nueva ficha de postulante' }
+                    ]
+                },
+                {
+                    id: 'procesamiento',
+                    titulo: 'Procesamiento',
+                    icono: 'fa fa-flask',
+                    opciones: [
+                        { rutas: ['/BSAnalisis/ExtraccionHD', '/BSAnalisis/Extraccion'], etiquetas: ['Extracción'] },
+                        { rutas: ['/BSAnalisis/FraccionamientoHD', '/BSAnalisis/Fraccionamiento'], etiquetas: ['Fraccionamiento', 'Fraccionando'], etiquetaVisible: 'Fraccionamiento' },
+                        { rutas: ['/BSAnalisis/TamizajeHD', '/BSAnalisis/Tamizaje'], etiquetas: ['Tamizaje'] },
+                        { rutas: ['/BSAnalisis/TamizajeGlobal'], etiquetas: ['Tamizaje Global'], etiquetaVisible: 'Tamizaje global' },
+                        { rutas: ['/BSAnalisis/SerologiaHD'], etiquetas: ['Serología'] }
+                    ]
+                },
+                {
+                    id: 'inventario',
+                    titulo: 'Inventario',
+                    icono: 'fa fa-archive',
+                    opciones: [
+                        { rutas: ['/BSAnalisis/AlmacenamientoHD', '/BSAnalisis/Almacenamiento'], etiquetas: ['Almacenamiento'] },
+                        { rutas: ['/BSAnalisis/AlmacenamientoAdminHD'], etiquetas: ['Almacenamiento ADM'] },
+                        { rutas: ['/BSAnalisis/EliminarLoteDonante'], contiene: ['eliminar', 'lote'], etiquetaVisible: 'Eliminar lote de donante' },
+                        { rutas: ['/BSAnalisis/ImpresionEtiquetasLote'], contiene: ['impresion', 'etiqueta'], etiquetaVisible: 'Impresión de etiquetas' }
+                    ]
+                },
+                {
+                    id: 'receptores',
+                    titulo: 'Receptores',
+                    icono: 'fa fa-user-md',
+                    opciones: [
+                        { rutas: ['/Receptor/ReceptorHD', '/Receptor/Index'], etiquetas: ['Receptor', 'Receptores'], etiquetaVisible: 'Receptores' },
+                        { rutas: ['/PruebaCompatibilidad/Index'], etiquetas: ['Compatibilidad'] }
+                    ]
+                },
+                {
+                    id: 'movimientos',
+                    titulo: 'Movimientos Hemo.',
+                    icono: 'fa fa-exchange',
+                    opciones: [
+                        { rutas: ['/BSAnalisis/SalidaHemocomponenteHD', '/BSAnalisis/SalidaHemocomponente'], etiquetas: ['Entrega H', 'Entrega H.'], etiquetaVisible: 'Entrega' },
+                        { rutas: ['/BSAnalisis/EliminaHemocomponente'], etiquetas: ['Eliminar H', 'Eliminar H.'], etiquetaVisible: 'Eliminación de hemocomponentes' },
+                        { rutas: ['/BSAnalisis/ReingresoHemocomponente'], etiquetas: ['Reingreso H', 'Reingreso H.'], etiquetaVisible: 'Reingreso' },
+                        { rutas: ['/Institucional/IngresoHemo'], contiene: ['institucional', 'ingreso'], etiquetaVisible: 'Ingresos institucionales' },
+                        { rutas: ['/Institucional/EgresoHemo'], contiene: ['institucional', 'egreso'], etiquetaVisible: 'Egresos institucionales' }
+                    ]
+                }
+            ];
+
+            $.each(grupos, function (_, grupo) {
+                crearGrupoOperativoSidebar($menu, grupo);
+            });
+
+            $menu.data('operationalGroupsReady', true);
+        }
+
+        function obtenerIconoMenu(etiqueta, esGrupo) {
+            var texto = normalizarEtiquetaMenu(etiqueta);
+
+            if (texto === 'inicio' || texto.indexOf('dashboard') >= 0 || texto.indexOf('panel principal') >= 0) return 'fa fa-home';
+
+            if (esGrupo) {
+                if (texto.indexOf('mantenimiento') >= 0) return 'fa fa-cogs';
+                if (texto.indexOf('estadistic') >= 0) return 'fa fa-bar-chart';
+                if (texto.indexOf('reporte') >= 0) return 'fa fa-file-text-o';
+                if (texto.indexOf('laboratorio') >= 0) return 'fa fa-flask';
+                if (texto.indexOf('distribucion') >= 0) return 'fa fa-truck';
+                if (texto.indexOf('seguimiento') >= 0) return 'fa fa-line-chart';
+                if (texto.indexOf('operacion') >= 0) return 'fa fa-tint';
+                if (texto.indexOf('donante') >= 0) return 'fa fa-users';
+                if (texto.indexOf('procesamiento') >= 0) return 'fa fa-flask';
+                if (texto.indexOf('inventario') >= 0 || texto.indexOf('almacenamiento') >= 0) return 'fa fa-archive';
+                if (texto.indexOf('receptor') >= 0) return 'fa fa-user-md';
+                if (texto.indexOf('movimiento') >= 0) return 'fa fa-exchange';
+                return 'fa fa-folder-open';
+            }
+
+            if (texto.indexOf('cargo') >= 0) return 'fa fa-briefcase';
+            if (texto.indexOf('procedencia') >= 0) return 'fa fa-map-marker';
+            if (texto.indexOf('consultorio') >= 0) return 'fa fa-hospital-o';
+            if (texto.indexOf('especialidad') >= 0) return 'fa fa-stethoscope';
+            if (texto.indexOf('estado civil') >= 0) return 'fa fa-heart';
+            if (texto.indexOf('factor') >= 0) return 'fa fa-plus-circle';
+            if (texto.indexOf('frecuencia') >= 0) return 'fa fa-clock-o';
+            if (texto === 'grupo' || texto.indexOf('grupo sanguineo') >= 0) return 'fa fa-tint';
+            if (texto.indexOf('servicio') >= 0) return 'fa fa-medkit';
+            if (texto.indexOf('tipo documento') >= 0) return 'fa fa-file-text-o';
+            if (texto.indexOf('donacion') >= 0) return 'fa fa-heartbeat';
+            if (texto.indexOf('medico') >= 0) return 'fa fa-user-md';
+            if (texto.indexOf('filiacion') >= 0) return 'fa fa-link';
+            if (texto.indexOf('instruccion') >= 0) return 'fa fa-graduation-cap';
+            if (texto.indexOf('postulante') >= 0) return 'fa fa-user-plus';
+            if (texto.indexOf('reposicion') >= 0) return 'fa fa-refresh';
+            if (texto.indexOf('usuario') >= 0) return 'fa fa-user';
+            if (texto.indexOf('eliminacion') >= 0) return 'fa fa-trash-o';
+            if (texto.indexOf('entrega') >= 0 || texto.indexOf('salida') >= 0 || texto.indexOf('envio') >= 0 || texto.indexOf('albaran') >= 0) return 'fa fa-truck';
+            if (texto.indexOf('reingreso') >= 0) return 'fa fa-undo';
+            if (texto.indexOf('impresion') >= 0 || texto.indexOf('etiqueta') >= 0) return 'fa fa-print';
+            if (texto.indexOf('hemocomponente') >= 0) return 'fa fa-tint';
+            if (texto.indexOf('institucion') >= 0 || texto.indexOf('hospital') >= 0 || texto.indexOf('clinica') >= 0) return 'fa fa-hospital-o';
+            if (texto.indexOf('donante') >= 0) return 'fa fa-users';
+            if (texto.indexOf('receptor') >= 0) return 'fa fa-user';
+            if (texto.indexOf('extraccion') >= 0 || texto.indexOf('tamizaje') >= 0) return 'fa fa-flask';
+            if (texto.indexOf('fraccion') >= 0) return 'fa fa-random';
+            if (texto.indexOf('almacenamiento') >= 0 || texto.indexOf('inventario') >= 0) return 'fa fa-archive';
+            if (texto.indexOf('compatibilidad') >= 0) return 'fa fa-check-circle-o';
+            if (texto.indexOf('transfusion') >= 0) return 'fa fa-tint';
+            if (texto.indexOf('hemovigilancia') >= 0) return 'fa fa-search';
+            if (texto.indexOf('trazabilidad') >= 0) return 'fa fa-code-fork';
+            if (texto.indexOf('indicador') >= 0) return 'fa fa-line-chart';
+            if (texto.indexOf('referencia') >= 0) return 'fa fa-book';
+            if (texto.indexOf('estadistic') >= 0) return 'fa fa-bar-chart';
+            if (texto.indexOf('reporte') >= 0) return 'fa fa-file-text-o';
+            return 'fa fa-circle-o';
+        }
+
+        // Se ejecuta antes de los inicializadores de cada vista para que las
+        // consultas siempre se hagan sin filtrar por estado.
+        QuitarFiltrosDeEstado();
+
+        $(function () {
+            actualizarFechaEncabezado();
+            window.setInterval(actualizarFechaEncabezado, 30000);
+            $(document).on('ajaxStart.appRequestLoading', ProgramarCargaSolicitud)
+                .on('ajaxStop.appRequestLoading', OcultarCargaSolicitud);
+            $(document).on('ajaxError.appPermissionGuard', function (_, xhr) {
+                if (!xhr || (xhr.status !== 401 && xhr.status !== 403)) return;
+
+                var respuesta = xhr.responseJSON;
+                var mensaje = respuesta && (respuesta.Message || respuesta.message);
+                mensaje = mensaje || (xhr.status === 401
+                    ? 'Tu sesión ha expirado. Inicia sesión nuevamente.'
+                    : 'No tienes permisos para realizar esta operación.');
+
+                if (window.AppNotify) {
+                    window.AppNotify.warning(mensaje);
+                }
+
+                if (xhr.status === 401) {
+                    window.setTimeout(function () {
+                        window.location.href = PAGE_URL_LOGIN + '/Index';
+                    }, 700);
+                }
+            });
+            agregarBreadcrumbMantenimiento();
+            asegurarOpcionInicioSidebar();
+            agruparOpcionesOperativasSidebar();
+
+            $('.main-sidebar .sidebar-menu li > a').each(function () {
+                var $enlace = $(this);
+                var etiqueta = $enlace.children('span').first().text();
+                var esGrupo = $enlace.parent('li').children('ul.treeview-menu').length > 0;
+                var $icono = $enlace.children('i.fa').first();
+
+                if ($icono.length && $.trim(etiqueta)) {
+                    $icono.attr('class', obtenerIconoMenu(etiqueta, esGrupo));
+                }
+
+                if (!esGrupo && $.trim(etiqueta)) {
+                    $enlace.attr('aria-label', $.trim(etiqueta)).removeAttr('title');
+                }
+            });
+
+            marcarOpcionSidebarActiva();
+
+            $('.main-sidebar .sidebar-menu > li').not('.header').filter(function () {
+                return $(this).children('a[href]').length > 0;
+            }).each(function () {
+                var $grupo = $(this);
+                var expandido = !$('body').hasClass('sidebar-collapse') &&
+                    $grupo.hasClass('active') &&
+                    $grupo.children('ul.treeview-menu').length > 0;
+
+                $grupo.addClass('has-sidebar-flyout');
+                $grupo.children('a').attr({
+                    'aria-haspopup': 'true',
+                    'aria-expanded': expandido ? 'true' : 'false'
+                });
+            }).on('mouseenter focusin', function () {
+                MostrarFlyoutSidebar($(this));
+            }).on('mouseleave', ProgramarOcultarFlyout);
+
+            $('#sidebarFlyout')
+                .on('mouseenter focusin', CancelarOcultarFlyout)
+                .on('mouseleave', ProgramarOcultarFlyout);
+
+            $(document).on('focusin', function (event) {
+                if (!$(event.target).closest('#sidebarFlyout, .has-sidebar-flyout').length) {
+                    OcultarFlyoutSidebar();
+                }
+            }).on('keydown', function (event) {
+                if (event.which === 27 && $('#sidebarFlyout').hasClass('is-open')) {
+                    var $enlaceActivo = sidebarFlyoutGroup ? sidebarFlyoutGroup.children('a').first() : $();
+                    OcultarFlyoutSidebar();
+                    $enlaceActivo.focus();
+                }
+            });
+
+            $('.sidebar-toggle').on('click', function () {
+                window.setTimeout(OcultarFlyoutSidebar, 0);
+            });
+
+            $('.main-sidebar .sidebar').on('scroll', OcultarFlyoutSidebar);
+            $(window).on('resize', OcultarFlyoutSidebar);
+
+            $(document).on('click', 'a[href]', function (event) {
+                var href = $(this).attr('href');
+                var destino;
+
+                if (event.isDefaultPrevented() || event.which > 1 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                if ($(this).attr('target') === '_blank' || $(this).is('[download], [data-no-loading]')) return;
+                if (!href || href === '#' || href.indexOf('javascript:') === 0 || href.indexOf('mailto:') === 0 || href.indexOf('tel:') === 0) return;
+
+                destino = document.createElement('a');
+                destino.href = href;
+
+                if (destino.host && destino.host !== window.location.host) return;
+                if (destino.pathname === window.location.pathname && destino.search === window.location.search && destino.hash) return;
+
+                ProgramarCargaNavegacion();
+            });
+
+            $(window).on('pageshow', function () {
+                navigationLoadingDestination = null;
+                OcultarCargaNavegacion();
+                marcarOpcionSidebarActiva();
+            }).on('popstate', function () {
+                window.setTimeout(marcarOpcionSidebarActiva, 0);
+            });
+        });
+
+        function EjecutarCerrarSesion() {
+            $.ajax({
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                url: PAGE_URL_LOGIN + "/CerrarSesion",
+                dataType: "json",
+                success: function (dataObject, textStatus) {
+                    if (textStatus == "success") {
+                        var data = dataObject;
+                        var Url = '@Url.Content("~/Login/Index")';
+                        window.location = Url;
+                    }
+                }
+            });
+        }
+    </script>
+
+</body>
+</html>
+<script>
+    var URL_COMMON = '@Url.Content("~/Common")';
+
+    $(function () {
+        $('.solo-numero').keyup(function () {
+            this.value = (this.value + '').replace(/[^0-9]/g, '');
+        });
+    });
+
+     $(document).ready(function () {
+            @*setInterval(MantenSesion() , @((int)(0.9 * (Session.Timeout * 60000))));*@
+            setInterval(MantenSesion, '@SETINTERVAL');
+     });
+    function MantenSesion() {
+            var d = new Date();
+            //console.log(d);
+                $.ajax({
+                    type: "POST",
+                    url: URL_COMMON+"/KeepActiveSession",
+                    data: {},
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    global: false,
+                    async: true,
+                    //success: VerifySessionState,
+                    error: function (XMLHttpRequest, textStatus, errorThrown) {
+                        console.log(errorThrown);
+                    }
+                });
+        }
+
+        function EjecutarCerrarSesion() {
+            $.ajax({
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                url: PAGE_URL_LOGIN + "/CerrarSesion",
+                dataType: "json",
+                success: function (dataObject, textStatus) {
+                    if (textStatus == "success") {
+                        var data = dataObject;
+                        var Url = '@Url.Content("~/Login/Index")';
+                        window.location = Url;
+                    }
+                }
+            });
+    }
+
+</script>

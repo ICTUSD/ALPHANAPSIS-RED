@@ -1,0 +1,912 @@
+﻿@using CLINICA.BancoSangre.Utilitarios;
+@{
+    var PAGESIZE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Grilla.pageSize");
+    var TODOS = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Todos");
+    var SELECCIONE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Seleccione");
+}
+
+<link href='@Url.Content("~/dist/css/bootstrap-multiselect.css")' rel="stylesheet" />
+<script src='@Url.Content("~/dist/js/bootstrap-multiselect.js")'></script>
+<script src='@Url.Content("~/Scripts/jquery.mask.js")'></script>
+
+<div id="view_list" class="maintenance-page maintenance-page--standard institutional-input-list-page">
+    <form class="maintenance-list-form">
+        <section class="maintenance-hero institutional-input-hero" aria-labelledby="institutionalInputTitle">
+            <div class="maintenance-hero__intro">
+                <nav class="maintenance-breadcrumb" aria-label="Ruta de navegación">
+                    <a href="@Url.Content("~/Mantenimiento/Bienvenido")" title="Ir al inicio"><i class="fa fa-home" aria-hidden="true"></i> Inicio</a>
+                    <span class="maintenance-breadcrumb__separator" aria-hidden="true">/</span>
+                    <span>Movimientos de hemocomponentes</span>
+                </nav>
+                <h1 id="institutionalInputTitle">Ingreso institucional</h1>
+                <p>Consulta los ingresos registrados y agrega nuevas unidades recibidas por una institución.</p>
+            </div>
+            <div class="maintenance-hero__controls" aria-label="Filtros de ingresos institucionales">
+                <div class="maintenance-filter-grid">
+                    <div class="maintenance-field">
+                        <label for="ptxtnroLote">N.° de lote</label>
+                        <input type="text" placeholder="Ingresa el número de lote" id="ptxtnroLote" maxlength="10" class="form-control" />
+                    </div>
+                    <div class="maintenance-field">
+                        <label for="ptxtNroBolsa">N.° de bolsa</label>
+                        <input type="text" placeholder="Ingresa el número de bolsa" id="ptxtNroBolsa" maxlength="20" class="form-control" />
+                    </div>
+                    <div class="maintenance-field">
+                        <label for="ptxtNombres">Institución</label>
+                        <input type="text" placeholder="Ingresa el nombre de la institución" id="ptxtNombres" maxlength="100" class="form-control" />
+                    </div>
+                    <div class="maintenance-field">
+                        <label for="pddlEstado">Estado</label>
+                        <select id="pddlEstado" class="form-control">
+                            <option value="" selected="selected">@TODOS</option>
+                            <option value="1">Activo</option>
+                            <option value="0">Inactivo</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="maintenance-actions">
+                    <button id="btnConsultar" type="button" class="btn maintenance-btn maintenance-btn--search close_after_search"><i class="fa fa-search" aria-hidden="true"></i> Consultar</button>
+                    <button id="btnLimpiar" type="button" class="btn maintenance-btn maintenance-btn--clear"><i class="fa fa-eraser" aria-hidden="true"></i> Limpiar</button>
+                    <a id="lnkAgregar" href="#" title="Agregar ingreso institucional" class="add_elements maintenance-btn maintenance-btn--add" role="button"><i class="fa fa-plus" aria-hidden="true"></i> Nuevo ingreso</a>
+                </div>
+            </div>
+        </section>
+
+        <div id="alertBox" class="alert faded maintenance-alert" role="alert">&nbsp;</div>
+
+        <section class="maintenance-table-card modern-table-card institutional-input-table-card" aria-labelledby="institutionalInputListTitle">
+            <header class="maintenance-table-card__header">
+                <div>
+                    <h2 id="institutionalInputListTitle">Ingresos institucionales</h2>
+                    <p>Registros correspondientes a los filtros seleccionados.</p>
+                </div>
+                <span id="institutionalInputResultCount" class="donor-result-count" aria-live="polite">0 registros</span>
+            </header>
+            <div class="maintenance-table-card__body">
+                <table id="tblRegistros" data-row-style="rowStyle" class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="45">#</th>
+                            <th data-formatter="linkFormatter" data-field="CodigoPostulante" data-halign="center" data-align="center" data-valign="middle" data-width="110">Código</th>
+                            <th data-field="FechaCreacionStr" data-align="center" data-halign="center" data-valign="middle" data-width="120">Fecha de ingreso</th>
+                            <th data-field="NombreCompleto" data-align="left" data-halign="center" data-valign="middle" data-width="250">Institución</th>
+                            <th data-field="CodigoEvaluacion" data-align="center" data-halign="center" data-valign="middle" data-width="145">Código evaluación</th>
+                            <th data-field="Fraccionado" data-align="center" data-halign="center" data-valign="middle" data-width="105">Fraccionado</th>
+                            <th data-field="NroLote" data-align="center" data-halign="center" data-valign="middle" data-width="100">N.° de lote</th>
+                            <th data-field="NroBolsa" data-align="center" data-halign="center" data-valign="middle" data-width="110">N.° de bolsa</th>
+                            <th data-width="100" data-field="Estado" data-align="center" data-halign="center" data-valign="middle">Estado</th>
+                            <th data-width="90" data-field="Estado" data-formatter="Opciones" data-align="center" data-halign="center" data-valign="middle">Opciones</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </section>
+    </form>
+</div>
+
+<form id="frm_registro" class="institutional-input-register-form">
+    <div id="view_register" class="institutional-input-register-card" aria-labelledby="institutionalInputRegisterTitle">
+        <header class="blood-output-card-header institutional-input-register-header">
+            <div class="blood-output-card-icon institutional-input-card-icon" aria-hidden="true"><i class="fa fa-hospital-o"></i></div>
+            <div>
+                <h2 id="institutionalInputRegisterTitle">Nuevo ingreso institucional</h2>
+                <p>Completa los datos del ingreso y selecciona los hemocomponentes recibidos.</p>
+            </div>
+        </header>
+
+        <div class="col-sm-12 institutional-input-alert-row">
+            <div id="alertBoxModal" class="alert faded" role="alert">
+                &nbsp;
+            </div>
+        </div>
+
+        <div class="col-sm-12 institutional-input-form-row">
+
+            <div class="col-sm-10 panel-group institutional-input-details">
+                <h3 class="institutional-input-section-title"><i class="fa fa-file-text-o" aria-hidden="true"></i> Datos del ingreso</h3>
+                <table class="table table-bordered institutional-input-details-table">
+                    <tr>
+                        <td>
+                            <label for="lblCodigo">Institución : </label>
+                            <input type="hidden" id="hdfId" />
+                            <input type="hidden" id="hdfIdEval" />
+                            <input type="hidden" id="hdfIdBS" />
+                        </td>
+                        <td>
+                            <label for="lblGrupo">Grupo : </label>
+                        </td>
+                        <td>
+                            <label for="lblFactor">Factor : </label>
+                        </td>
+                        <td>
+                            <label for="lblPronahebas">Cod. PRONAHEBAS : </label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <select name="ddlInstitucion" class="form-control" id="ddlInstitucion"></select>
+                        </td>
+                        <td>
+                            <select name="ddlGrupo" class="form-control" id="ddlGrupo"></select>
+                        </td>
+                        <td>
+                            <select name="ddlFactor" class="form-control" id="ddlFactor"></select>
+                        </td>
+                        <td>
+                            <input type="text" name="txtPronahebas" id="txtPronahebas" maxlength="20" placeholder="PRONAHEBAS" class="form-control" />
+                        </td>
+                    </tr>
+                    <tr style="display:none">
+                        <td colspan="4">
+                            <label for="">Postulante<span>(*)</span></label>
+                        </td>
+                    </tr>
+                    <tr style="display:none">
+                        <td colspan="4">
+                            <table style="width:100%">
+                                <tr>
+                                    <td style="width:25%" valign="top">
+                                        <input type="text" name="txtNombre" id="txtNombre" maxlength="20" placeholder="Nombres" class="form-control" />
+
+                                    </td>
+                                    <td style="width:25%" valign="top">
+                                        <input type="text" name="txtApellidoPaterno" id="txtApellidoPaterno" maxlength="20" placeholder="Apellido Paterno" class="form-control" />
+
+                                    </td>
+                                    <td style="width:25%; vertical-align:top" valign="top">
+                                        <input type="text" name="txtApellidoMaterno" id="txtApellidoMaterno" maxlength="20" placeholder="Apellido Materno" class="form-control" />
+                                    </td>
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="4">
+                            <table style="width:100%">
+                                <tr>
+                                    <td style="width:20%">
+                                        <label for="">F. Extracción <span>(*)</span></label>
+                                    </td>
+                                    <td style="width:5%"></td>
+                                    <td style="width:20%">
+                                        <label for="">F. Vencimiento <span>(*)</span></label>
+                                    </td>
+                                    <td style="width:55%"></td>
+                                </tr>
+                                <tr>
+                                    <td style="width:20%">
+                                        <input type="text" name="txtFechaExt" id="txtFechaExt" maxlength="10" placeholder="DD/MM/AAAA" class="form-control mask-fecha" />
+                                    </td>
+                                    <td style="width:5%"></td>
+                                    <td style="width:20%">
+                                        <input type="text" name="txtFechaVcto" id="txtFechaVcto" maxlength="10" placeholder="DD/MM/AAAA" class="form-control mask-fecha" />
+                                    </td>
+                                    <td style="width:55%"></td>
+                                </tr>
+                            </table>
+
+                        </td>
+                    </tr>
+
+                    <tr id="trDatos" style="display:none">
+                        <td colspan="2">
+                            <label for="lblNroBolsa">Nro Bolsa : </label> <label id="lblNroBolsa"></label>
+                        </td>
+                        <td colspan="2">
+                            <label for="lblNroLote">Nro de Lote : </label> <label id="lblNroLote"></label>
+                        </td>
+                    </tr>
+                </table>
+
+            </div>
+
+            <div class="col-sm-2 institutional-input-actions">
+                <div class="form-group btn_mod">
+                    <button id="btnGuardar" type="button" class="btn maintenance-btn maintenance-btn--add" data-loading-text="Procesando..."><i class="fa fa-floppy-o" aria-hidden="true"></i> Guardar ingreso</button>
+                </div>
+                <div class="form-group btn_mod">
+                    <button id="btnCancelar" type="button" class="btn maintenance-btn maintenance-btn--clear btn_cancel"><i class="fa fa-arrow-left" aria-hidden="true"></i> Cancelar</button>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-12 institutional-input-components-row">
+            <section class="maintenance-table-card modern-table-card institutional-input-components-card" aria-labelledby="institutionalComponentsTitle">
+                <header class="maintenance-table-card__header">
+                    <div>
+                        <h2 id="institutionalComponentsTitle">Hemocomponentes del ingreso</h2>
+                        <p>Indica el valor de cada unidad recibida.</p>
+                    </div>
+                    <span class="donor-result-count" aria-live="polite">Valores</span>
+                </header>
+                <div class="maintenance-table-card__body">
+            <table id="tblHemoFraccionamiento" data-row-style="rowStyle" class="table table-striped institutional-input-components-table">
+                <thead>
+                    <tr>
+                        <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="30">#</th>
+                        <th data-field="CodigoHemocomponente" data-halign="center" data-align="left" data-valign="middle" data-width="50">Código</th>
+                        <th data-field="NombreHemocomponente" data-align="left" data-halign="center" data-valign="middle" data-width="200">Hemocomponente</th>
+                        <th data-field="ValorHemocomponente" data-align="left" data-halign="center" data-valign="middle" data-width="100">Valor Defecto</th>
+                        @*<th data-field="FechaVencimientoStr" data-align="left" data-halign="center" data-valign="middle" data-width="100">Fecha Vcto.</th>*@
+                        @*<th data-field="FechaExtraccionStr" data-formatter="ValorFechaExtraccion" data-align="left" data-halign="center" data-valign="middle" data-width="100">F. Extracción.</th>*@
+                        <th data-field="Valor" data-formatter="ValorHBS" data-halign="center" data-valign="middle" data-width="100">Valor Ingreso</th>
+                        <th data-field="NroBolsaHemo" data-formatter="HFOpciones" data-align="center" data-halign="center" data-valign="middle"></th>
+                    </tr>
+                </thead>
+
+            </table>
+                </div>
+            </section>
+        </div>
+    </div>
+
+
+</form>
+
+<div class="modal fade" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content"></div>
+    </div>
+    <div class="modal-dialog">
+        <div class="modal-content"></div>
+    </div>
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">
+                    <span aria-hidden="true" class="">×   </span><span class="sr-only">Close</span>
+
+                </button>
+                <h4 class="modal-title" id="myModalLabel">Modal title</h4>
+
+            </div>
+            <div class="modal-body"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    var $table = $('#tblRegistros');
+    var $tableHF = $('#tblHemoFraccionamiento');
+    var PAGE_URL = '@Url.Content("~/Institucional")';
+    var PAGE_URL_BS = '@Url.Content("~/BSAnalisis")';
+    var PAGE_COMMON = '@Url.Content("~/Common")';
+    var PAGESIZE = '@PAGESIZE';
+    var ALMACENADO = false;
+    $(function () {
+        ListarRegistros();
+        cargaInstitucion();
+        cargaGrupo();
+        cargaFactor();
+        ListarHemocomponente();
+        MostrarSkeletonIngresoInstitucional();
+        $("#hdfIdBS").val(0);
+        $("#hdfIdEval").val(0);
+        $("#btnGuardar").click(Registrar);
+        $("#btnConsultar").click(function () {
+            MostrarSkeletonIngresoInstitucional();
+            $table.bootstrapTable('refresh');
+        });
+        $("#btnLimpiar").click(function () {
+            LimpiarControlesRegistro();
+            MostrarSkeletonIngresoInstitucional();
+            $table.bootstrapTable('refresh');
+        });
+        $("#btnCancelar").click(function () {
+            LimpiarControlesRegistro();
+            $tableHF.bootstrapTable('refresh');
+            $("#txtApellidoPaterno").attr("disabled", false);
+            $("#txtApellidoMaterno").attr("disabled", false);
+            $("#txtNombre").attr("disabled", false);
+            $("#txtFechaExt").attr("disabled", false);
+            $("#txtFechaVcto").attr("disabled", false);
+            $("#txtPronahebas").attr("disabled", false);
+            $("#ddlGrupo").attr("disabled", false);
+            $("#ddlFactor").attr("disabled", false);
+            $("#ddlInstitucion").attr("disabled", false);
+            $("#trDatos").css("display", "none");
+            $("#btnGuardar").attr("disabled", false);
+            ALMACENADO = false;
+        });
+
+        $('.mask-fecha').mask("00/00/0000", { placeholder: 'DD/MM/YYYY' });
+    });
+
+    $(document).on('keyup', "input[type=text]", function () {
+        $(this).val(function (_, val) {
+            return val.toUpperCase();
+        });
+    });
+
+    function ListarRegistros() {
+        $table.bootstrapTable({
+            url: PAGE_URL + "/ListarIngresoHemocomponentes",
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            sortName: 'ApellidoPaterno',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    nroLote: $("#ptxtnroLote").val() == "" ? null : $("#ptxtnroLote").val(),
+                    nombres: $("#ptxtNombres").val() == "" ? null : $("#ptxtNombres").val(),
+                    nroBolsa: $("#ptxtNroBolsa").val() == "" ? null : $("#ptxtNroBolsa").val(),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                var total = res && typeof res.total !== "undefined" ? res.total : 0;
+                $("#institutionalInputResultCount").text(total + (total === 1 ? " registro" : " registros"));
+                return res;
+            }
+        });
+        MostrarSkeletonIngresoInstitucional();
+    }
+
+    function MostrarSkeletonIngresoInstitucional() {
+        if (window.AlphanapsisTableSkeleton) {
+            window.AlphanapsisTableSkeleton.show("#tblRegistros");
+            window.AlphanapsisTableSkeleton.show("#tblHemoFraccionamiento");
+        }
+    }
+    function linkFormatter(value, row, index) {
+
+        return String.Format('<a class="editable editable-click" href="javascript:IrModificarRegistro({0},{1},{2},{3},{4},{5},{6},{7})" title="{8}">{8}</a>',
+                             row.PostulanteId, row.EvaluacionId, row.BSAnalisisId, row.Almacenado, "'" + row.NumeroLoteDonante + "|" + row.NroBolsa + "|" +
+                             row.FechaCodBarra + "|" + row.FechaCvtoStr + "|" + row.Postulante.Nombres + "|" + row.CodigoPronahebas + "'",
+                             row.InstitucionId, row.GrupoId, row.FactorId, value == null ? "" : value);
+
+    }
+
+    function HFOpciones(value, row, index) {
+        var print = "";
+
+        if (value != null && Number(row.Valor) > 0)
+            print = String.Format("<a href=\"javascript:ModalPrint('{0}' ,'{1}','{2}','{3}','{4}');\" class='maintenance-row-action' title='{5}'><i class='fa fa-print' aria-hidden='true'></i></a>", value, row.CodigoHemocomponente, row.EvaluacionId, row.BSAnalisisId, row.BSFraccionamientoId, "Imprimir Número Bolsa");
+
+        return print;
+        //return "";
+    }
+
+    function ModalPrint(NroBolsa, CodigoHemocomponente, idEval, idBS, idBSFracc) {
+
+        var data = { numeroBolsa: NroBolsa, codigoHemocomponente: CodigoHemocomponente, idEval: idEval, idBS: idBS, idBSFracc: idBSFracc };
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL_BS + "/ObtenerBarcodeHemocomponente",
+            dataType: "json",
+            async: false,
+            data: JSON.stringify(data),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var src = "data:image/png;base64," + dataObject.img;
+
+
+
+                    var body = "<div style='  padding: 0 0rem;margin: 0rem;border: 0px solid #ccc;text-align: center;width:80%'>";
+                    body = body + "<table border='0' style='width:100%'>";
+                    body = body + "<tr><td style='text-align:center;width:100%;font-size:12px' colspan='3' >" + dataObject.CentroSalud + "</td></tr>";
+                    body = body + "<tr><td style='text-align:center;width:100%' colspan='3' ><img border='0' src='" + src + "' /></td></tr>";
+                    body = body + "<tr style='font-size:12px'><td style='width:25%'>Donante " + dataObject.NombreAbreviadoPost + "</td><td style='font-size:14px; width:25%'>Grupo " + dataObject.Grupo + "</td><td style='width:50%' colspan='2'>F Ext " + dataObject.FechaExtraccionStr + "<br/>F Ven " + dataObject.FechaVencimientoStr + "</td></tr>";
+                    body = body + "<tr style='font-size:12px'><td style='font-size:14px; width:25%'>Nro Lote " + dataObject.NroLote + "</td><td style='font-size:14px; width:25%'>Factor " + dataObject.Factor + "</td><td style='width:50%' colspan='2'>Volumen " + dataObject.Volumen + " ml</td></tr>";
+                    body = body + "<tr style='font-size:12px'><td style='width:50%' colspan='2'>" + dataObject.NombreHemocomponente + "</td><td style='font-size:14px; width:50%' colspan='2'>" + dataObject.TamizajeResultado + "</td></tr>";
+                    body = body + "</table></div> ";
+
+
+                    var imagen = "<html><head><script>function step1(){\n" +
+                    "setTimeout('step2()', 10);}\n" +
+                    "function step2(){window.print();window.close()}\n" +
+                    "</scri" + "pt></head><body onload='step1()'>\n" +
+                    body + "</body></html>";
+
+                    Pagelink = "about:blank";
+                    var pwa = window.open(Pagelink, "_new");
+                    pwa.document.open();
+                    pwa.document.write(imagen);
+                    pwa.document.close();
+
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+            }
+        });
+    }
+
+    function ModalPrintBolsa(codigoEval, codigoPostulante, nombreCompleto, NroLoteCodBarra, FechaCodBarra, GrupoSanguineo, NombreFactor) {
+
+        var data = { nroLote: codigoEval, codigoPostulante: codigoEval, FechaCodBarra: FechaCodBarra };
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL_BS + "/ObtenerBarcodePostulante",
+            dataType: "json",
+            async: false,
+            data: JSON.stringify(data),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var src = "data:image/png;base64," + dataObject.img;
+
+                    var body = "<div style='padding: 0 0rem;margin: 0rem;border: 0px solid #ccc;text-align: left;width:80%'>"
+                    body = body + "<table border='0' style='width:100%'>";
+
+                    body = body + "<tr><td style='text-align:left;width:100%;font-size:14px' >" + NroLoteCodBarra + "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;G: " + GrupoSanguineo + "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;F: " + NombreFactor + "</td></tr>";
+                    body = body + "<tr><td style='text-align:left;width:100%;font-size:14px' >" + nombreCompleto + "</td></tr>";
+                    body = body + "<tr><td style='text-align:left;width:100%' ><img border='0' src='" + src + "' /></td></tr>";
+                    body = body + "</table>"
+                    body = body + "</div> ";
+
+
+                    var imagen = "<html><head><script>function step1(){\n" +
+                    "setTimeout('step2()', 10);}\n" +
+                    "function step2(){window.print();window.close()}\n" +
+                    "</scri" + "pt></head><body onload='step1()'>\n" +
+                    body + "</body></html>";
+
+                    Pagelink = "about:blank";
+                    var pwa = window.open(Pagelink, "_new");
+                    pwa.document.open();
+                    pwa.document.write(imagen);
+                    pwa.document.close();
+
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+            }
+        });
+    }
+
+    function IrModificarRegistro(id, idEvaluacion, idBSAnalisis, AlmReg, dato, institucion, grupo, factor) {
+
+        ALMACENADO = false;
+        LimpiarControlesRegistro();
+
+        if (AlmReg)
+        {
+            ALMACENADO = true;
+        }
+
+        $("#hdfId").val(id);
+        $("#hdfIdBS").val(idBSAnalisis);
+        $("#hdfIdEval").val(idEvaluacion);
+        var datoTexto = dato.split('|');
+        $("#lblNroLote").text(datoTexto[0]);
+        $("#lblNroBolsa").text(datoTexto[1]);
+        $("#txtFechaExt").val(datoTexto[2]);
+        $("#txtFechaVcto").val(datoTexto[3]);
+        $("#txtNombre").val(datoTexto[4]);
+        $("#txtPronahebas").val(datoTexto[5]);
+        $("#ddlInstitucion").val(institucion);
+        $("#ddlGrupo").val(grupo);
+        $("#ddlFactor").val(factor);
+        $("#txtFechaVcto").attr("disabled", true);
+        $("#txtFechaExt").attr("disabled", true);
+        $("#txtNombre").attr("disabled", true);
+        $("#txtPronahebas").attr("disabled", true);
+        $("#ddlGrupo").attr("disabled", true);
+        $("#ddlFactor").attr("disabled", true);
+        $("#ddlInstitucion").attr("disabled", true);
+        $("#trDatos").css("display", "inline");
+        $("#btnGuardar").attr("disabled", true);
+        //ObtenerDatosAnalisis();
+
+        $tableHF.bootstrapTable('refresh');
+
+        irRegistro();
+    }
+
+    function ListarHemocomponente()
+    {
+        $tableHF.bootstrapTable({
+            url: PAGE_URL_BS + "/ListarHemoFraccionamiento",
+            idField: 'Valor',
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            sortName: 'CodigoHemocomponente',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    idEval: Number($("#hdfIdEval").val()),
+                    idBS: Number($("#hdfIdBS").val()),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                return res;
+            }
+        });
+
+        if (window.AlphanapsisTableSkeleton) {
+            window.AlphanapsisTableSkeleton.show("#tblHemoFraccionamiento");
+        }
+
+        //$tableHF.bootstrapTable('refresh');
+    }
+
+    function Registrar() {
+        LimpiarAlerta("alertBoxModal");
+        if (ValidarRegistro())
+            if (ValidarHemo())
+                GrabarDatos();
+    }
+    function GrabarDatos() {
+        var $btn = $("#btnGuardar");
+        //$btn.button('loading');
+
+        var listFracc = [];
+
+        $("#tblHemoFraccionamiento tr :input").each(function () {
+            var fields = $(this).prop("id").split('|');
+
+            var singleObj = {}
+            singleObj['BSFraccionamientoId'] = Number(fields[0]);
+            singleObj['NroBolsaHemo'] = fields[2].trim();
+            singleObj['BSAnalisisId'] = parseInt($("#hdfIdBS").val());
+            singleObj['HemocomponenteId'] = Number(fields[1]);
+            singleObj['Valor'] = Number($(this).prop("value"));
+            singleObj['FechaVencimiento'] = toDate($("#txtFechaVcto").val());
+            if (Number($(this).prop("value")) > 0)
+                listFracc.push(singleObj);
+
+            //console.log(fields[0] + ' :: ' + fields[1] + ' :: ' + $("#lblGrupo").text().trim() + '' + fields[2].trim() + ' :: ' + $(this).prop("value"));
+        });
+
+        var postulante = {
+            PostulanteId: 0,
+            GrupoId: $("#ddlGrupo").val() == "" ? null : $("#ddlGrupo").val(),
+            FactorId: $("#ddlFactor").val() == "" ? null : $("#ddlFactor").val(),
+            Nombres: $("#txtNombre").val() == "" ? null : $("#txtNombre").val(),
+            ApellidoPaterno: $("#txtApellidoPaterno").val() == "" ? null : $("#txtApellidoPaterno").val(),
+            ApellidoMaterno: $("#txtApellidoMaterno").val() == "" ? null : $("#txtApellidoMaterno").val()
+        };
+
+        var evaluacion = {
+            PostulanteId: 0,
+            EvaluacionId: 0,
+            InstitucionId: $("#ddlInstitucion").val() == "" ? null : $("#ddlInstitucion").val(),
+            CodigoPronahebas: $("#txtPronahebas").val() == "" ? null : $("#txtPronahebas").val(),
+            EstadoEvaluacionId: '@((int)EstadoEvaluacion.Apto)',
+            FechaExtraccion: toDate($("#txtFechaExt").val()),
+            Postulante: postulante
+        };
+
+        //$btn.button('reset');
+        //return;
+
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL + "/RegistrarIngresoHemocomponente",
+            dataType: "json",
+            data: JSON.stringify({
+                evaluacion: evaluacion,
+                bsFraccionamiento: listFracc
+            }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    $("#btnCargaMasiva").show();
+                    IrListado();
+
+                    MostrarAlerta("alertBox", "alert-success", "Se registró con éxito el Ingreso Institucional.")
+
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+                $btn.button('reset');
+                $table.bootstrapTable('refresh');
+            }
+        });
+    }
+
+    function ValidarRegistro()
+    {
+        var bSalida = true;
+        bootbox.setLocale("es");
+        if ($("#ddlInstitucion").val() == "") {
+            MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Adventencia!</strong> {0}", "Seleccione la Institución."));
+            bSalida = false;
+        } else if ($("#ddlGrupo").val() == "") {
+            MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Adventencia!</strong> {0}", "Seleccione el Grupo."));
+            bSalida = false;
+        } else if ($("#ddlFactor").val() == "") {
+            MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Adventencia!</strong> {0}", "Seleccione el Factor."));
+            bSalida = false;
+        } else if ($("#txtPronahebas").val() == "") {
+            MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Adventencia!</strong> {0}", "Ingrese un Código de PRONAHEBAS."));
+            bSalida = false;
+        //} else if ($("#txtNombre").val() == "") {
+        //    MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Adventencia!</strong> {0}", "Ingrese el Nombre del Postulante."));
+        //    bSalida = false;
+        } else if ($("#txtFechaExt").val() == "") {
+            MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Adventencia!</strong> {0}", "Ingrese la Fecha de Extracción."));
+            bSalida = false;
+        } else if ($("#txtFechaVcto").val() == "") {
+            MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Adventencia!</strong> {0}", "Ingrese la Fecha de Vencimiento."));
+            bSalida = false;
+        }
+        return bSalida;
+    }
+
+    function ValidarHemo()
+    {
+        var bSalida = true;
+        var sum = 0;
+        $("#tblHemoFraccionamiento tr :input").each(function () {
+            var fields = $(this).prop("id").split('|');
+            //var fields = $(this).find("td:eq(0) input[type='text']").prop("id");
+            //console.log(fields + " :: " + $(this).find("td:eq(0) input[type='text']").prop("value"));
+            sum += Number($(this).prop("value"));
+
+        });
+
+        if (sum == 0) {
+            MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Adventencia!</strong> {0}", "Debe seleccionar un Hemocomponente."));
+            bSalida = false;
+        }
+
+        return bSalida;
+    }
+
+    function IrListado() {
+        irListado();
+        $table.bootstrapTable('refresh');
+        LimpiarControlesRegistro();
+    }
+    function LimpiarControlesRegistro() {
+        LimpiarAlerta("alertBoxModal");
+        $("#view_register input[type=text]").val("");
+        $("#view_register input[type=hidden]").val("");
+        $("#view_register textarea").val("");
+        $("#view_register select").val("");
+        $("#view_register input[type=checkbox]").prop("checked", false);
+        $("#view_register input[type=checkbox]").parent().removeClass("checked");
+
+        $("#frm_registro").validate().resetForm();
+        $("#hdfIdBS").val(0);
+        $("#hdfIdEval").val(0);
+        //ListarHemocomponente();
+    }
+
+    function Opciones(value, row, index) {
+        var estado = '';
+        var eliminar = '';
+        var print = '';
+        eliminar = String.Format("<a href='javascript:EliminarRegistro({0});' class='maintenance-row-action maintenance-row-action--delete' title='Eliminar registro'><i class='fa fa-trash-o' aria-hidden='true'></i></a>", row.BSAnalisisId);
+
+        if (row.FlagActivo) {
+            estado = String.Format("<a href='javascript:CambiarEstado({0}, {1});' class='editable' title='{2}'><i style='color: #ffca00; font-size: 16px' class='fa fa-lightbulb-o'></i></a>", row.BSAnalisisId, row.FlagActivo, "Desactivar registro");
+        } else {
+            estado = String.Format("<a href='javascript:CambiarEstado({0}, {1});' class='editable' title='{2}'><i style='color: #BFBFBF; font-size: 16px' class='fa fa-lightbulb-o'></i></a>", row.BSAnalisisId, row.FlagActivo, "Activar registro");
+        }
+
+        if (row.NroBolsa != null || row.NroBolsa != "")
+            print = String.Format("<a href=\"javascript:ModalPrintBolsa('{0}','{1}','{2}','{3}','{4}','{5}','{6}');\" class='maintenance-row-action' title='{7}'><i class='fa fa-print' aria-hidden='true'></i></a>", row.CodigoEvaluacion, row.CodigoPostulante, row.NombrePostulanteEtiqueta, row.NroLoteCodBarra, row.FechaCodBarra, row.NombreGrupo, row.NombreFactor, "Imprimir Código");
+
+        //return estado + eliminar;
+        return print;
+    }
+
+    function ValorFechaExtraccion(value, row, index) {
+
+        if (ALMACENADO) {
+            return value;
+        }
+        else {
+            return String.Format("<input type='text' id='{0}' value='{1}' class='text1 mask-fecha'  />", row.HemocomponenteId + '|' + row.BSFraccionamientoId + '|' + row.CodigoHemocomponente + '|' + row.FechaVencimientoStr, value);
+        }
+    }
+    function ValorHBS(value, row, index) {
+
+        if (ALMACENADO) {
+            return value;
+        }
+        else {
+            return String.Format("<input type='text' onkeypress='ValNumber(event);'  id='{0}' value='{1}' class='text2' />", row.BSFraccionamientoId + '|' + row.HemocomponenteId + '|' + row.CodigoHemocomponente + '|' + row.FechaVencimientoStr, value);
+        }
+    }
+
+    function EliminarRegistro(id) {
+        bootbox.setLocale("es");
+        bootbox.confirm("¿Estás seguro que deseas <strong>eliminar</strong> el registro seleccionado?", function (result) {
+            if (result) {
+                var params = {
+                    id: id
+                };
+                $.ajax({
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    url: PAGE_URL + "/EliminarReceptor",
+                    dataType: "json",
+                    data: JSON.stringify(params),
+                    success: function (dataObject, textStatus) {
+                        if (textStatus == "success") {
+                            var result = dataObject;
+                            if (result) {
+                                $("#btnCargaMasiva").focus();
+                                MostrarAlerta("alertBox", "alert-success", String.Format("Se eliminó con éxito el registro."));
+                                $table.bootstrapTable('refresh');
+                            } else {
+                                $("#btnCargaMasiva").focus();
+                                MostrarAlerta("alertBox", "alert-danger", String.Format("<strong>Error!</strong> No está permitido eliminar al Receptor en sesión."));
+                            }
+                        }
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                        var error = JSON.parse(xhr.responseText);
+                        MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+                    },
+                    complete: function (data) {
+                    }
+                });
+            }
+        });
+    }
+    function CambiarEstado(id, estado) {
+        bootbox.setLocale("es");
+        var msg = "";
+        if (estado == false) {
+            msg = String.Format("¿Estás seguro que deseas <strong>{0}</strong> el registro seleccionado? <br> *Deberás indicar la fecha de ingreso nuevamente.", estado ? "desactivar" : "activar");
+        }
+        if (estado == true) {
+            msg = String.Format("¿Estás seguro que deseas <strong>{0}</strong> el registro seleccionado? <br> *La fecha de <b>cese</b> será igual a la fecha <b>actual</b>", estado ? "desactivar" : "activar");
+        }
+        bootbox.confirm(msg, function (result) {
+            if (result) {
+                var params = {
+                    id: id,
+                    estado: !estado
+                };
+                $.ajax({
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    url: PAGE_URL + "/CambiarEstado",
+                    dataType: "json",
+                    data: JSON.stringify(params),
+                    success: function (dataObject, textStatus) {
+                        if (textStatus == "success") {
+                            MostrarAlerta("alertBox", "alert-success", String.Format("Se cambió con éxito el estado del registro."));
+                            $table.bootstrapTable('refresh');
+                        }
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                        var error = JSON.parse(xhr.responseText);
+                        MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+                    },
+                    complete: function (data) {
+                    }
+                });
+            }
+        });
+    }
+
+    function ValNumber(evt) {
+        var theEvent = evt || window.event;
+        var key = theEvent.keyCode || theEvent.which;
+        key = String.fromCharCode(key);
+        var regex = /[0-9]|\./;
+        if (!regex.test(key)) {
+            theEvent.returnValue = false;
+            if (theEvent.preventDefault) theEvent.preventDefault();
+        }
+    }
+
+    function cargaInstitucion() {
+        var comboInstitucion = $("#ddlInstitucion");
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarInstitucion",
+            dataType: "json",
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+
+                    if (data != null) {
+                        comboInstitucion.html('');
+
+                        comboInstitucion.append($("<option />").val("").text('@SELECCIONE'));
+
+                        $.each(data, function () {
+                            comboInstitucion.append($("<option />").val(this.InstitucionId).text(this.Nombre));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+
+    function cargaFactor() {
+        var comboFactor = $("#ddlFactor");
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarFactor",
+            dataType: "json",
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+
+                    if (data != null) {
+                        comboFactor.html('');
+
+                        comboFactor.append($("<option />").val("").text('@SELECCIONE'));
+
+                        $.each(data, function () {
+                            comboFactor.append($("<option />").val(this.FactorId).text(this.Nombre));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+
+    function cargaGrupo() {
+        var comboGrupo = $("#ddlGrupo");
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarGrupo",
+            dataType: "json",
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+
+                    if (data != null) {
+                        comboGrupo.html('');
+
+                        comboGrupo.append($("<option />").val("").text('@SELECCIONE'));
+
+                        $.each(data, function () {
+                            comboGrupo.append($("<option />").val(this.GrupoId).text(this.Nombre));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+
+</script>

@@ -1,0 +1,878 @@
+﻿@using CLINICA.BancoSangre.Utilitarios;
+@{
+    var PAGESIZE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Grilla.pageSize");
+    var TODOS = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Todos");
+    var SELECCIONE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Seleccione");    
+}
+
+@*<link href='@Url.Content("~/dist/css/bootstrap-multiselect.css")' rel="stylesheet" />
+    <script src='@Url.Content("~/dist/js/bootstrap-multiselect.js")'></script>*@
+
+<link href='@Url.Content("~/dist/css/jquery-ui.css")' rel="stylesheet" />
+<script src='@Url.Content("~/Scripts/jquery-ui.js")'></script>
+<script src='@Url.Content("~/Scripts/jquery.mask.js")'></script>
+
+<form id="frm_registro" class="blood-output-page blood-disposal-page">
+    <section class="maintenance-hero blood-output-hero blood-disposal-hero" aria-labelledby="bloodDisposalTitle">
+        <div class="maintenance-hero__intro">
+            <nav class="maintenance-breadcrumb" aria-label="Ruta de navegación">
+                <a href="@Url.Content("~/Mantenimiento/Bienvenido")" title="Ir al inicio">
+                    <i class="fa fa-home" aria-hidden="true"></i>
+                    Inicio
+                </a>
+                <span class="maintenance-breadcrumb__separator" aria-hidden="true">/</span>
+                <span>Banco de sangre</span>
+            </nav>
+            <h1 id="bloodDisposalTitle">Eliminación de hemocomponentes</h1>
+            <p>Selecciona las unidades y registra el motivo para mantener la trazabilidad del inventario.</p>
+        </div>
+    </section>
+
+    <div id="alertBox" class="alert faded maintenance-alert" role="alert">&nbsp;</div>
+
+    <div class="blood-output-workspace">
+        <section class="blood-output-form-card blood-disposal-form-card" aria-labelledby="bloodDisposalFormTitle">
+            <header class="blood-output-card-header">
+                <div class="blood-output-card-icon blood-disposal-card-icon" aria-hidden="true">
+                    <i class="fa fa-trash-o"></i>
+                </div>
+                <div>
+                    <h2 id="bloodDisposalFormTitle">Datos de la eliminación</h2>
+                    <p>Busca por bolsa o lote y revisa los datos antes de continuar.</p>
+                </div>
+            </header>
+
+            <div class="blood-output-form-body blood-disposal-form-body">
+                <input type="hidden" id="hdfId" />
+                <input type="hidden" id="hdfIdEval" />
+                <input type="hidden" id="hdfIdBS" />
+                <input type="hidden" id="hdfIdAlmReg" />
+                <input type="hidden" id="evalId" />
+                <input type="hidden" id="bsAnalisisId" />
+                <input type="hidden" id="bsFraccId" />
+                <input type="hidden" id="almId" />
+                <input type="hidden" id="valor" />
+
+                <div class="blood-output-fields blood-output-fields--year-bag">
+                    <div class="maintenance-field blood-output-field">
+                        <label for="ddlAnio">Año</label>
+                        <select id="ddlAnio" class="form-control"></select>
+                    </div>
+                    <div class="maintenance-field blood-output-field">
+                        <label id="lbNroBolsa" for="txtNroBolsa">N.° de bolsa o lote</label>
+                        <input id="txtNroBolsa" name="txtNroBolsa" type="text" placeholder="Ingresa una bolsa o lote" class="form-control" maxlength="20" />
+                        <span class="blood-output-field-hint">Presiona Enter para agregar.</span>
+                    </div>
+                </div>
+
+                <div class="maintenance-field blood-output-field">
+                    <label for="txtHistClinica">Historia clínica o código interno</label>
+                    <input id="txtHistClinica" name="txtHistClinica" type="text" placeholder="Historia clínica o código interno" class="form-control" maxlength="20" />
+                </div>
+
+                <div class="maintenance-field blood-output-field">
+                    <label for="txtNombres">Nombre del receptor</label>
+                    <input id="txtNombres" name="txtNombres" readonly="readonly" type="text" placeholder="Nombre del receptor" class="form-control" maxlength="150" />
+                </div>
+
+                <div class="blood-output-fields">
+                    <div class="maintenance-field blood-output-field">
+                        <label for="txtCodReceptor">Código del receptor</label>
+                        <input id="txtCodReceptor" name="txtCodReceptor" readonly="readonly" type="text" placeholder="Código del receptor" class="form-control" maxlength="20" />
+                    </div>
+                    <div class="maintenance-field blood-output-field">
+                        <label for="txtResponsable">Responsable</label>
+                        <input id="txtResponsable" name="txtResponsable" readonly="readonly" type="text" placeholder="Responsable" class="form-control" maxlength="150" />
+                    </div>
+                </div>
+
+                <div class="form-group" id="divBolsa" style="display: none;"></div>
+
+                <div class="blood-output-form-actions blood-disposal-form-actions">
+                    <button id="btnCancelar" type="button" class="btn maintenance-btn maintenance-btn--clear">
+                        <i class="fa fa-eraser" aria-hidden="true"></i> Limpiar
+                    </button>
+                    <button id="btnGrabar" type="button" class="btn maintenance-btn maintenance-btn--add">
+                        <i class="fa fa-check" aria-hidden="true"></i> Continuar eliminación
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <section class="maintenance-table-card modern-table-card blood-output-table-card blood-disposal-table-card" aria-labelledby="bloodDisposalListTitle">
+            <header class="maintenance-table-card__header blood-output-table-header">
+                <div>
+                    <h2 id="bloodDisposalListTitle">Hemocomponentes seleccionados</h2>
+                    <p>Verifica las unidades que serán retiradas del inventario.</p>
+                </div>
+                <span id="bloodDisposalResultCount" class="donor-result-count" aria-live="polite">0 registros</span>
+            </header>
+            <div class="maintenance-table-card__body blood-output-table-scroll">
+                <table id="tblHemoSalidaAlm" data-row-style="rowStyle" class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="45">#</th>
+                            <th data-field="NroBolsa" data-align="center" data-halign="center" data-valign="middle" data-width="115">N.° de bolsa</th>
+                            <th data-field="CodigoHemocomponente" data-halign="center" data-align="center" data-valign="middle" data-width="95">Código</th>
+                            <th data-field="NroLote" data-align="center" data-halign="center" data-valign="middle" data-width="105">N.° de lote</th>
+                            <th data-field="NombreHemocomponente" data-align="left" data-halign="center" data-valign="middle" data-width="210">Hemocomponente</th>
+                            <th data-field="ValorAlmacen" data-formatter="ValorAlmacenadoHBS" data-align="center" data-halign="center" data-valign="middle" data-width="105">Almacenado</th>
+                            <th data-field="ValorAlmacen" data-formatter="ValorHBS" data-align="center" data-halign="center" data-valign="middle" data-width="105">A eliminar</th>
+                            <th data-field="FechaVencimientoStr" data-formatter="bloodDisposalDateFormatter" data-align="center" data-halign="center" data-valign="middle" data-width="115">Vencimiento</th>
+                            <th data-field="Estado" data-formatter="OpcionesHBS" data-align="center" data-halign="center" data-valign="middle" data-width="85">Opciones</th>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+        </section>
+    </div>
+</form>
+
+<div class="modal fade blood-disposal-modal" id="myModalEstado" tabindex="-1" role="dialog" data-keyboard="false" data-backdrop="static" aria-labelledby="gridSystemModalLabel">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+                <div class="blood-disposal-modal-title">
+                    <span class="blood-disposal-modal-icon" aria-hidden="true"><i class="fa fa-exclamation-triangle"></i></span>
+                    <div>
+                        <h4 class="modal-title" id="gridSystemModalLabel">Confirmar eliminación</h4>
+                        <p id="lblTituloEstado">Completa la información para registrar la eliminación.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div id="alertBoxModalObservacion" class="alert faded" role="alert"></div>
+                <div class="maintenance-field blood-output-field">
+                    <label for="ddlTipoEliminacion">Tipo de eliminación</label>
+                    <select class="form-control" id="ddlTipoEliminacion"></select>
+                </div>
+                <div class="maintenance-field blood-output-field">
+                    <label for="txtMotivoEliminacion">Motivo</label>
+                    <textarea class="form-control" id="txtMotivoEliminacion" rows="4" placeholder="Describe brevemente el motivo"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" id="btnCerrar" class="btn maintenance-btn maintenance-btn--clear" data-dismiss="modal">Cancelar</button>
+                <button type="button" id="btnEliminaFinal" class="btn maintenance-btn maintenance-btn--add">
+                    <i class="fa fa-trash-o" aria-hidden="true"></i> Confirmar eliminación
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+
+    var $tableHF = $('#tblHemoSalidaAlm');
+    var PAGE_URL = '@Url.Content("~/BSAnalisis")';
+    var PAGE_COMMON = '@Url.Content("~/Common")';
+    var PAGE_MANTENIMIENTO = '@Url.Content("~/Mantenimiento")';
+    var PAGESIZE = '@PAGESIZE';
+    var ALMACENADO = false;
+    $(function () {
+        irRegistro();
+        CargarAnios();
+        BuscarReceptor();
+        EliminarHemocomponente();
+
+        $("#btnCancelar").click(function () {
+            LimpiarControlesRegistro();
+        });
+
+        $("#btnGrabar").click(function () {
+            ValidarHemoElimina();
+        });
+
+        $("#btnEliminaFinal").click(EliminarRegistroHemo);
+
+        CargarTipoEliminacion();
+        ObtenerResponsable();
+
+        //$("#ddlAnio").change(function () {
+        //    ListarBolsaAlmacen();
+        //});
+
+        $("#txtNroBolsa").focus();
+
+        CargarReceptorHosp();
+
+    });
+
+    $(document).on('keyup', "input[type=text]", function () {
+        $(this).val(function (_, val) {
+            return val.toUpperCase();
+        });
+    });
+
+    function CargarReceptorHosp()
+    {
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL + "/ObtenerReceptorHospital",
+            dataType: "json",
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    $("#hdfId").val(dataObject.ReceptorId);
+                    $("#txtCodReceptor").val(dataObject.CodigoReceptor);
+                    $("#txtNombres").val(dataObject.NombreCompleto);
+                    $('#txtHistClinica').val(dataObject.NroHistoriaClinica + ' / ' + dataObject.CodigoInterno);
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+            },
+            complete: function (data) {
+            }
+        });
+    }
+
+    function BuscarReceptor() {
+        $("#txtHistClinica").autocomplete({
+            source: function (request, response) {
+                $.ajax({
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    url: PAGE_COMMON + '/FiltrarReceptor',
+                    dataType: "json",
+                    data: JSON.stringify({
+                        "query": request.term
+                    }),
+                    success: function (data) {
+                        response($.map(data, function (item) {
+                            return item
+                        }))
+                    }
+                });
+            },
+            delay: 0,
+            minLength: 3,
+            open: function () {
+
+            },
+            close: function () {
+
+
+            },
+            select: function (event, ui) {
+                $("#divBolsa").show();
+                $(this).val(ui.item.NroHistoriaClinica + ' / ' + ui.item.CodigoInterno);
+                $("#hdfId").val(ui.item.ReceptorId);
+                $("#txtCodReceptor").val(ui.item.CodigoReceptor);
+                $("#txtNombres").val(ui.item.NombreCompleto);
+                //$("#txtResponsable").val(ui.item.Responsable);
+                //$("#txtObservacion").text(ui.item.Diagnostico);
+                return false;
+            },
+            change: function (event, ui) {
+                if (!ui.item) {
+                    $('#txtHistClinica').val('');
+                    $('#txtCodReceptor').val('');
+                    $("#txtNombres").val('');
+                    //$("#txtResponsable").val('');
+                    //$("#txtObservacion").val('');
+                    //$("#txtNroBolsa").val('');
+                    $("#divBolsa").hide();
+                    return false;
+                }
+            }
+        }).focus(function (event, ui) {
+            $(this).autocomplete("search", "");
+        }).data("ui-autocomplete")._renderItem = function (ul, item) {
+            return $("<li>")
+                .append("<a><b>" + item.CodigoInterno + "</b> - <b>" + item.NombreCompleto + "</b></a>")
+                .appendTo(ul);
+        };
+    }
+    $('#txtHistClinica').change(function () {
+        var dato = $('#txtHistClinica').val();
+
+        if ($('#txtHistClinica').val().length < 1) {
+            $('#txtCodReceptor').val('');
+            $("#txtNombres").val('');
+            //$("#txtResponsable").val('');
+            //$("#txtObservacion").val('');
+            $("#txtNroBolsa").val('');
+            $("#divBolsa").hide();
+        }
+    });
+    //$('#txtNroBolsa').keyup(function () {
+
+    //    //if ($('#txtNroBolsa').val().length > 8) {
+    //    ListarBolsaAlmacen();
+
+    //    CargarReceptorHosp();
+    //    //}
+
+    //});
+    $('#txtNroBolsa').keypress(function (event) {
+        var keycode = (event.keyCode ? event.keyCode : event.which);
+        if (keycode == '13') {
+            event.preventDefault();
+            MostrarSkeletonEliminacionHemocomponente();
+            $tableHF.bootstrapTable('refresh');
+
+            $('#txtNroBolsa').val('');
+        }
+    });
+
+    function IrListado() {
+        irListado();
+        LimpiarControlesRegistro();
+    }
+    function LimpiarControlesRegistro() {
+        LimpiarAlerta("alertBoxModal");
+        $("#frm_registro input[type=text]").val("");
+        $("#frm_registro input[type=hidden]").val("");
+        $("#frm_registro textarea").val("");
+        $("#frm_registro select").val("");
+        $("#frm_registro input[type=checkbox]").prop("checked", false);
+        $("#frm_registro input[type=checkbox]").parent().removeClass("checked");
+
+        $("#frm_registro").validate().resetForm();
+
+        MostrarSkeletonEliminacionHemocomponente();
+        $tableHF.bootstrapTable('refresh');
+        $("#divBolsa").hide();
+        CargarAnios();
+    }
+
+    function EliminarHemocomponente() {
+        $tableHF.bootstrapTable({
+            url: PAGE_URL + "/AgregarHemoElimina",
+            idField: 'Valor',
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            pageList: [10, 25, 50, 100],
+            sortName: 'CodigoHemocomponente',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    anio: $("#ddlAnio").val() == "" ? null : $("#ddlAnio").val(),
+                    nroBolsa: $("#txtNroBolsa").val(),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            onLoadSuccess: function (status, res) {
+                $("#txtNroBolsa").val('');
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                var total = res && typeof res.total !== "undefined" ? res.total : 0;
+                $("#bloodDisposalResultCount").text(total + (total === 1 ? " registro" : " registros"));
+                return res;
+            }
+        });
+        MostrarSkeletonEliminacionHemocomponente();
+    }
+
+    function MostrarSkeletonEliminacionHemocomponente() {
+        if (window.AlphanapsisTableSkeleton) {
+            window.AlphanapsisTableSkeleton.show("#tblHemoSalidaAlm");
+        }
+    }
+
+    function bloodDisposalEscape(value) {
+        return $("<div />").text(value == null ? "" : value).html();
+    }
+
+    function bloodDisposalDateFormatter(value) {
+        var texto = value == null || $.trim(value.toString()) === "" ? "—" : bloodDisposalEscape(value);
+        return "<span class='clinical-date'>" + texto + "</span>";
+    }
+
+    @*function ListarBolsaAlmacen() {
+        $('#txtNroBolsa').val()
+        $tableHF.bootstrapTable({
+            url: PAGE_URL + "/ListarHemoAlmacenado",
+            idField: 'Valor',
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            sortName: 'CodigoHemocomponente',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    anio: $("#ddlAnio").val() == "" ? null : $("#ddlAnio").val(),
+                    nroBolsa: Number($("#txtNroBolsa").val()),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                return res;
+            }
+        });
+
+        $tableHF.bootstrapTable('refresh');
+
+        irRegistro();
+    }*@
+
+    function ValorHBS(value, row, index) {
+
+        var valor = value;
+
+        if (row.FlagEliminado && Number(row.AlmacenRegistroId) == 0) {
+            valor = 0;
+        }
+
+        return String.Format("<input type='text' class='blood-output-quantity blood-output-quantity--readonly' readonly='readonly' id='{0}_{1}_{2}_{3}' value='{4}' aria-label='Cantidad a eliminar' />", row.EvaluacionId, row.BSAnalisisId, row.BSFraccionamientoId, row.AlmacenRegistroId, valor);
+
+    }
+
+    function ValorAlmacenadoHBS(value, row, index) {
+
+        var almacenado = row.AlmacenRegistroId == 0 ? 0 : value;
+        return "<span class='blood-output-stock'>" + bloodDisposalEscape(almacenado) + "</span>";
+
+    }
+
+    function OpcionesHBS(value, row, index) {
+        var estado = '';
+        var eliminar = '';
+        var valor = row.ValorAlmacen;
+
+        if (row.FlagEliminado && Number(row.AlmacenRegistroId) == 0) {
+            valor = 0;
+        }
+
+        ////Cuando es Individual
+        //eliminar = String.Format("<a href='javascript:VerificaEliminarRegistroHemo({0},{1},{2},{3},{4});' class='editable' title='{5}'><i class='glyphicon glyphicon-trash'></i></a>", row.EvaluacionId, row.BSAnalisisId, row.BSFraccionamientoId, row.AlmacenRegistroId, valor, "Eliminar registro");
+
+        //Cuando es Lista
+        eliminar = String.Format("<div class='clinical-row-actions'><a href='javascript:QuitarHemo({0},{1},{2},{3});' class='clinical-row-action clinical-row-action--delete' title='{4}' aria-label='{4}'><i class='fa fa-trash-o' aria-hidden='true'></i></a></div>", row.EvaluacionId, row.BSAnalisisId, row.BSFraccionamientoId, row.AlmacenRegistroId, "Quitar hemocomponente");
+
+        return eliminar;
+    }
+
+    function QuitarHemo(evalId, bsId, bsFraccId, almRegId) {
+
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL + "/QuitarHemoElimina",
+            dataType: "json",
+            data: JSON.stringify({ evalId: evalId, bsaId: bsId, bsfId: bsFraccId, almId: almRegId }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    MostrarSkeletonEliminacionHemocomponente();
+                    $tableHF.bootstrapTable('refresh');
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+
+            },
+            complete: function (data) {
+
+            }
+        });
+
+    }
+
+    function ValidarHemoElimina() {
+
+        var bGrabarTotal = false;
+        var bGrabarPInc = true;
+        var bGrabarSinP = true;
+
+        var listHemo = [];
+
+        var bGrabar = true;
+
+        //$("#tblHemoSalidaAlm tr :input").each(function () {
+        //    var fields = $(this).prop("id").split('_');           
+
+        //    var evalId = Number(fields[0]);
+        //    var bsAnalisisId = Number(fields[1])
+        //    var bsFraccId = Number(fields[2]);
+        //    var almId = Number(fields[3]);
+        //    var valor = $(this).prop("value");
+            
+        //    if (almId != 0) {
+        //        var salidaRec = ObtenerSalidaReceptor(evalId, bsAnalisisId, bsFraccId);
+
+        //        if (salidaRec != null) {
+        //            bGrabar = false;
+        //            MostrarAlerta("alertBox", "alert-danger", String.Format("<strong>Adventencia!</strong> {0}", "Hemocomponente asignado a receptor " + salidaRec.Receptor.NombreCompleto + ", realizace el reingreso del Hemocomponente."));
+        //            return false;
+        //        }
+        //    }
+        //    if (valor == 0) {
+        //        bGrabar = false;
+        //        MostrarAlerta("alertBox", "alert-danger", String.Format("<strong>Adventencia!</strong> {0}", "Hemocomponentes ya Eliminados."));
+        //        return false;
+        //    }
+
+        //    //$("#evalId").val(evalId);
+        //    //$("#bsAnalisisId").val(bsAnalisisId);
+        //    //$("#bsFraccId").val(bsFraccId);
+        //    //$("#almId").val(almId);
+        //    //$("#valor").val(valor);
+
+        //    //console.log(evalId + ' :: ' + bsAnalisisId + ' :: ' + bsFraccId + ' :: ' + almId + ' :: ' + valor + ' :: ' + $(this).prop("value"));
+        //});
+
+        if (bGrabar) {
+
+            $("#lblTituloEstado").text("Ha seleccionado eliminar, debera completar los siguientes datos");
+
+            bootbox.setLocale("es");
+            bootbox.confirm("¿Estás seguro que deseas <strong>eliminar</strong> el registro seleccionado?", function (result) {
+                if (result) {
+
+                    $("#txtMotivoEliminacion").val("");
+                    $("#myModalEstado").modal();
+
+                }
+            });
+        }
+    }
+
+    //function VerificaEliminarRegistroHemo(evalId, bsAnalisisId, bsFraccId, almId, valor) {
+    //    if ($("#txtCodReceptor").val() == "") {
+    //        MostrarAlerta("alertBox", "alert-danger", String.Format("<strong>Adventencia!</strong> {0}", "Debe seleccionar un receptor."));
+    //        return;
+    //    }
+        
+    //    if (Number(almId) != 0) {
+    //        var salidaRec = ObtenerSalidaReceptor(evalId, bsAnalisisId, bsFraccId);
+    //        if (salidaRec != null) {
+    //            MostrarAlerta("alertBox", "alert-danger", String.Format("<strong>Adventencia!</strong> {0}", "Hemocomponente asignado a receptor " + salidaRec.Receptor.NombreCompleto + ", realizace el reingreso del Hemocomponente."));
+    //            return;
+    //        }
+    //    }
+    //    if (valor == 0) {
+    //        MostrarAlerta("alertBox", "alert-danger", String.Format("<strong>Adventencia!</strong> {0}", "Hemocomponentes ya Eliminados."));
+    //        return;
+    //    }
+    //    $("#lblTituloEstado").text("Ha seleccionado eliminar, debera completar los siguientes datos");
+    //    $("#evalId").val(evalId);
+    //    $("#bsAnalisisId").val(bsAnalisisId);
+    //    $("#bsFraccId").val(bsFraccId);
+    //    $("#almId").val(almId);
+    //    $("#valor").val(valor);
+    //    bootbox.setLocale("es");
+    //    bootbox.confirm("¿Estás seguro que deseas <strong>eliminar</strong> el registro seleccionado?", function (result) {
+    //        if (result) {
+    //            $("#txtMotivoEliminacion").val("");
+    //            $("#myModalEstado").modal();
+    //        }
+    //    });
+    //}
+
+    function ObtenerSalidaReceptor(evalId, bsAnalisisId, bsFraccId) {
+        var rpta = null;
+        var params = {
+            evalId: evalId,
+            bsAnalisisId: bsAnalisisId,
+            bsFraccId: bsFraccId
+        };
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/ObtenerHemoSalidaReceptor",
+            dataType: "json",
+            data: JSON.stringify(params),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    rpta = dataObject;
+                }
+            },
+
+            async: false
+        });
+
+        return rpta;
+    }
+
+    function ObtenerResponsable() {
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_MANTENIMIENTO + "/ObtenerUsuarioLogueado",
+            dataType: "json",
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+
+                    data = dataObject;
+
+                    if (data != null) {
+                        $("#txtResponsable").val(data.NombreCompletoAlt);
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+            }
+        });
+
+    }
+
+    //INDIVIDUAL
+    //function EliminarRegistroHemo() {
+
+    //    bootbox.setLocale("es");
+
+    //    var tipoEH = $("#ddlTipoEliminacion").val();
+    //    if (tipoEH == "") {
+    //        bootbox.alert(String.Format("<strong>Adventencia!</strong> {0}", "Debe seleccionar el tipo de Eliminación."));
+    //        return;
+    //    }
+
+    //    $('#myModalEstado').modal('toggle');
+
+    //    var listHemo = [];
+
+    //    var singleObj = {}
+    //    singleObj['ReceptorId'] = Number($("#hdfId").val());
+    //    singleObj['EvaluacionId'] = Number($("#evalId").val());
+    //    singleObj['BSAnalisisId'] = Number($("#bsAnalisisId").val());
+    //    singleObj['BSFraccionamientoId'] = Number($("#bsFraccId").val());
+    //    singleObj['AlmacenRegistroId'] = Number($("#almId").val());
+    //    singleObj['ValorMovimiento'] = Number($("#valor").val());
+    //    singleObj['TipoEliminacionHId'] = Number(tipoEH);
+    //    singleObj['MotivoEliminacion'] = $("#txtMotivoEliminacion").val();
+
+    //    listHemo.push(singleObj);
+
+    //    if (Number($("#almId").val()) != 0) {
+    //        $.ajax({
+    //            type: 'POST',
+    //            contentType: 'application/json; charset=utf-8',
+    //            url: PAGE_URL + "/RegistrarHemoEliminaAlmacen",
+    //            dataType: "json",
+    //            data: JSON.stringify({
+    //                almacenRegistro: listHemo
+    //            }),
+    //            success: function (dataObject, textStatus) {
+    //                if (textStatus == "success") {
+    //                    if (parseInt($("#hdfId").val()) == 0) {
+    //                        MostrarAlerta("alertBox", "alert-success", "Se registró con éxito la Eliminación de Hemocomponente.")
+    //                    } else {
+    //                        MostrarAlerta("alertBox", "alert-success", "Se realizó con éxito la Eliminación de Hemocomponente.")
+    //                    }
+
+
+    //                }
+    //            },
+    //            error: function (xhr, ajaxOptions, thrownError) {
+    //                var error = JSON.parse(xhr.responseText);
+    //                MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+    //            },
+    //            complete: function (data) {
+    //                //ListarBolsaAlmacen();
+    //                $tableHF.bootstrapTable('refresh');
+    //                $("#txtMotivoEliminacion").val('');
+    //                $("#ddlTipoEliminacion").val('');
+    //            }
+    //        });
+    //    }
+    //    else {
+    //        $.ajax({
+    //            type: 'POST',
+    //            contentType: 'application/json; charset=utf-8',
+    //            url: PAGE_URL + "/RegistrarHemoEliminaFracc",
+    //            dataType: "json",
+    //            data: JSON.stringify({
+    //                almacenRegistro: listHemo
+    //            }),
+    //            success: function (dataObject, textStatus) {
+    //                if (textStatus == "success") {
+    //                    if (parseInt($("#hdfId").val()) == 0) {
+    //                        MostrarAlerta("alertBox", "alert-success", "Se registró con éxito la Eliminación de Hemocomponente.")
+    //                    } else {
+    //                        MostrarAlerta("alertBox", "alert-success", "Se realizó con éxito la Eliminación de Hemocomponente.")
+    //                    }
+
+
+    //                }
+    //            },
+    //            error: function (xhr, ajaxOptions, thrownError) {
+    //                var error = JSON.parse(xhr.responseText);
+    //                MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+    //            },
+    //            complete: function (data) {
+    //                //ListarBolsaAlmacen();
+    //                $("#txtMotivoEliminacion").val('');
+    //                $("#ddlTipoEliminacion").val('');
+    //            }
+    //        });
+    //    }
+    //}
+
+    //LISTA
+    function EliminarRegistroHemo() {
+
+        bootbox.setLocale("es");
+
+        var tipoEH = $("#ddlTipoEliminacion").val();
+        if (tipoEH == "") {
+            bootbox.alert(String.Format("<strong>Adventencia!</strong> {0}", "Debe seleccionar el tipo de Eliminación."));
+            return;
+        }
+
+        $('#myModalEstado').modal('toggle');
+
+        var listHemo = [];
+
+        $("#tblHemoSalidaAlm tr :input").each(function () {
+            var fields = $(this).prop("id").split('_');
+
+            var evalId = Number(fields[0]);
+            var bsAnalisisId = Number(fields[1])
+            var bsFraccId = Number(fields[2]);
+            var almId = Number(fields[3]);
+            var valor = $(this).prop("value");
+
+            var singleObj = {}
+            singleObj['ReceptorId'] = Number($("#hdfId").val());
+            singleObj['EvaluacionId'] = evalId;
+            singleObj['BSAnalisisId'] = bsAnalisisId;
+            singleObj['BSFraccionamientoId'] = bsFraccId;
+            singleObj['AlmacenRegistroId'] = almId;
+            singleObj['ValorMovimiento'] = valor;
+            singleObj['TipoEliminacionHId'] = Number(tipoEH);
+            singleObj['MotivoEliminacion'] = $("#txtMotivoEliminacion").val();
+
+            listHemo.push(singleObj);
+
+            //console.log(evalId + ' :: ' + bsAnalisisId + ' :: ' + bsFraccId + ' :: ' + almId + ' :: ' + valor + ' :: ' + $(this).prop("value"));
+
+        });
+
+
+        //if (Number($("#almId").val()) != 0) {
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL + "/RegistrarHemoEliminaAlmacen",
+            dataType: "json",
+            data: JSON.stringify({
+                almacenRegistro: listHemo
+            }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    if (parseInt($("#hdfId").val()) == 0) {
+                        MostrarAlerta("alertBox", "alert-success", "Se registró con éxito la Eliminación de Hemocomponente.")
+                    } else {
+                        MostrarAlerta("alertBox", "alert-success", "Se realizó con éxito la Eliminación de Hemocomponente.")
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+                MostrarSkeletonEliminacionHemocomponente();
+                $tableHF.bootstrapTable('refresh');
+                $("#txtMotivoEliminacion").val('');
+                $("#ddlTipoEliminacion").val('');
+                $("#txtNroBolsa").focus();
+            }
+        });
+        //}
+        //else {            
+        //    $.ajax({
+        //        type: 'POST',
+        //        contentType: 'application/json; charset=utf-8',
+        //        url: PAGE_URL + "/RegistrarHemoEliminaFracc",
+        //        dataType: "json",
+        //        data: JSON.stringify({
+        //            almacenRegistro: listHemo
+        //        }),
+        //        success: function (dataObject, textStatus) {
+        //            if (textStatus == "success") {
+        //                if (parseInt($("#hdfId").val()) == 0) {
+        //                    MostrarAlerta("alertBox", "alert-success", "Se registró con éxito la Eliminación de Hemocomponente.")
+        //                } else {
+        //                    MostrarAlerta("alertBox", "alert-success", "Se realizó con éxito la Eliminación de Hemocomponente.")
+        //                }
+        //            }
+        //        },
+        //        error: function (xhr, ajaxOptions, thrownError) {
+        //            var error = JSON.parse(xhr.responseText);
+        //            MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+        //        },
+        //        complete: function (data) {
+        //            $tableHF.bootstrapTable('refresh');
+        //            $("#txtMotivoEliminacion").val('');
+        //            $("#ddlTipoEliminacion").val('');
+        //        }
+        //    });            
+        //}
+    }
+
+    function CargarTipoEliminacion() {
+        var comboTEH = $("#ddlTipoEliminacion");
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarTipoEliminacionHAlm",
+            dataType: "json",
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        comboTEH.html('');
+                        comboTEH.append($("<option />").val("").text('@SELECCIONE'));
+                        $.each(data, function () {
+                            comboTEH.append($("<option />").val(this.TipoEliminacionHId).text(this.Nombre));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+
+    function CargarAnios() {
+        var comboAnio = $("#ddlAnio");
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarAnios",
+            dataType: "json",
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        comboAnio.html('');
+                        //comboAnio.append($("<option />").val("").text('@TODOS'));
+                        $.each(data, function () {
+                            comboAnio.append($("<option />").val(this.Value).text(this.Text));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+</script>

@@ -1,0 +1,213 @@
+﻿@using CLINICA.BancoSangre.Utilitarios;
+@{
+    var PAGESIZE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Grilla.pageSize");
+    var TODOS = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Todos");
+    var SELECCIONE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Seleccione");
+}
+<section class="content-header">
+    <h1>
+        Reporte
+        <small>Donantes</small>
+    </h1>
+</section>
+<div id="view_list">
+    <form>
+        <div class="col-sm-12">
+            <div id="accordion" class="panel-group">
+                <div class="panel panel-default">
+                    <a data-toggle="collapse" data-target="#collapse_section" data-placement="auto" title="Despliega tus opciones de búsqueda" class="accordion-toggle">
+                        <div class="panel-heading">
+                            <h4 class="panel-title">Búsqueda<i class="indicator fa fa-search pull-right"></i></h4>
+                        </div>
+                    </a>
+
+                    <div id="collapse_section" class="collapse">
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="ddlAnio">Donante</label>
+                                <input type="text" id="txtDonante" class="form-control" placeholder="Nombre Apellidos" maxlength="100" />
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group btn_mod">
+                                <label for="ddlAnio">Año</label>
+                                <select id="ddlAnio" class="form-control"></select>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-2">
+                            <div class="form-group btn_mod">
+                                <label for="pddlMes">Mes</label>
+                                <select id="pddlMes" class="form-control"></select>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group btn_mod">
+                                <button id="btnConsultar" type="button" class="btn btn-primary close_after_search">Consultar</button>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group btn_mod">
+                                <button id="btnLimpiar" type="button" class="btn btn-primary btn-danger">Limpiar</button>
+                                <button id="btnDescargaReporte" type="button" class="btn btn-primary btn-danger">Exportar</button>
+                            </div>
+                        </div>
+
+
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <table id="tblRegistros" data-row-style="rowStyle" class="table table-striped table-responsive">
+                <thead>
+                    <tr>
+                        <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="30">#</th>
+                        <th data-field="Postulante.CodigoPostulante" data-halign="center" data-align="left" data-valign="middle" data-width="100">Código</th>
+                        <th data-field="Postulante.NombreCompleto" data-align="left" data-halign="center" data-valign="middle">Nombre Completo</th>
+                        <th data-field="Postulante.SexoStr" data-align="center" data-halign="center" data-valign="middle" data-width="110">Sexo</th>
+
+                        <th data-field="Postulante.FechaNacimientoStr" data-align="center" data-halign="center" data-valign="middle" data-width="110">Fecha Nacimiento</th>
+                        <th data-field="Postulante.EstadoCivil.Nombre" data-align="center" data-halign="center" data-valign="middle" data-width="110">Estado Civil</th>
+                        @*<th data-field="Postulante.Ocupacion" data-align="center" data-halign="center" data-valign="middle" data-width="110">Ocupación</th>*@
+                        <th data-field="Postulante.TipoDocumento.Nombre" data-align="center" data-halign="center" data-valign="middle" data-width="110">Tipo Documento</th>
+                        <th data-field="Postulante.NumeroDocumento" data-align="center" data-halign="center" data-valign="middle" data-width="110">Número Documento</th>
+                        <th data-field="EstadoEvaluacionStr" data-align="center" data-halign="center" data-valign="middle" data-width="110">Condición</th>
+                        <th data-field="NumeroLoteDonante" data-align="center" data-halign="center" data-valign="middle" data-width="110">Nro Lote</th>
+                        <th data-field="Postulante.Factor.Nombre" data-align="center" data-halign="center" data-valign="middle" data-width="110">Factor</th>
+                        <th data-field="Postulante.Grupo.Nombre" data-align="center" data-halign="center" data-valign="middle" data-width="110">Grupo</th>
+                        <th data-field="Postulante.TipoDonacion.Nombre" data-align="center" data-halign="center" data-valign="middle" data-width="110">Tipo Donación</th>
+                        <th data-field="FechaCreacionStr" data-align="center" data-halign="center" data-valign="middle" data-width="110">Fecha Donación</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </form>
+</div>
+
+
+
+<script>
+    var PAGE_URL = '@Url.Content("~/Reportes")';
+    var PAGE_COMMON = '@Url.Content("~/Common")';
+    var TIPO_REPORTE = "@((int)CLINICA.BancoSangre.Utilitarios.TipoReporte.ReporteDonantes)";
+    var pathImg = '@Url.Content("~/dist/img")';
+    var rutaHandler = '@Url.Content("~/Handler/DocumentManager.ashx")';
+    var $table = $('#tblRegistros');
+    var PAGESIZE = '@PAGESIZE';
+    $(function () {
+        $("#btnDescargaReporte").click(DescargarReporte);
+        $("#btnConsultar").click(function () {
+            $table.bootstrapTable('refresh');
+        });
+
+        $("#btnLimpiar").click(function () {            
+            $("#ddlAnio").val("");
+            $("#pddlMes").val("");
+            $("#btnConsultar").trigger("click");
+        });
+
+
+        $("#ddlAnio").change(function () {
+            CargarMeses();
+        });
+        CargarAnios();
+        CargarMeses();
+        ListarRegistros();
+    });
+
+    $(document).on('keyup', "input[type=text]", function () {
+        $(this).val(function (_, val) {
+            return val.toUpperCase();
+        });
+    });
+
+    function DescargarReporte() {
+        window.location.href = String.Format("{0}?&anio={1}&mes={2}&idTipoReporte={3}&donante={4}", rutaHandler, $("#ddlAnio").val(), $("#pddlMes").val(), TIPO_REPORTE, $("#txtDonante").val());
+    }
+
+    function ListarRegistros() {
+        $table.bootstrapTable({
+            url: PAGE_URL + "/ListarDonantes",
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            sortName: 'Nombre',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    anio: $("#ddlAnio").val() == "" ? null : $("#ddlAnio").val(),
+                    mes: $("#pddlMes").val() == "" ? null : $("#pddlMes").val(),
+                    donante : $("#txtDonante").val()=="" ? null : $("#txtDonante").val(),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                return res;
+            }
+        });
+    }
+
+    function CargarAnios() {
+        var comboAnio = $("#ddlAnio");
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarAnios",
+            dataType: "json",
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        comboAnio.html('');
+                        comboAnio.append($("<option />").val("").text('@TODOS'));
+                        $.each(data, function () {
+                            comboAnio.append($("<option />").val(this.Value).text(this.Text));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+    function CargarMeses() {
+        var comboMes = $("#pddlMes");
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarMeses",
+            dataType: "json",
+            data: JSON.stringify({ anio: $("#ddlAnio").val() }),
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        comboMes.html('');
+                        comboMes.append($("<option />").val("").text('@TODOS'));
+                        $.each(data, function () {
+                            comboMes.append($("<option />").val(this.Value).text(this.Text));
+                        });
+
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+</script>

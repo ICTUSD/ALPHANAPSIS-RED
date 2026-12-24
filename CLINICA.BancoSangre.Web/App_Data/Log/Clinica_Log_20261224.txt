@@ -1,0 +1,209 @@
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="EntityCommandExecutionException"
+Exception.Message="An error occurred while reading from the store provider's data reader. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="SqlException"
+Exception.InnerException1.Message="Failed to initialize the Common Language Runtime (CLR) v4.0.30319 with HRESULT 0x80070005. You may fix the problem and try again later."
+Exception.InnerException1.Source=".Net SqlClient Data Provider"
+Exception.StackTrace="   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.HandleReaderException(Exception e)
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.StoreRead()
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.SimpleEnumerator.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoAlmacenar(Int32 idEval, Int32 idBS, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en C:\Users\USDADMIN\Desktop\BANCO SANGRE\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 2164"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="EntityCommandExecutionException"
+Exception.Message="An error occurred while reading from the store provider's data reader. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="SqlException"
+Exception.InnerException1.Message="Failed to initialize the Common Language Runtime (CLR) v4.0.30319 with HRESULT 0x80070005. You may fix the problem and try again later."
+Exception.InnerException1.Source=".Net SqlClient Data Provider"
+Exception.StackTrace="   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.HandleReaderException(Exception e)
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.StoreRead()
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.SimpleEnumerator.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoAlmacenar(Int32 idEval, Int32 idBS, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en C:\Users\USDADMIN\Desktop\BANCO SANGRE\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 2164"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="EntityCommandExecutionException"
+Exception.Message="An error occurred while reading from the store provider's data reader. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="SqlException"
+Exception.InnerException1.Message="Failed to initialize the Common Language Runtime (CLR) v4.0.30319 with HRESULT 0x80070005. You may fix the problem and try again later."
+Exception.InnerException1.Source=".Net SqlClient Data Provider"
+Exception.StackTrace="   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.HandleReaderException(Exception e)
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.StoreRead()
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.SimpleEnumerator.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoAlmacenar(Int32 idEval, Int32 idBS, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en C:\Users\USDADMIN\Desktop\BANCO SANGRE\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 2164"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="EntityCommandExecutionException"
+Exception.Message="An error occurred while reading from the store provider's data reader. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="SqlException"
+Exception.InnerException1.Message="Failed to initialize the Common Language Runtime (CLR) v4.0.30319 with HRESULT 0x80070005. You may fix the problem and try again later."
+Exception.InnerException1.Source=".Net SqlClient Data Provider"
+Exception.StackTrace="   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.HandleReaderException(Exception e)
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.StoreRead()
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.SimpleEnumerator.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoAlmacenar(Int32 idEval, Int32 idBS, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en C:\Users\USDADMIN\Desktop\BANCO SANGRE\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 2164"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="EntityCommandExecutionException"
+Exception.Message="An error occurred while reading from the store provider's data reader. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="SqlException"
+Exception.InnerException1.Message="Failed to initialize the Common Language Runtime (CLR) v4.0.30319 with HRESULT 0x80070005. You may fix the problem and try again later."
+Exception.InnerException1.Source=".Net SqlClient Data Provider"
+Exception.StackTrace="   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.HandleReaderException(Exception e)
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.StoreRead()
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.SimpleEnumerator.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoAlmacenar(Int32 idEval, Int32 idBS, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en C:\Users\USDADMIN\Desktop\BANCO SANGRE\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 2164"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="EntityCommandExecutionException"
+Exception.Message="An error occurred while reading from the store provider's data reader. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="SqlException"
+Exception.InnerException1.Message="Failed to initialize the Common Language Runtime (CLR) v4.0.30319 with HRESULT 0x80070005. You may fix the problem and try again later."
+Exception.InnerException1.Source=".Net SqlClient Data Provider"
+Exception.StackTrace="   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.HandleReaderException(Exception e)
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.StoreRead()
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.SimpleEnumerator.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoAlmacenar(Int32 idEval, Int32 idBS, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en C:\Users\USDADMIN\Desktop\BANCO SANGRE\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 2164"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="EntityCommandExecutionException"
+Exception.Message="An error occurred while reading from the store provider's data reader. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="SqlException"
+Exception.InnerException1.Message="Failed to initialize the Common Language Runtime (CLR) v4.0.30319 with HRESULT 0x80070005. You may fix the problem and try again later."
+Exception.InnerException1.Source=".Net SqlClient Data Provider"
+Exception.StackTrace="   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.HandleReaderException(Exception e)
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.StoreRead()
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.SimpleEnumerator.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoAlmacenar(Int32 idEval, Int32 idBS, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en C:\Users\USDADMIN\Desktop\BANCO SANGRE\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 2164"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="EntityCommandExecutionException"
+Exception.Message="An error occurred while reading from the store provider's data reader. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="SqlException"
+Exception.InnerException1.Message="Failed to initialize the Common Language Runtime (CLR) v4.0.30319 with HRESULT 0x80070005. You may fix the problem and try again later."
+Exception.InnerException1.Source=".Net SqlClient Data Provider"
+Exception.StackTrace="   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.HandleReaderException(Exception e)
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.StoreRead()
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.SimpleEnumerator.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoAlmacenar(Int32 idEval, Int32 idBS, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en C:\Users\USDADMIN\Desktop\BANCO SANGRE\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 2164"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="EntityCommandExecutionException"
+Exception.Message="An error occurred while reading from the store provider's data reader. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="SqlException"
+Exception.InnerException1.Message="Failed to initialize the Common Language Runtime (CLR) v4.0.30319 with HRESULT 0x80070005. You may fix the problem and try again later."
+Exception.InnerException1.Source=".Net SqlClient Data Provider"
+Exception.StackTrace="   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.HandleReaderException(Exception e)
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.StoreRead()
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.SimpleEnumerator.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoAlmacenar(Int32 idEval, Int32 idBS, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en C:\Users\USDADMIN\Desktop\BANCO SANGRE\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 2164"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="EntityCommandExecutionException"
+Exception.Message="An error occurred while reading from the store provider's data reader. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="SqlException"
+Exception.InnerException1.Message="Failed to initialize the Common Language Runtime (CLR) v4.0.30319 with HRESULT 0x80070005. You may fix the problem and try again later."
+Exception.InnerException1.Source=".Net SqlClient Data Provider"
+Exception.StackTrace="   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.HandleReaderException(Exception e)
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.StoreRead()
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.SimpleEnumerator.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoAlmacenar(Int32 idEval, Int32 idBS, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en C:\Users\USDADMIN\Desktop\BANCO SANGRE\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 2164"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="EntityCommandExecutionException"
+Exception.Message="An error occurred while reading from the store provider's data reader. See the inner exception for details."
+Exception.Source="EntityFramework"
+Exception.InnerException1.Type="SqlException"
+Exception.InnerException1.Message="Failed to initialize the Common Language Runtime (CLR) v4.0.30319 with HRESULT 0x80070005. You may fix the problem and try again later."
+Exception.InnerException1.Source=".Net SqlClient Data Provider"
+Exception.StackTrace="   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.HandleReaderException(Exception e)
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.StoreRead()
+   en System.Data.Entity.Core.Common.Internal.Materialization.Shaper`1.SimpleEnumerator.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarHemoAlmacenar(Int32 idEval, Int32 idBS, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en C:\Users\USDADMIN\Desktop\BANCO SANGRE\Alphanapsis Red v01\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 2164"
+
+

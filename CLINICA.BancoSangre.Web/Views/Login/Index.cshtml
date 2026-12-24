@@ -1,0 +1,424 @@
+﻿@model  CLINICA.BancoSangre.Entidades.Usuario
+@{
+    Response.ContentEncoding = System.Text.Encoding.UTF8;
+    Response.ContentType = "text/html; charset=utf-8";
+    Layout = null;
+    var perfiles = new List<CLINICA.BancoSangre.Entidades.Perfil>();
+    if (Model != null)
+    {
+        perfiles = Model.ListaPerfiles;
+    }
+}
+
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>ALPHANAPSIS RED | Banco Sangre</title>
+    <link rel="icon" type="image/png" href='@Url.Content("~/dist/img/icon_win.png")?v=20261109-02' />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css?family=Open+Sans:400,700|Quicksand" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css?family=Open+Sans:400,700|Quicksand" rel="stylesheet" /></noscript>
+
+    <link href='@Url.Content("~/dist/css/bootstrap.min.css")' rel="stylesheet" />
+    <link href='@Url.Content("~/dist/css/font-awesome.min.css")' rel="stylesheet" />
+    <link href='@Url.Content("~/dist/css/login.css")' rel="stylesheet" />
+    <link href='@Url.Content("~/dist/css/animate.css")' rel="stylesheet" />
+    <link href='@Url.Content("~/dist/css/style.css")' rel="stylesheet" />
+    <link href='@Url.Content("~/dist/css/app.css")' rel="stylesheet" />
+    <link href='@Url.Content("~/dist/css/login-redesign.css")?v=20261108-06' rel="stylesheet" />
+    <link href='@Url.Content("~/dist/css/app-notifications.css")?v=20261111-1' rel="stylesheet" />
+
+    <script src='@Url.Content("~/plugins/jQuery/jquery-1.9.1.min.js")'></script>
+    <script src='@Url.Content("~/bootstrap/js/bootstrap.min.js")'></script>
+    <script src='@Url.Content("~/dist/js/app-notifications.js")?v=20261111-1'></script>
+    <script src='@Url.Content("~/dist/js/util.js")?v=20261111-1'></script>
+    <script src='@Url.Content("~/dist/js/jquery.validate.js")'></script>
+
+    <style>
+        .btn-mod {
+            margin-top: 0;
+            max-width: 250px;
+            text-indent: 0;
+            margin: 0 auto;
+        }
+
+        .modal-backdrop.in {
+            background-color: rgba(0,0,0,.99);
+            opacity: .8;
+        }
+
+        .modal-content {
+            padding: 0 25px;
+            border-radius: 0;
+        }
+
+        .modal-header {
+            padding: 15px 15px 0px;
+        }
+
+        .modal-body {
+            position: relative;
+            padding: 0 15px 15px;
+        }
+
+        .modal-title {
+            font-size: 30px !important;
+            color: #009cd3;
+            margin-top: 15px;
+        }
+
+        .modal-title, label {
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        #rbl_Perfiles label {
+            margin: 0px 10px;
+            position: relative;
+            font-weight: 200;
+            top: -2px;
+            font-size: 20px;
+        }
+
+        .color-Mensaje {
+            color: #dd0021 !important;
+            font-size: 14px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body class="login-page">
+    <form id="form1" action="@Url.Content("~/Login/Autenticar")" defaultbutton="btnIngresar" autocomplete="on">
+        <main class="login-page__layout">
+            <section class="login-page__panel block_form panel" aria-labelledby="loginTitle">
+                <div class="container">
+                    <div class="block_space panel-body">
+                        <div class="login-page__card">
+                            <div class="tab-content">
+                                <div id="first_block_session" class="tab-pane fade in active">
+                                    <div class="login__form">
+                                        <div class="login__heading">
+                                            <h1 id="loginTitle" class="login-page__product-logo">
+                                                <img src="@Url.Content("~/dist/img/alphanapsis-red.png")" alt="Alphanapsis Red" />
+                                            </h1>
+                                            <p class="login__intro">Ingresa tus credenciales para acceder</p>
+                                        </div>
+
+                                        <div class="login-field">
+                                            <label class="login__label" for="txtUsername">Usuario <span aria-hidden="true">*</span></label>
+                                            <div class="login__row">
+                                                <svg class="login__icon name svg-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                                                    <path d="M0,20 a10,8 0 0,1 20,0z M10,0 a4,4 0 0,1 0,8 a4,4 0 0,1 0,-8"></path>
+                                                </svg>
+                                                <input type="text" class="login__input name" placeholder="Ingresa tu usuario" id="txtUsername" name="Username" autocomplete="username" aria-describedby="lblMje" />
+                                                <input type="hidden" id="UsuarioId" />
+                                                <input type="hidden" id="PerfilId" />
+                                            </div>
+                                        </div>
+                                        <div class="login-field">
+                                            <label class="login__label" for="txtPassword">Contraseña <span aria-hidden="true">*</span></label>
+                                            <div class="login__row login__row--password">
+                                                <svg class="login__icon pass svg-icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+                                                    <path d="M0,20 20,20 20,8 0,8z M10,13 10,16z M4,8 a6,8 0 0,1 12,0"></path>
+                                                </svg>
+                                                <input type="password" class="login__input pass" placeholder="Ingresa tu contraseña" id="txtPassword" name="Password" autocomplete="current-password" aria-describedby="lblMje" />
+                                                <button id="togglePassword" class="login__toggle-password" type="button" aria-controls="txtPassword" aria-pressed="false">Mostrar</button>
+                                            </div>
+                                        </div>
+                                        <div class="form-group login__actions">
+                                            <a id="btnIngresar" class="btn btn-primary move_block" role="button" tabindex="0" data-loading-text="Procesando..." autocomplete="off">Ingresar al sistema</a>
+                                        </div>
+
+                                        <div class="form-group login__message">
+                                            <div id="divMje" runat="server">
+                                                <p id="lblMje" class="color-Mensaje" role="status" aria-live="polite"></p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <aside class="login-page__visual block_bg" aria-label="Banco de Sangre">
+                <div class="login-page__visual-overlay"></div>
+                <div class="login-page__visual-brand">
+                    <img src="@Url.Content("~/dist/img/logohd.jpg")" alt="Hospital Regional Honorio Delgado" />
+                </div>
+                <div class="login-page__visual-content">
+                    <span class="login-page__visual-hospital-name">Hospital Regional Honorio Delgado</span>
+                    <h2>Cada donación, una oportunidad de vida.</h2>
+                    <p>Gestiona de forma segura la atención, trazabilidad y disponibilidad de componentes sanguíneos.</p>
+                </div>
+            </aside>
+        </main>
+
+        <div id="loginLoading" class="login-loading" aria-hidden="true">
+            <div class="login-loading__content" role="status" aria-live="polite">
+                <img src="@Url.Content("~/dist/img/icon-alphanapsis-loading.png")" alt="" aria-hidden="true" />
+                <strong>Procesando...</strong>
+            </div>
+        </div>
+
+        <!-- Modal Perfiles-->
+        <div id="pnlLoginPerfiles" class="modal fade" tabindex="-1" role="dialog" aria-labelledby="myModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+            <div class="modal-dialog ">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal"><span aria-hidden="true">&times;</span><span class="sr-only">Close</span></button>
+                        <h4 class="modal-title" id="myModalLabel">Seleccionar perfil</h4>
+                    </div>
+
+                    <div class="modal-body">
+
+                        <div class="row ">
+                            <div class="col-sm-12">
+                                <div id="mjeErrorPerfil" class="alert faded alert-warning" role="alert">
+                                </div>
+                            </div>
+
+                            <div class="col-sm-12">
+                                <ul class="list-group" id="perfilesUsuario"></ul>
+                            </div>
+                        </div>
+
+
+                    </div>
+                    <div class="modal-footer">                        
+                        <input type="button" ID="btn_Perfil" class="btn btn-primary btn-mod btn-block btn-flat" data-loading-text="Procesando..." value="Iniciar" />
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- end of modal ------------------------------>
+    </form>
+
+
+
+
+    <script>
+        var PAGE_URL = '@Url.Content("~/Login")';
+        var loginRequestInProgress = false;
+        var loginRedirecting = false;
+
+        function ActivarCargaLogin() {
+            loginRequestInProgress = true;
+            loginRedirecting = false;
+            $("#btnIngresar")
+                .addClass("disabled")
+                .attr("aria-disabled", "true")
+                .attr("tabindex", "-1")
+                .button("loading");
+            $("#txtUsername, #txtPassword, #togglePassword").prop("disabled", true);
+            $("#loginLoading").addClass("is-active").attr("aria-hidden", "false");
+            $("body").addClass("login-is-loading");
+        }
+
+        function DesactivarCargaLogin() {
+            loginRequestInProgress = false;
+            $("#btnIngresar")
+                .button("reset")
+                .removeClass("disabled")
+                .removeAttr("aria-disabled")
+                .attr("tabindex", "0");
+            $("#txtUsername, #txtPassword, #togglePassword").prop("disabled", false);
+            $("#loginLoading").removeClass("is-active").attr("aria-hidden", "true");
+            $("body").removeClass("login-is-loading");
+        }
+
+        $(function () {
+
+            ValidarCampos();
+        });
+
+        function SeleccionaPerfil(id) {
+            $("#PerfilId").val(id);
+        }
+
+        function PopUpPerfil() {
+            LimpiarAlerta("mjeErrorPerfil");
+            $('#pnlLoginPerfiles').modal('show');
+
+        }
+        function ValidarSeleccionPerfil() {
+            //$(".login__form input[type=text], .login__form input[type=password]").addClass("ignore");
+            LimpiarAlerta("mjeErrorPerfil");
+
+            if ($('input[name=rbl_Perfiles]:checked').length == 0) {
+                MostrarAlertaSinFade("mjeErrorPerfil", "alert-danger")
+                return false;
+
+            } else {
+                $("#btn_Perfil").button("loading");
+
+                var params = {
+                    usuarioId: $("#UsuarioId").val(),
+                    perfilId: $("#PerfilId").val()
+                };
+                var Url = '@Url.Content("~/Mantenimiento")';
+                $.ajax({
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    url: PAGE_URL + "/IniciarSession",
+                    dataType: "json",
+                    data: JSON.stringify(params),
+                    success: function (dataObject, textStatus) {
+                        if (textStatus == "success") {
+                            var data = dataObject;
+                            if (data != null) {
+                                window.location = Url;
+                            }
+                        }
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                        var error = JSON.parse(xhr.responseText);
+                    },
+                    complete: function (data) {
+                        $("#btn_Perfil").button("reset");
+                    }
+                });
+            }
+        }
+
+        function MostrarAlertaSinFade(divName, nomClass) {
+            if (window.AppNotify) {
+                window.AppNotify.warning("Debes seleccionar un perfil para poder ingresar.");
+                return;
+            }
+            $("#" + divName).removeClass("faded").removeClass("out").removeClass("alert-danger").removeClass("alert-success").removeClass("alert-warning").removeClass("alert-info");
+            $("#" + divName).addClass(nomClass);
+            $("#" + divName).empty();
+            $("#" + divName).append("Debes seleccionar un Perfil para poder ingresar.");
+        }
+
+        function ValidarCampos() {
+            $("#form1").validate({
+                ignore: ".ignore",
+                errorClass: "my-error-class",
+                validClass: "my-valid-class",
+                rules: {
+                    txtUsername: {
+                        required: true
+                    },
+                    txtPassword: {
+                        required: true
+                    }
+                },
+                messages: {
+                    txtUsername: {
+                        required: "Debes ingresar el Username."
+                    },
+                    txtPassword: {
+                        required: "Debes ingresar la Contraseña."
+                    }
+                }
+            });
+        }
+
+
+        function ValidarLogin(event) {
+            if (event) {
+                event.preventDefault();
+            }
+            if (loginRequestInProgress) {
+                return false;
+            }
+            //$(".login__form input[type=text], .login__form input[type=password]").removeClass("ignore");
+            //LimpiarAlerta("divMje");
+            //var rpta = $("#form1").valid();
+            //if (rpta) {
+            //    var $btn = $('#btnIngresar');
+            //    $btn.button('loading');
+            //    $('#form1').submit();
+            //}
+            //return rpta;
+            var rpta = $("#form1").valid();
+            if (!rpta) {
+                return false;
+            }
+
+            var params = {
+                username: $("#txtUsername").val(),
+                password: $("#txtPassword").val()
+            };
+
+            $("#lblMje").empty();
+            ActivarCargaLogin();
+            $.ajax({
+                type: 'POST',
+                contentType: 'application/json; charset=utf-8',
+                url: PAGE_URL + "/Autenticar",
+                dataType: "json",
+                data: JSON.stringify(params),
+                success: function (dataObject, textStatus) {
+                    if (textStatus == "success") {
+                        var data = dataObject;
+                        if (data != null) {
+                            $("#UsuarioId").val(data.UsuarioId);
+                            //var perfiles = data.ListaPerfiles;
+                            //if (perfiles.length > 1) {
+                            //    var html = "";
+                            //    $("#perfilesUsuario").html("");
+                            //    $.each(perfiles, function (i, item) {
+                            //        html = html + "<li class='list-group-item'><label class='radio-inline'><input onclick='SeleccionaPerfil("+item.PerfilId+");' name='rbl_Perfiles' type='radio' id='lbl" + item.PerfilId + "' value='" + item.PerfilId + "' />" + item.Nombre + "</label></li>";
+                            //    });
+                            //    $("#perfilesUsuario").append(html);
+                            //    $("#pnlLoginPerfiles").modal("show");
+                            //} else {
+                                var Url = '@Url.Content("~/Mantenimiento/Bienvenido")';
+                                loginRedirecting = true;
+                                window.location = Url;
+                            //}
+                        } else {
+                            if (window.AppNotify) {
+                                window.AppNotify.error("Usuario o contraseña incorrectos.");
+                            } else {
+                                $("#lblMje").text("Usuario o contraseña incorrectos.");
+                            }
+                        }
+                    }
+                },
+                error: function (xhr, ajaxOptions, thrownError) {
+                    //var error = JSON.parse(xhr.responseText);
+                    //MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> Usuario o Contraseña incorrecto", ));
+                    if (window.AppNotify) {
+                        window.AppNotify.error("No se pudo procesar el acceso. Intenta nuevamente.");
+                    } else {
+                        $("#lblMje").text("No se pudo procesar el acceso. Intenta nuevamente.");
+                    }
+                },
+                complete: function (data) {
+                    if (!loginRedirecting) {
+                        DesactivarCargaLogin();
+                    }
+                }
+            });
+            return false;
+        }
+        $("#btnIngresar").click(ValidarLogin);
+        $("#form1").on("submit", ValidarLogin);
+        $("#txtUsername, #txtPassword").on("keydown", function (event) {
+            if (event.which === 13) {
+                event.preventDefault();
+                ValidarLogin(event);
+            }
+        });
+        $("#btn_Perfil").click(ValidarSeleccionPerfil);
+        $("#togglePassword").click(function () {
+            var passwordInput = $("#txtPassword");
+            var isVisible = passwordInput.attr("type") === "text";
+            passwordInput.attr("type", isVisible ? "password" : "text");
+            $(this).text(isVisible ? "Mostrar" : "Ocultar").attr("aria-pressed", (!isVisible).toString());
+        });
+
+    </script>
+
+</body>
+</html>

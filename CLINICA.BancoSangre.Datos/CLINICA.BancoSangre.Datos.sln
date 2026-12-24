@@ -1,0 +1,102 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio 14
+VisualStudioVersion = 14.0.25420.1
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CLINICA.BancoSangre.Datos", "CLINICA.BancoSangre.Datos\CLINICA.BancoSangre.Datos.csproj", "{7E4DF8AD-586A-429F-9314-DCBF7B4F75B2}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CLINICA.BancoSangre.Web", "..\CLINICA.BancoSangre.Web\CLINICA.BancoSangre.Web.csproj", "{22042D69-4C7D-4930-9EBE-570BBDD4D629}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CLINICA.BancoSangre.Entidades", "..\CLINICA.BancoSangre.Entidades\CLINICA.BancoSangre.Entidades.csproj", "{48E24C67-39BE-4631-A925-276DCA8BB758}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CLINICA.BancoSangre.Servicios", "..\CLINICA.BancoSangre.Servicios\CLINICA.BancoSangre.Servicios.csproj", "{DA43A492-E84F-454C-BC07-F2E743E59D8A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CLINICA.BancoSangre.Utilitarios", "..\CLINICA.BancoSangre.Utilitarios\CLINICA.BancoSangre.Utilitarios.csproj", "{3C0D16F8-8343-42B4-97B2-DEBEA24D0DC3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BarcodeLib", "..\CLINICA.BancoSangre\BarcodeLib\BarcodeLib.csproj", "{F8646414-0C9C-49BB-9DA3-3923BF78A398}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Debug|x86 = Debug|x86
+		Release|Any CPU = Release|Any CPU
+		Release|x86 = Release|x86
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{7E4DF8AD-586A-429F-9314-DCBF7B4F75B2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7E4DF8AD-586A-429F-9314-DCBF7B4F75B2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7E4DF8AD-586A-429F-9314-DCBF7B4F75B2}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{7E4DF8AD-586A-429F-9314-DCBF7B4F75B2}.Debug|x86.Build.0 = Debug|Any CPU
+		{7E4DF8AD-586A-429F-9314-DCBF7B4F75B2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7E4DF8AD-586A-429F-9314-DCBF7B4F75B2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7E4DF8AD-586A-429F-9314-DCBF7B4F75B2}.Release|x86.ActiveCfg = Release|Any CPU
+		{7E4DF8AD-586A-429F-9314-DCBF7B4F75B2}.Release|x86.Build.0 = Release|Any CPU
+		{22042D69-4C7D-4930-9EBE-570BBDD4D629}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{22042D69-4C7D-4930-9EBE-570BBDD4D629}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{22042D69-4C7D-4930-9EBE-570BBDD4D629}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{22042D69-4C7D-4930-9EBE-570BBDD4D629}.Debug|x86.Build.0 = Debug|Any CPU
+		{22042D69-4C7D-4930-9EBE-570BBDD4D629}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{22042D69-4C7D-4930-9EBE-570BBDD4D629}.Release|Any CPU.Build.0 = Release|Any CPU
+		{22042D69-4C7D-4930-9EBE-570BBDD4D629}.Release|x86.ActiveCfg = Release|Any CPU
+		{22042D69-4C7D-4930-9EBE-570BBDD4D629}.Release|x86.Build.0 = Release|Any CPU
+		{48E24C67-39BE-4631-A925-276DCA8BB758}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{48E24C67-39BE-4631-A925-276DCA8BB758}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{48E24C67-39BE-4631-A925-276DCA8BB758}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{48E24C67-39BE-4631-A925-276DCA8BB758}.Debug|x86.Build.0 = Debug|Any CPU
+		{48E24C67-39BE-4631-A925-276DCA8BB758}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{48E24C67-39BE-4631-A925-276DCA8BB758}.Release|Any CPU.Build.0 = Release|Any CPU
+		{48E24C67-39BE-4631-A925-276DCA8BB758}.Release|x86.ActiveCfg = Release|Any CPU
+		{48E24C67-39BE-4631-A925-276DCA8BB758}.Release|x86.Build.0 = Release|Any CPU
+		{DA43A492-E84F-454C-BC07-F2E743E59D8A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{DA43A492-E84F-454C-BC07-F2E743E59D8A}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{DA43A492-E84F-454C-BC07-F2E743E59D8A}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{DA43A492-E84F-454C-BC07-F2E743E59D8A}.Debug|x86.Build.0 = Debug|Any CPU
+		{DA43A492-E84F-454C-BC07-F2E743E59D8A}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{DA43A492-E84F-454C-BC07-F2E743E59D8A}.Release|Any CPU.Build.0 = Release|Any CPU
+		{DA43A492-E84F-454C-BC07-F2E743E59D8A}.Release|x86.ActiveCfg = Release|Any CPU
+		{DA43A492-E84F-454C-BC07-F2E743E59D8A}.Release|x86.Build.0 = Release|Any CPU
+		{3C0D16F8-8343-42B4-97B2-DEBEA24D0DC3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3C0D16F8-8343-42B4-97B2-DEBEA24D0DC3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3C0D16F8-8343-42B4-97B2-DEBEA24D0DC3}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{3C0D16F8-8343-42B4-97B2-DEBEA24D0DC3}.Debug|x86.Build.0 = Debug|Any CPU
+		{3C0D16F8-8343-42B4-97B2-DEBEA24D0DC3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3C0D16F8-8343-42B4-97B2-DEBEA24D0DC3}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3C0D16F8-8343-42B4-97B2-DEBEA24D0DC3}.Release|x86.ActiveCfg = Release|Any CPU
+		{3C0D16F8-8343-42B4-97B2-DEBEA24D0DC3}.Release|x86.Build.0 = Release|Any CPU
+		{F8646414-0C9C-49BB-9DA3-3923BF78A398}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F8646414-0C9C-49BB-9DA3-3923BF78A398}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F8646414-0C9C-49BB-9DA3-3923BF78A398}.Debug|x86.ActiveCfg = Debug|x86
+		{F8646414-0C9C-49BB-9DA3-3923BF78A398}.Debug|x86.Build.0 = Debug|x86
+		{F8646414-0C9C-49BB-9DA3-3923BF78A398}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F8646414-0C9C-49BB-9DA3-3923BF78A398}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F8646414-0C9C-49BB-9DA3-3923BF78A398}.Release|x86.ActiveCfg = Release|x86
+		{F8646414-0C9C-49BB-9DA3-3923BF78A398}.Release|x86.Build.0 = Release|x86
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(TeamFoundationVersionControl) = preSolution
+		SccNumberOfProjects = 7
+		SccEnterpriseProvider = {4CA58AB2-18FA-4F8D-95D4-32DDF27D184C}
+		SccTeamFoundationServer = https://pedroarce.visualstudio.com/
+		SccLocalPath0 = .
+		SccProjectUniqueName1 = CLINICA.BancoSangre.Datos\\CLINICA.BancoSangre.Datos.csproj
+		SccProjectName1 = CLINICA.BancoSangre.Datos
+		SccLocalPath1 = CLINICA.BancoSangre.Datos
+		SccProjectUniqueName2 = ..\\CLINICA.BancoSangre.Entidades\\CLINICA.BancoSangre.Entidades.csproj
+		SccProjectName2 = ../CLINICA.BancoSangre.Entidades
+		SccLocalPath2 = ..\\CLINICA.BancoSangre.Entidades
+		SccProjectUniqueName3 = ..\\CLINICA.BancoSangre.Servicios\\CLINICA.BancoSangre.Servicios.csproj
+		SccProjectName3 = ../CLINICA.BancoSangre.Servicios
+		SccLocalPath3 = ..\\CLINICA.BancoSangre.Servicios
+		SccProjectUniqueName4 = ..\\CLINICA.BancoSangre.Utilitarios\\CLINICA.BancoSangre.Utilitarios.csproj
+		SccProjectName4 = ../CLINICA.BancoSangre.Utilitarios
+		SccLocalPath4 = ..\\CLINICA.BancoSangre.Utilitarios
+		SccProjectUniqueName5 = ..\\CLINICA.BancoSangre.Web\\CLINICA.BancoSangre.Web.csproj
+		SccProjectName5 = ../CLINICA.BancoSangre.Web
+		SccLocalPath5 = ..\\CLINICA.BancoSangre.Web
+		SccProjectUniqueName6 = ..\\CLINICA.BancoSangre\\BarcodeLib\\BarcodeLib.csproj
+		SccProjectName6 = ../CLINICA.BancoSangre/BarcodeLib
+		SccLocalPath6 = ..\\CLINICA.BancoSangre\\BarcodeLib
+	EndGlobalSection
+EndGlobal

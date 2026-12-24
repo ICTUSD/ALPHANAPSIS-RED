@@ -1,0 +1,51 @@
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="InvalidOperationException"
+Exception.Message="El objeto que acepta valores Null debe tener un valor."
+Exception.Source="mscorlib"
+Exception.StackTrace="   en System.ThrowHelper.ThrowInvalidOperationException(ExceptionResource resource)
+   en System.Nullable`1.get_Value()
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarTrazabilidadTamizaje>b__19_0(<>f__AnonymousType62`23 a) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1469
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarTrazabilidadTamizaje(Nullable`1 fechaIni, Nullable`1 fechaFin, String nroLote, Nullable`1 grupoId, Nullable`1 HemocomponenteId, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1469"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="InvalidOperationException"
+Exception.Message="El objeto que acepta valores Null debe tener un valor."
+Exception.Source="mscorlib"
+Exception.StackTrace="   en System.ThrowHelper.ThrowInvalidOperationException(ExceptionResource resource)
+   en System.Nullable`1.get_Value()
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarTrazabilidadTamizaje>b__19_0(<>f__AnonymousType62`23 a) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1469
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarTrazabilidadTamizaje(Nullable`1 fechaIni, Nullable`1 fechaFin, String nroLote, Nullable`1 grupoId, Nullable`1 HemocomponenteId, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros) en D:\Work\USD\ProyBS\Clinica\CLINICA.BancoSangre.Servicios\Bussiness\BSAnalisisProvider.cs:línea 1469"
+
+
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="InvalidOperationException"
+Exception.Message="El objeto que acepta valores Null debe tener un valor."
+Exception.Source="mscorlib"
+Exception.StackTrace="   en System.ThrowHelper.ThrowInvalidOperationException(ExceptionResource resource)
+   en System.Nullable`1.get_Value()
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.<>c.<ListarTrazabilidadTamizaje>b__19_0(<>f__AnonymousType62`23 a)
+   en System.Linq.Enumerable.WhereSelectListIterator`2.MoveNext()
+   en System.Collections.Generic.List`1..ctor(IEnumerable`1 collection)
+   en System.Linq.Enumerable.ToList[TSource](IEnumerable`1 source)
+   en CLINICA.BancoSangre.Servicios.Bussiness.BSAnalisisProvider.ListarTrazabilidadTamizaje(Nullable`1 fechaIni, Nullable`1 fechaFin, String nroLote, Nullable`1 grupoId, Nullable`1 HemocomponenteId, Int32 page, Int32 rows, String sidx, String sord, Int32& nroTotalRegistros)"
+
+

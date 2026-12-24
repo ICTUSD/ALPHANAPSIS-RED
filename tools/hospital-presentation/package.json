@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "description": "Generación local de la presentación institucional del Banco de Sangre",
+  "dependencies": {
+    "playwright-core": "^1.55.0",
+    "pptxgenjs": "^3.12.0"
+  }
+}

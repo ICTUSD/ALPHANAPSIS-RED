@@ -1,0 +1,78 @@
+﻿body {
+}
+.login__row {
+    height: 5rem;
+    padding-top: 1rem;
+    border-bottom: 1px solid #009de1;
+}
+.login__row svg {
+    display: inline-block;
+    width: 2rem;
+    height: 2rem;
+    overflow: visible;
+
+}
+
+
+
+.login__input {
+    display: inline-block;
+    width: 22rem;
+    height: 100%;
+    padding-left: 1.5rem;
+    font-size: 1.5rem;
+    background: transparent;
+    color: #757575;
+}
+input, button {
+    outline: none;
+    border: none;
+}
+.svg-icon path {
+    stroke: #009de1;
+    fill: none;
+    stroke-width: 1;
+}
+.btn-primary{
+    margin-top: 40px;
+}
+.navbar-inverse {
+    background-color: #009cd3;
+    border-color: #009cd3;
+}
+.navbar-inverse .navbar-brand {
+    color: #fff;
+}
+.navbar-inverse .navbar-nav>li>a {
+    color: #fff;
+}
+.container{
+    width:100%
+}
+.cont_back{
+    background:#fff
+}
+@media only screen and (max-width: 1200px) {
+
+    .panel-heading{
+        display:none;
+
+    }
+    .block_bg{
+        display:none
+    }
+    .block_form{
+        width:100%
+    }
+    .block_space {
+    padding: 80px 296px;
+}
+    
+    .block_space{
+        padding:10%
+    }
+    .btn-primary{
+    text-indent: initial !important;
+    }
+
+}

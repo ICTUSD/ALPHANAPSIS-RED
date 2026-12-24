@@ -1,0 +1,1381 @@
+﻿@using CLINICA.BancoSangre.Utilitarios;
+@{
+    var PAGESIZE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Grilla.pageSize");
+    var TODOS = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Todos");
+    var SELECCIONE = CLINICA.BancoSangre.Utilitarios.Util.Get<string>("Select.Seleccione");
+}
+
+<link href='@Url.Content("~/dist/css/bootstrap-multiselect.css")' rel="stylesheet" />
+<script src='@Url.Content("~/dist/js/bootstrap-multiselect.js")'></script>
+<script src='@Url.Content("~/Scripts/jquery.mask.js")'></script>
+<section class="content-header">
+    <h1>
+        Receptor
+        <small>Gestión Banco Sangre</small>
+    </h1>
+</section>
+
+<div id="view_list">
+    <a id="lnkAgregar" href="#" title="Agrega Receptor" class="add_elements btn_float"><span class="fa fa-plus"></span></a>
+    <form>
+        <div class="col-sm-12">
+            <div id="alertBox" class="alert faded" role="alert">
+                &nbsp;
+            </div>
+        </div>
+
+        <div class="col-sm-12">
+            <div id="accordion" class="panel-group">
+                <div class="panel panel-default">
+                    <a data-toggle="collapse" data-target="#collapse_section" data-placement="auto" title="Despliega tus opciones de búsqueda" class="accordion-toggle">
+                        <div class="panel-heading">
+                            <h4 class="panel-title">Búsqueda<i class="indicator fa fa-search pull-right"></i></h4>
+                        </div>
+                    </a>
+
+                    <div id="collapse_section" class="collapse">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="">Código</label>
+                                <input type="text" placeholder="Ingresa un Código" id="ptxtCodigo" maxlength="10" class="form-control" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="">Código Interno</label>
+                                <input type="text" placeholder="Ingresa el Código Interno" id="ptxtCodigoInterno" maxlength="10" class="form-control" />
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="">Nombres y/o Apellidos</label>
+                                <input type="text" placeholder="Ingresa un Nombre y/o Apellido" id="ptxtNombres" maxlength="100" class="form-control" />
+                            </div>
+
+                            <div class="form-group">
+                                <label for="pddlMedico">Médico</label>
+                                <select id="pddlMedico" class="form-control"></select><br />
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="">Estado</label>
+                                <select id="pddlEstado" class="form-control">
+                                    <option value="" selected="selected">@TODOS</option>
+                                    <option value="1">Activo</option>
+                                    <option value="0">Inactivo</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="">Hist. Clínica</label>
+                                <input type="text" placeholder="Ingresa un Nro. de Hist. Clínica" id="ptxtNroHistClinica" maxlength="20" class="form-control" />
+                            </div>
+
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group btn_mod">
+                                <button id="btnConsultar" type="button" class="btn btn-primary close_after_search">Consultar</button>
+                            </div>
+                            <div class="form-group btn_mod">
+                                <button id="btnLimpiar" type="button" class="btn btn-primary btn-danger">Limpiar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-12">
+            <table id="tblRegistros" data-row-style="rowStyle" class="table table-striped table-responsive">
+                <thead>
+                    <tr>
+                        <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="30">#</th>
+                        <th data-formatter="linkFormatter" data-field="CodigoReceptor" data-halign="center" data-align="left" data-valign="middle" data-width="100">Código</th>
+                        <th data-field="CodigoInterno" data-align="left" data-halign="center" data-valign="middle">Código Interno </th>
+                        <th data-field="NombreCompleto" data-align="left" data-halign="center" data-valign="middle">Nombre Completo </th>
+                        <th data-field="NroHistoriaClinica" data-align="left" data-halign="center" data-valign="middle" data-width="250">Hist. Clínica</th>
+                        <th data-width="90" data-field="Estado" data-align="center" data-halign="center" data-valign="middle">Estado</th>
+                        <th data-width="120" data-field="Estado" data-formatter="Opciones" data-align="center" data-halign="center" data-valign="middle">Opciones</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </form>
+</div>
+
+<form id="frm_registro">
+    <div id="view_register">
+        <div class="col-sm-12">
+            <div id="alertBoxModal" class="alert faded" role="alert">
+                &nbsp;
+            </div>
+        </div>
+        <div class="col-sm-5">
+            <div class="form-group">
+                <label for="txtCodigo">Código <span>(*)</span></label>
+                <input id="txtCodigo" name="txtCodigo" readonly="readonly" type="text" placeholder="Código" class="form-control solo-numero" maxlength="20" />
+                <input type="hidden" id="hdfId" />
+            </div>
+            <div class="form-group">
+                <label for="txtNombres">Nombres <span>(*)</span></label>
+                <input id="txtNombres" name="txtNombres" type="text" placeholder="Nombres" class="form-control" maxlength="100" />
+            </div>
+            <div class="form-group">
+                <label for="txtApellidoPaterno">Apellido Paterno <span>(*)</span></label>
+                <input id="txtApellidoPaterno" name="txtApellidoPaterno" type="text" placeholder="Apellido Paterno" class="form-control" maxlength="100" />
+            </div>
+            <div class="form-group">
+                <label for="txtApellidoMaterno">Apellido Materno </label>
+                <input id="txtApellidoMaterno" name="txtApellidoMaterno" type="text" placeholder="Apellido Materno" class="form-control" maxlength="100" />
+            </div>
+            <div class="form-group">
+                <label for="txtCodigoInterno">Código Interno </label>
+                <input id="txtCodigoInterno" name="txtCodigoInterno" type="text" placeholder="Código Interno" class="form-control" maxlength="20" />
+            </div>
+        </div>
+
+        <div class="col-sm-5">
+            <div class="form-group">
+                <label for="ddlTipoDocumento">Tipo Documento </label>
+                <select id="ddlTipoDocumento" name="ddlTipoDocumento" class="form-control"></select>
+                <input type="hidden" id="hdnTipoDocumentoId" value="" />
+            </div>
+            <div class="form-group">
+                <label for="txtNumeroDocumento">Nro Documento </label>
+                <input id="txtNumeroDocumento" name="txtNumeroDocumento" type="text" placeholder="Nro Documento" class="form-control" />
+                <input type="hidden" id="hdnNumeroDocumento" value="" />
+                <div id="dvCambio" style="display:none">
+                    <br />
+                    <font color="#FF0000"><b>Desea unificar con Receptor existente. </b></font> <button id="btnCambio" class="btn-primary">SI</button>&nbsp;&nbsp;<button id="btnNoCambio" class="btn-default">NO</button>
+                </div>
+                <div id="dvExiste" style="display:none">
+                    <br />
+                    <font color="#FF0000"><b> Receptor ya existe, no realice el registro. </b></font>
+                    
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="form-group btn_mod">
+                    <table style="width:100%">
+                        <tr>
+                            <td style="width:47.5%">
+
+                                <label for="txtFechaNacimiento">Fecha Nacimiento </label>
+                                <input type="text" name="txtFechaNacimiento" id="txtFechaNacimiento" maxlength="10" placeholder="Fecha Nacimiento" class="form-control form-postulante mask-fecha" />
+
+                            </td>
+                            <td style="width:5%"></td>
+                            <td style="width:47.5%">
+                                <label for="ddlSexo">Sexo </label><br />
+                                <select name="ddlSexo" clss="form-control" id="ddlSexo"> 
+                                    <option value="">@SELECCIONE</option>
+                                    <option value="M">Masculino</option>
+                                    <option value="F">Femenino</option>
+                                </select>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <div class="form-group btn_mod">
+                    <table style="width:100%">
+                        <tr>
+                            <td style="width:47.5%">
+
+                                <label for="ddlGrupo">Grupo Sanguíneo </label><br />
+                                <select id="ddlGrupo" name="ddlGrupo" class="form-control"></select>
+                                <input type="hidden" id="hdnGrupoId" value="" />
+
+                            </td>
+                            <td style="width:5%"></td>
+                            <td style="width:47.5%">
+
+                                <label for="ddlFactor">Factor </label><br />
+                                <select id="ddlFactor" name="ddlFactor" class="form-control"></select>
+                                <input type="hidden" id="hdnFactorId" value="" />
+
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="txtNroHistClinica">Nro Hist. Clínica </label>
+                <input id="txtNroHistClinica" name="txtNroHistClinica" type="text" placeholder="Nro Historia Clínica" class="form-control" maxlength="20" />
+            </div>
+        </div>
+
+        <div class="col-sm-2">
+            <div class="form-group btn_mod">
+                <button id="btnGuardar" type="button" class="btn btn-primary" data-loading-text="Procesando...">Guardar</button>
+            </div>
+            <div class="form-group btn_mod">
+                <button id="btnCancelar" type="button" class="btn btn-danger btn_cancel">Cancelar</button>
+            </div>
+            <div class="form-group btn_mod">
+                <button id="btnReceptorConsultorio" type="button" class="btn btn-success">Registra Consulta</button>
+            </div>
+        </div>
+
+        <div class="col-sm-12">
+            <table id="tblConsultaInterna" data-row-style="rowStyle" class="table table-striped table-responsive">
+                <thead>
+                    <tr>
+                        <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="30">#</th>
+                        <th data-field="FechaConsultaStr" data-halign="center" data-align="left" data-valign="middle" data-width="150">Fecha Consulta </th>
+                        <th data-field="Medico.Nombres" data-align="left" data-halign="center" data-valign="middle">Médico </th>
+                        <th data-field="Consultorio.Nombre" data-align="left" data-halign="center" data-valign="middle">Consultorio </th>
+                        <th data-field="NroCama" data-align="left" data-halign="center" data-valign="middle">Nro. Cama </th>
+                        <th data-width="90" data-field="Estado" data-align="center" data-halign="center" data-valign="middle">Estado</th>
+                        <th data-width="120" data-field="Estado" data-formatter="OpcionesRecepConsultorio" data-align="center" data-halign="center" data-valign="middle">Opciones</th>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+    </div>
+
+</form>
+
+<div class="modal fade" id="myModalRecepConsultorio" tabindex="-1" role="dialog" data-keyboard="false" data-backdrop="static" aria-labelledby="gridSystemModalLabel">
+
+    <div class="modal-dialog" role="document">
+
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="gridSystemModalLabel">Registro Consulta Interna</h4>
+            </div>
+            <div class="modal-body">
+                <div class="col-sm-12">
+                    <div id="alertBox1" class="alert faded" role="alert">
+                    </div>
+                </div>
+                <div class="col-sm-12">
+                    <div class="col-sm-8">
+                        <div class="form-group">
+                            <label for="ddlConsultorio">Consultorio</label>
+                            <select id="ddlConsultorio" name="ddlConsultorio" class="form-control"></select>
+                            <input type="hidden" id="hdfReceptorConsultorioId" value="" />
+                        </div>
+                    </div>
+                    <div class="col-sm-4">
+                        <label for="txtNroCama">Nro Cama <span>(*)</span></label>
+                        <input type="text" name="txtNroCama" id="txtNroCama" maxlength="10" placeholder="Nro Cama" class="form-control form-receptor" />
+                    </div>
+
+                    <div class="col-sm-12">
+                        <label for="ddlMedico">Médico</label><br />
+                        <select id="ddlMedico" name="ddlMedico" class="form-control"></select>
+                    </div>
+
+                    <div class="col-sm-4">
+                        <label for="txtFechaConsulta">Fecha Consulta</label>
+                        <input type="text" name="txtFechaConsulta" id="txtFechaConsulta" maxlength="10" placeholder="Fecha Nacimiento" class="form-control form-receptor mask-fecha" />
+                    </div>
+                    <div class="col-sm-4">
+                        <label for="txtUnidad">Unidades</label>
+                        <input id="txtUnidad" name="txtUnidad" value="" type="text" placeholder="Unidades" class="form-control" maxlength="2" />
+                    </div>
+                    <div class="col-sm-4">
+                        <label for="txtDonante">Donantes</label>
+                        <input id="txtDonante" name="txtDonante" value="" type="text" placeholder="Donantes" class="form-control" maxlength="2" />
+                    </div>
+
+                    <div class="col-sm-12">
+                        <label for="txtDX">Diagnóstico</label>
+                        <input id="txtDX" name="txtDX" value="" type="text" placeholder="Diagnóstico" class="form-control" maxlength="1000" />
+                    </div>
+                    <br />
+                    <br />
+                </div>
+                <div class="col-sm-12">
+                    <br />
+                    <table style="width:100%">
+                        <tr>
+                            <td style="width:60%"></td>
+                            <td style="width:20%">
+                                <button type="button" class="btn btn-default" id="btnCerrar" data-dismiss="modal">Cerrar</button>
+                            </td>
+                            <td style="width:20%">
+                                <button type="button" id="btnRegRecepConsultorio" class="btn btn-primary">Registrar</button>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="myModalHistorico" tabindex="-1" role="dialog" data-keyboard="false" data-backdrop="static" aria-labelledby="gridSystemModalLabel">
+
+    <div class="modal-dialog" role="document">
+
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="gridSystemModalLabel">Histórico Movimientos</h4>
+                <input type="hidden" id="hdfReceptorTempId" value="" />
+            </div>
+            <div class="modal-body">
+                <div class="col-sm-12">
+
+                    <div class="col-sm-12">
+                        <label for="tblHistSalida">Salidas <span>(*)</span></label><br />
+                        <table id="tblHistSalida" data-row-style="rowStyle" class="table table-striped table-responsive">
+                            <thead>
+                                <tr>
+                                    <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="30">#</th>
+                                    <th data-field="FechaMovimiento" data-halign="center" data-align="left" data-valign="middle" data-width="150">Fecha Transfusión </th>
+                                    <th data-field="NroLote" data-align="left" data-halign="center" data-valign="middle">Nro. de Lote </th>
+                                    <th data-field="HemoComponente" data-align="left" data-halign="center" data-valign="middle">HemoComponente </th>
+                                    <th data-field="Cantidad" data-align="left" data-halign="center" data-valign="middle">Cantidad </th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+
+                    <div class="col-sm-12">
+                        <label for="tblHistDevolucion">Devoluciones <span>(*)</span></label><br />
+                        <table id="tblHistDevolucion" data-row-style="rowStyle" class="table table-striped table-responsive">
+                            <thead>
+                                <tr>
+                                    <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="30">#</th>
+                                    <th data-field="FechaMovimiento" data-halign="center" data-align="left" data-valign="middle" data-width="150">Fecha Devolución </th>
+                                    <th data-field="NombrePostulante" data-align="left" data-halign="center" data-valign="middle">Postulante </th>
+                                    <th data-field="NroLote" data-align="left" data-halign="center" data-valign="middle">Nro. de Lote </th>
+                                    <th data-field="TamizajeAptoStr" data-align="center" data-halign="center" data-valign="middle">Tamizaje </th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>
+
+                    <br />
+                    <br />
+                </div>
+                <div class="col-sm-12">
+                    <br />
+                    <table style="width:100%">
+                        <tr>
+                            <td style="width:60%"></td>
+                            <td style="width:20%">
+                                <button type="button" class="btn btn-default" id="btnCerrarHistorico" data-dismiss="modal">Cerrar</button>
+                            </td>
+                            <td style="width:20%"></td>
+                        </tr>
+                    </table>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="myModalDonantes" tabindex="-1" role="dialog" data-keyboard="false" data-backdrop="static" aria-labelledby="gridSystemModalLabel">
+
+    <div class="modal-dialog" role="document">
+
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                <h4 class="modal-title" id="gridSystemModalLabel">Donantes</h4>
+                <input type="hidden" id="hdfReceptorTempId" value="" />
+            </div>
+            <div class="modal-body">
+                <div class="col-sm-12">
+
+                    <div class="col-sm-12">                        
+                        <table id="tblDonante" data-row-style="rowStyle" class="table table-striped table-responsive">
+                            <thead>
+                                <tr>
+                                    <th data-formatter="rowNumFormatter" data-halign="center" data-valign="middle" data-align="center" data-width="30">#</th>
+                                    <th data-field="Postulante.NombreCompleto" data-halign="center" data-align="left" data-valign="middle" data-width="150">Donante</th>
+                                    <th data-field="NroLoteCodBarra" data-align="left" data-halign="center" data-valign="middle">Nro. de Lote </th>
+                                    <th data-field="BSAnalisis.FechaExtraccionStr" data-align="left" data-halign="center" data-valign="middle">Fec. Extracción</th>
+                                    <th data-field="EstadoEvaluacionStr" data-align="left" data-halign="center" data-valign="middle">Evaluación Ficha </th>
+                                    <th data-field="TamizajeResultado" data-align="left" data-halign="center" data-valign="middle">Tamizaje </th>
+                                </tr>
+                            </thead>
+                        </table>
+                    </div>                    
+
+                    <br />
+                    <br />
+                </div>
+                <div class="col-sm-12">
+                    <br />
+                    <table style="width:100%">
+                        <tr>
+                            <td style="width:60%"></td>
+                            <td style="width:20%">
+                                <button type="button" class="btn btn-default" id="btnCerrarDonantes" data-dismiss="modal">Cerrar</button>
+                            </td>
+                            <td style="width:20%"></td>
+                        </tr>
+                    </table>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    var $table = $('#tblRegistros');
+    var $tableConsInt = $('#tblConsultaInterna');
+    var $tableHistDev = $('#tblHistDevolucion');
+    var $tableHistSal = $('#tblHistSalida');
+    var $tableDonante = $('#tblDonante');
+    var PAGE_URL = '@Url.Content("~/Receptor")';
+    var PAGE_COMMON = '@Url.Content("~/Common")';
+    var PAGESIZE = '@PAGESIZE';
+    var TIPO_CORRELATIVO = '@((int)TipoCorrelativo.RECEPTOR)';
+    $(function () {
+        CargarCombos();
+        ListarRegistros();
+        ListarConsultaInterna();
+        ValidarCampos();
+        $('.mask-fecha').mask("00/00/0000", { placeholder: 'DD/MM/YYYY' });
+        $("#ddlTipoDocumento").change(LongitudDocumento);
+        $("#btnGuardar").click(Registrar);
+        $("#btnReceptorConsultorio").click(ModalReceptorConsultorio);
+        $("#btnRegRecepConsultorio").click(RegistrarRecepConsultorio);
+        $("#btnConsultar").click(function () {
+            $table.bootstrapTable('refresh');
+        });
+        $("#btnLimpiar").click(function () {
+            LimpiarControlesRegistro();
+            $table.bootstrapTable('refresh');
+        });
+        $("#btnCancelar").click(function () {
+            LimpiarControlesRegistro();
+        });
+
+        $("#btnNoCambio").click(function () {
+            $("#dvCambio").css("display", "none");
+        });
+
+        $("#btnCambio").click(function () {
+            EjecutarCambio();
+        });
+
+        $("#txtNumeroDocumento").change(function () {
+
+            //console.log($("#hdfId").val());
+            if ($("#hdfId").val() == "") {
+                 ValidarReceptor();
+            }
+            else {
+                 CambiarReceptor();
+            }
+
+            LimpiarDatosReceptor();
+            ObtenerDatosReceptor($("#hdfId").val());
+
+        });
+
+    });
+
+    $(document).on('keyup', "input[type=text]", function () {
+        $(this).val(function (_, val) {
+            return val.toUpperCase();
+        });
+    });
+
+    function LimpiarDatosReceptor() {
+        $("#txtNombres").val("");
+        $("#txtApellidoPaterno").val("");
+        $("#txtApellidoMaterno").val("");
+        $("#txtCodigoInterno").val("");
+        $("#ddlTipoDocumento").val(1);
+        $("#txtFechaNacimiento").val("");
+        $("#txtNroHistClinica").val("");
+        $("#ddlSexo").val("");
+    }
+
+    function EjecutarCambio() {
+
+        var data = { receptorId: $("#hdfId").val(), newReceptor: $("#txtNumeroDocumento").val()};
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/CambioReceptor",
+            data: JSON.stringify(data),
+            dataType: "json",
+            async: true,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    MostrarAlerta("alertBox", "alert-success", "Se realizó con éxito el cambio de Receptor.");
+                    $("#dvCambio").css("display", "none");
+                    IrListado();
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+            },
+            complete: function (data) {
+            }
+        });
+    }
+
+    function ObtenerDatosReceptor(idReceptor) {
+        var idTipoDocumento = $("#ddlTipoDocumento").val();
+        var numeroDocumento = $("#txtNumeroDocumento").val();
+
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL + "/ObtenerDatosReceptor",
+            dataType: "json",
+            async: false,
+            data: JSON.stringify({ tipoDoc: idTipoDocumento, nroDoc: numeroDocumento }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var dataRecep = dataObject;
+
+                    if (dataRecep != null) {
+                        $("#hdfId").val(idReceptor);
+                        $('#txtCodigo').val(dataRecep.CodigoReceptor);
+                        $('#txtNumeroDocumento').val(dataRecep.NroDocumento);
+                        $('#hdnNumeroDocumento').val(dataRecep.NroDocumento);
+                        $('#ddlTipoDocumento').val(dataRecep.TipoDocumentoId);
+                        $('#txtNombres').val(dataRecep.Nombres);
+                        $('#txtApellidoPaterno').val(dataRecep.ApellidoPaterno);
+                        $('#txtApellidoMaterno').val(dataRecep.ApellidoMaterno);
+                        $('#ddlSexo').val(dataRecep.Sexo);
+                        $('#txtFechaNacimiento').val(dataRecep.FechaNacimientoStr);
+
+                        $('#ddlGrupo').val(dataRecep.GrupoId);
+                        $('#ddlFactor').val(dataRecep.FactorId);
+                        
+                    }
+
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+            },
+            complete: function (data) {
+            }
+        });
+    }
+
+    function GenerarCodigo() {
+        var data = { tipoCorrelativo: TIPO_CORRELATIVO };
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/GenerarCodigoParametrica",
+            data: JSON.stringify(data),
+            dataType: "json",
+            async: true,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    $("#txtCodigo").val(dataObject.CodigoAutogenerado);
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+            },
+            complete: function (data) {
+            }
+        });
+    }
+    function ListarRegistros() {
+        $table.bootstrapTable({
+            url: PAGE_URL + "/ListarReceptor",
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            sortName: 'ApellidoPaterno',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    codigo: $("#ptxtCodigo").val() == "" ? null : $("#ptxtCodigo").val(),
+                    codigoInterno: $("#ptxtCodigoInterno").val() == "" ? null : $("#ptxtCodigoInterno").val(),
+                    nombres: $("#ptxtNombres").val() == "" ? null : $("#ptxtNombres").val(),
+                    histClinica: $("#ptxtNroHistClinica").val() == "" ? null : $("#ptxtNroHistClinica").val(),
+                    idMedico: $("#pddlMedico").val() == "" || $("#pddlMedico").val() == null ? null : $("#pddlMedico").val(),
+                    estado: $("#pddlEstado").val() == "" ? null : ($("#pddlEstado").val() == "1" ? true : false),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                return res;
+            }
+        });
+    }
+    function linkFormatter(value, row, index) {
+
+        return String.Format('<a class="editable editable-click" href="javascript:IrModificarRegistro({0})" title="{1}">{1}</a>',
+                                row.ReceptorId, value == null ? "" : value);
+
+    }
+    function LongitudDocumento() {
+        var idTipoDocumento = $("#ddlTipoDocumento").val() == "" ? 0 : $("#ddlTipoDocumento").val();
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_COMMON + "/ObtenerTipoDocumento",
+            dataType: "json",
+            async: false,
+            data: JSON.stringify({ tipoDocumentoId: idTipoDocumento }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    $("#txtNumeroDocumento").prop("maxlength", dataObject.Longitud);
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                //var error = JSON.parse(xhr.responseText);
+                //MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+            }
+        });
+
+    }
+
+    function VerRegistros(id) {
+
+        $("#myModalHistorico").modal();
+
+        $("#hdfReceptorTempId").val(id);
+        var params = {
+            id: id,
+        };
+
+        $tableHistSal.bootstrapTable('refresh');
+
+        $tableHistSal.bootstrapTable({
+            url: PAGE_URL + "/ListarHistoricoSalida",
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            sortName: 'FechaMovimiento',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    id: $("#hdfReceptorTempId").val(),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                return res;
+            }
+        });
+
+        $tableHistDev.bootstrapTable('refresh');
+
+        $tableHistDev.bootstrapTable({
+            url: PAGE_URL + "/ListarHistoricoDevolucion",
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            sortName: 'FechaMovimiento',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    id: $("#hdfReceptorTempId").val(),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                return res;
+            }
+        });
+
+    }
+
+    function VerDonantes(id) {
+
+        $("#myModalDonantes").modal();
+
+        $("#hdfReceptorTempId").val(id);
+        var params = {
+            id: id,
+        };
+
+        $tableDonante.bootstrapTable('refresh');
+
+        $tableDonante.bootstrapTable({
+            url: PAGE_URL + "/ListarDonantesReceptor",
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            sortName: 'FechaCreacion',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    id: $("#hdfReceptorTempId").val(),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                return res;
+            }
+        });
+    }
+
+    function IrModificarRegistro(id) {
+        LimpiarControlesRegistro();
+
+        var params = {
+            id: id,
+        };
+
+        $("#hdfId").val(id);
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/ObtenerReceptor",
+            dataType: "json",
+            data: JSON.stringify(params),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+
+                    data = dataObject;
+
+                    if (data != null) {
+                        $("#hdfId").val(data.ReceptorId);
+                        $("#hdnNumeroDocumento").val(data.NroDocumento);
+                        $("#txtNumeroDocumento").val(data.NroDocumento);
+                        $("#txtNombres").val(data.Nombres);
+                        $("#txtApellidoPaterno").val(data.ApellidoPaterno);
+                        $("#txtApellidoMaterno").val(data.ApellidoMaterno);
+                        $("#txtCodigo").val(data.CodigoReceptor);
+                        $("#txtCodigoInterno").val(data.CodigoInterno);
+                        $('#ddlTipoDocumento').val(data.TipoDocumentoId);
+                        //$("#hdnConsultorioId").val(data.ConsultorioId);
+                        $("#txtNroHistClinica").val(data.NroHistoriaClinica);
+                        $("#ddlFactor").val(data.FactorId);
+                        $("#ddlGrupo").val(data.GrupoId);
+                        $('#ddlSexo').val(data.Sexo);
+                        $("#txtFechaNacimiento").val(data.FechaNacimientoStr);
+                        
+                        $tableConsInt.bootstrapTable('refresh');
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+                irRegistro();
+            }
+        });
+
+    }
+
+    function ListarConsultaInterna() {
+
+        $tableConsInt.bootstrapTable({
+            url: PAGE_URL + "/ListarReceptorConsultorio",
+            method: 'post',
+            pagination: true,
+            sidePagination: 'server',
+            queryParamsType: 'Else',
+            pageSize: '@PAGESIZE',
+            sortName: 'FechaCreacion',
+            sortOder: 'asc',
+            queryParams: function (p) {
+                return {
+                    id: $("#hdfId").val() == "" ? 0 : $("#hdfId").val(),
+                    pageNumber: p.pageNumber,
+                    pageSize: p.pageSize,
+                    sortOrder: p.sortOrder,
+                    sortName: p.sortName
+                };
+            },
+            responseHandler: function (res) {
+                dataRpta = res;
+                return res;
+            }
+        });
+
+    }
+
+    function ModalReceptorConsultorio() {
+        var id = $("#hdfId").val();
+        LimpiarReceptorConsultorio();
+        hideAlert("alertBox1");
+        $("#myModalRecepConsultorio").modal();
+
+    }
+
+    function RegistrarRecepConsultorio() {
+
+        //if ($("#ddlConsultorio").val() == 0) {
+        //    MostrarAlerta("alertBox1", "alert-danger", "Debe seleccionar el consultorio.");
+        //    return false;
+        //}
+        if ($("#txtNroCama").val() == "") {
+            MostrarAlerta("alertBox1", "alert-danger", "Debe ingresar el nro de cama.");
+            return false;
+        }
+        //if ($("#ddlMedico").val() == 0) {
+        //    MostrarAlerta("alertBox1", "alert-danger", "Debe seleccionar el Médico.");
+        //    return false;
+        //}
+        //if ($("#txtFechaConsulta").val() == "") {
+        //    MostrarAlerta("alertBox1", "alert-danger", "Debe ingresar una fecha de consulta.");
+        //    return false;
+        //}
+        //if ($("#txtUnidad").val() == "") {
+        //    MostrarAlerta("alertBox1", "alert-danger", "Debe ingresar el nro de unidades.");
+        //    return false;
+        //}
+        //if ($("#txtDonante").val() == "") {
+        //    MostrarAlerta("alertBox1", "alert-danger", "Debe ingresar el nro de donantes.");
+        //    return false;
+        //}        
+        //if ($("#txtDX").val() == "") {
+        //    MostrarAlerta("alertBox1", "alert-danger", "Debe ingresar el diagnóstico.");
+        //    return false;
+        //}
+
+        var param = {
+            ReceptorConsultorioId: $("#hdfReceptorConsultorioId").val() == "" ? 0 : parseInt($("#hdfReceptorConsultorioId").val(), 10),
+            ReceptorId: $("#hdfId").val(),
+            ConsultorioId: $("#ddlConsultorio").val() == "" ? null : $("#ddlConsultorio").val(),
+            MedicoId: $("#ddlMedico").val() == "" ? null : $("#ddlMedico").val(),
+            Diagnostico: $("#txtDX").val(),
+            Unidad: $("#txtUnidad").val() == "" ? null : $("#txtUnidad").val(),
+            Donante: $("#txtDonante").val() == "" ? null : $("#txtDonante").val(),
+            NroCama: $("#txtNroCama").val() == "" ? null : $("#txtNroCama").val(),
+            FechaConsPend: $("#txtFechaConsulta").val() == "" ? null : $("#txtFechaConsulta").val()
+        }
+
+        var $btn1 = $("#btnReceptorConsultorio");
+        $btn1.button('loading');
+        var $btn2 = $("#btnCerrar");
+        $btn2.button('loading');
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/RegistrarReceptorConsultorio",
+            data: JSON.stringify({
+                objReceptorConsultorio: param
+            }),
+            dataType: "json",
+            async: false,
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    $("#myModalRecepConsultorio").modal("toggle");
+                    $tableConsInt.bootstrapTable('refresh');
+                    $("#hdfReceptorConsultorioId").val("");
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            },
+            complete: function (data) {
+                $btn1.button('reset');
+                $btn2.button('reset');
+                $("#hdfReceptorConsultorioId").val("");
+            }
+        });
+    }
+
+    function ModalVerReceptorConsultorio(id) {
+
+        $("#hdfReceptorConsultorioId").val(id);
+
+        LimpiarReceptorConsultorio();
+
+        var params = {
+            id: id,
+        };
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/ObtenerReceptorConsultorio",
+            dataType: "json",
+            data: JSON.stringify(params),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+
+                    data = dataObject;
+
+                    if (data != null) {
+
+                        $("#txtFechaConsulta").val(data.FechaConsultaStr);
+                        $("#txtDonante").val(data.Donante);
+                        $("#txtNroCama").val(data.NroCama);
+                        $('#txtUnidad').val(data.Unidad);
+                        $("#txtDX").val(data.Diagnostico);
+                        $("#ddlMedico").val(data.MedicoId);
+                        $("#ddlConsultorio").val(data.ConsultorioId);
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+            }
+        });
+
+        $("#myModalRecepConsultorio").modal();
+
+    }
+
+    //function ModalReceptorConsultorio(value, row, index) {
+    //    return String.Format("<a href='javascript:ShowModal({0});' >{1}</a>", row.ReceptorId, row.CodigoReceptor);
+    //}
+
+    function CargarCombos() {
+        var comboGrupoSanguineo = $("#ddlGrupo");
+        var comboFactor = $("#ddlFactor");
+        var comboConsultorio = $("#ddlConsultorio");
+        var comboMedico = $("#ddlMedico");
+        var comboTipoDocumento = $("#ddlTipoDocumento");
+        var comboBusqueda = $("#pddlMedico");
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_COMMON + "/ListarCombosReceptor",
+            dataType: "json",
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    var data = dataObject;
+                    if (data != null) {
+                        comboConsultorio.html('');
+                        comboGrupoSanguineo.html('');
+                        comboFactor.html('');
+                        comboMedico.html('');
+                        comboTipoDocumento.html('');
+                        comboConsultorio.append($("<option />").val("").text('@SELECCIONE'));
+                        comboGrupoSanguineo.append($("<option />").val("").text('@SELECCIONE'));
+                        comboFactor.append($("<option />").val("").text('@SELECCIONE'));
+                        comboMedico.append($("<option />").val("").text('@SELECCIONE'));
+                        comboTipoDocumento.append($("<option />").val("").text('@SELECCIONE'));
+                        comboBusqueda.append($("<option />").val("").text('@TODOS'));
+
+                        $.each(data.Consultorio, function () {
+                            comboConsultorio.append($("<option />").val(this.ConsultorioId).text(this.Nombre));
+                        });
+                        $.each(data.GrupoSanguineo, function () {
+                            comboGrupoSanguineo.append($("<option />").val(this.GrupoId).text(this.Nombre));
+                        });
+                        $.each(data.Factor, function () {
+                            comboFactor.append($("<option />").val(this.FactorId).text(this.Nombre));
+                        });
+                        $.each(data.Medico, function () {
+                            comboMedico.append($("<option />").val(this.MedicoId).text(this.NombreCompleto));
+                            comboBusqueda.append($("<option />").val(this.MedicoId).text(this.NombreCompleto));
+                        });
+                        $.each(data.TipoDocumento, function () {
+                            comboTipoDocumento.append($("<option />").val(this.TipoDocumentoId).text(this.Nombre));
+                        });
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+
+            }
+        });
+    }
+
+    function ValidarCodigoReceptor() {
+        var rpta = true;
+        var params = {
+            codigo: $("#txtCodigo").val(),
+            idReceptor: $("#hdfId").val() == "" ? 0 : parseInt($("#hdfId").val(), 10)
+        };
+
+        $.ajax({
+            type: 'POST',
+            contentType: "application/json; charset=utf-8",
+            url: PAGE_URL + "/ValidarCodigoReceptor",
+            dataType: "json",
+            data: JSON.stringify(params),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    rpta = dataObject;
+                }
+            },
+
+            async: false
+        });
+        return !rpta;
+    }
+
+    function ValidarReceptor() {
+        var rpta = true;
+        //console.log($("#txtNumeroDocumento").val() +" : "+ $("#hdnNumeroDocumento").val());
+        if ($("#txtNumeroDocumento").val() != $("#hdnNumeroDocumento").val()) {
+            var params = {
+                tipoDocumento: $("#ddlTipoDocumento").val() == "" ? null : $("#ddlTipoDocumento").val(),
+                numeroDocumento: $("#txtNumeroDocumento").val()
+            };
+
+            $.ajax({
+                type: 'POST',
+                contentType: "application/json; charset=utf-8",
+                url: PAGE_URL + "/ValidarReceptor",
+                dataType: "json",
+                data: JSON.stringify(params),
+                success: function (dataObject, textStatus) {
+                    if (textStatus == "success") {
+
+                        rpta = dataObject;
+                        if (rpta) {
+                            $("#dvExiste").css("display", "inline");
+                        }
+                    }
+                },
+
+                async: false
+            });
+        }
+        else { rpta = false;}
+        return !rpta;
+    }
+    function CambiarReceptor() {
+        var rpta = true;
+        //console.log($("#txtNumeroDocumento").val() +" : "+ $("#hdnNumeroDocumento").val());
+        if ($("#txtNumeroDocumento").val() != $("#hdnNumeroDocumento").val()) {
+            var params = {
+                tipoDocumento: $("#ddlTipoDocumento").val() == "" ? null : $("#ddlTipoDocumento").val(),
+                numeroDocumento: $("#txtNumeroDocumento").val()
+            };
+
+            $.ajax({
+                type: 'POST',
+                contentType: "application/json; charset=utf-8",
+                url: PAGE_URL + "/ValidarReceptor",
+                dataType: "json",
+                data: JSON.stringify(params),
+                success: function (dataObject, textStatus) {
+                    if (textStatus == "success") {
+
+                        rpta = dataObject;
+                        if (rpta) {
+                            $("#dvCambio").css("display", "inline");
+                        }
+                    }
+                },
+
+                async: false
+            });
+        }
+        else { rpta = false;}
+        return !rpta;
+    }
+    function ValidarCampos() {
+
+        $.validator.addMethod("codigoCheck", function (value, element) {
+            return ValidarCodigoReceptor();
+        });
+
+        $.validator.addMethod("validarReceptor", function (value, element) {
+            return ValidarReceptor();
+        });
+
+
+        $("#frm_registro").validate({
+            ignore: ".ignore",
+            errorClass: "my-error-class",
+            validClass: "my-valid-class",
+            rules: {
+                //FORMULARIO REGISTRO
+                txtCodigo: {
+                    required: true,
+                    minlength: 3,
+                    maxlength: $("#txtCodigo").prop("maxlength"),
+                    codigoCheck: true
+                },
+                txtNumeroDocumento: {
+                    required: false,
+                    minlength: 3,
+                    maxlength: $("#txtCodigoReceptor").prop("maxlength"),
+                    validarReceptor:true
+                },
+                txtNombres: {
+                    required: true,
+                    minlength: 2,
+                    maxlength: $("#txtNombres").prop("maxlength")
+                },
+                txtApellidoPaterno: {
+                    required: true,
+                    minlength: 2,
+                    maxlength: $("#txtApellidoPaterno").prop("maxlength")
+                },
+                txtApellidoMaterno: {
+                    minlength: 2,
+                    maxlength: $("#txtApellidoMaterno").prop("maxlength")
+                },
+                //ddlTipoDocumento: {
+                //    required: true
+                //}
+            },
+            messages: {
+                txtCodigo: {
+                    required: "Debes ingresar el Código del Receptor.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres."),
+                    codigoCheck: "El Código del Receptor ingresado ya existe.",
+                },
+                txtNumeroDocumento: {
+                    required: "Debes ingresar el Nro de Documento.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres."),
+                    validarReceptor:"El tipo y número de documento ya se encuentran registrados."
+                },
+                txtNombres: {
+                    required: "Debes ingresar los Nombres del Receptor.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                },
+                txtApellidoPaterno: {
+                    required: "Debes ingresar el Apellido Paterno del Receptor.",
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                },
+                txtApellidoMaterno: {
+                    minlength: $.validator.format("Debes ingresar por lo menos {0} caracteres."),
+                    maxlength: $.validator.format("Debes ingresar como máximo {0} caracteres.")
+                },
+                //ddlTipoDocumento: {
+                //    required: "Debes seleccionar un Tipo de Documento."
+                //}
+            },
+
+        });
+    }
+
+    function Registrar() {
+        LimpiarAlerta("alertBoxModal");
+        //if ($("#hdfId").val() == "") {
+        //    GenerarCodigo();
+        //}
+        if ($("#frm_registro").valid()) {
+            GrabarDatos();
+        }
+    }
+    function GrabarDatos() {
+        var $btn = $("#btnGuardar");
+        $btn.button('loading');
+
+        var objRegistro = {};
+        objRegistro.ReceptorId = $("#hdfId").val() == "" ? 0 : parseInt($("#hdfId").val(), 10);
+        objRegistro.CodigoReceptor = $("#txtCodigo").val();
+        if ($("#txtCodigoInterno").val() != "")
+            objRegistro.CodigoInterno = $("#txtCodigoInterno").val();
+        else
+            objRegistro.CodigoInterno = $("#txtNumeroDocumento").val().trim();
+        objRegistro.NroDocumento = $("#txtNumeroDocumento").val().trim();
+        objRegistro.Nombres = $("#txtNombres").val().trim();
+        objRegistro.ApellidoPaterno = $("#txtApellidoPaterno").val().trim();
+        objRegistro.ApellidoMaterno = $("#txtApellidoMaterno").val().trim();
+        objRegistro.NroHistoriaClinica = $("#txtNroHistClinica").val().trim();
+        objRegistro.TipoDocumentoId = $("#ddlTipoDocumento").val();
+        objRegistro.GrupoId = $("#ddlGrupo").val();
+        objRegistro.FactorId = $("#ddlFactor").val();
+        objRegistro.Sexo = $('#ddlSexo').val();
+        objRegistro.FechaNacimiento = $("#txtFechaNacimiento").val() == "" ? null : $("#txtFechaNacimiento").val();
+
+        $.ajax({
+            type: 'POST',
+            contentType: 'application/json; charset=utf-8',
+            url: PAGE_URL + "/RegistrarReceptor",
+            dataType: "json",
+            data: JSON.stringify({
+                objReceptor: objRegistro
+            }),
+            success: function (dataObject, textStatus) {
+                if (textStatus == "success") {
+                    $("#btnCargaMasiva").show();
+                    IrListado();
+                    if (objRegistro.ReceptorId == 0) {
+                        MostrarAlerta("alertBox", "alert-success", "Se registró con éxito el Receptor.")
+                    } else {
+                        MostrarAlerta("alertBox", "alert-success", "Se modificó con éxito el Receptor.")
+                    }
+                }
+            },
+            error: function (xhr, ajaxOptions, thrownError) {
+                var error = JSON.parse(xhr.responseText);
+                MostrarAlertaSinFade("alertBoxModal", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+            },
+            complete: function (data) {
+                $btn.button('reset');
+            }
+        });
+    }
+
+    function IrListado() {
+        irListado();
+        $table.bootstrapTable('refresh');
+        LimpiarControlesRegistro();
+    }
+    function LimpiarControlesRegistro() {
+        LimpiarAlerta("alertBoxModal");
+        $("#view_register input[type=text]").val("");
+        $("#view_register input[type=hidden]").val("");
+        $("#view_register textarea").val("");
+        $("#view_register select").val("");
+        $("#view_register input[type=checkbox]").prop("checked", false);
+        $("#view_register input[type=checkbox]").parent().removeClass("checked");
+
+        $("#frm_registro").validate().resetForm();
+        $("#hdnCargoId").val("");
+        $("#dvCambio").css("display", "none");
+        $("#dvExiste").css("display", "none");
+    }
+
+    function LimpiarReceptorConsultorio() {
+        hideAlert("alertBox");
+        $("#ddlConsultorio").val("");
+        $("#ddlMedico").val("");
+        $("#txtUnidad").val("");
+        $("#txtNroCama").val("");
+        $("#txtDonante").val("");
+        $("#txtDX").val("");
+        $("#txtFechaConsulta").val("");
+    }
+
+    function Opciones(value, row, index) {
+        var estado = '';
+        var eliminar = '';
+        var registro = '';
+        var donantes = '';
+
+        eliminar = String.Format("<a href='javascript:EliminarRegistro({0});' class='editable' title='{1}'> <i class='glyphicon glyphicon-trash'></i></a>", row.ReceptorId, "Eliminar Registro");
+        registro = String.Format("<a href='javascript:VerRegistros({0});' class='editable' title='{1}'><i class='glyphicon glyphicon-list-alt'></i></a>", row.ReceptorId, "Ver Salidas / Devoluciones");
+        donantes = String.Format("<a href='javascript:VerDonantes({0});' class='editable' title='{1}'> <i class='glyphicon glyphicon-plus-sign'></i></a>", row.ReceptorId, "Ver Donantes");
+
+        if (row.FlagActivo) {
+            estado = String.Format("<a href='javascript:CambiarEstado({0}, {1});' class='editable' title='{2}'><i style='color: #ffca00; font-size: 16px' class='fa fa-lightbulb-o'></i></a>", row.ReceptorId, row.FlagActivo, "Desactivar registro");
+        } else {
+            estado = String.Format("<a href='javascript:CambiarEstado({0}, {1});' class='editable' title='{2}'><i style='color: #BFBFBF; font-size: 16px' class='fa fa-lightbulb-o'></i></a>", row.ReceptorId, row.FlagActivo, "Activar registro");
+        }
+        return estado + registro + donantes + eliminar;
+    }
+    function OpcionesRecepConsultorio(value, row, index) {
+        var estado = '';
+        var modificar = '';
+
+        modificar = String.Format("<a href='javascript:ModalVerReceptorConsultorio({0});' ><i class='glyphicon glyphicon-edit'></i></a>", row.ReceptorConsultorioId);
+
+        return modificar;
+    }
+    function EliminarRegistro(id) {
+        bootbox.setLocale("es");
+        bootbox.confirm("¿Estás seguro que deseas <strong>eliminar</strong> el registro seleccionado?", function (result) {
+            if (result) {
+                var params = {
+                    id: id
+                };
+                $.ajax({
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    url: PAGE_URL + "/EliminarReceptor",
+                    dataType: "json",
+                    data: JSON.stringify(params),
+                    success: function (dataObject, textStatus) {
+                        if (textStatus == "success") {
+                            var result = dataObject;
+                            if (result) {
+                                $("#btnCargaMasiva").focus();
+                                MostrarAlerta("alertBox", "alert-success", String.Format("Se eliminó con éxito el registro."));
+                                $table.bootstrapTable('refresh');
+                            } else {
+                                $("#btnCargaMasiva").focus();
+                                MostrarAlerta("alertBox", "alert-danger", String.Format("<strong>Error!</strong> No está permitido eliminar al Receptor en sesión."));
+                            }
+                        }
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                        var error = JSON.parse(xhr.responseText);
+                        MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+                    },
+                    complete: function (data) {
+                    }
+                });
+            }
+        });
+    }
+    function CambiarEstado(id, estado) {
+        bootbox.setLocale("es");
+        var msg = "";
+        if (estado == false) {
+            msg = String.Format("¿Estás seguro que deseas <strong>{0}</strong> el registro seleccionado? <br> *Deberás indicar la fecha de ingreso nuevamente.", estado ? "desactivar" : "activar");
+        }
+        if (estado == true) {
+            msg = String.Format("¿Estás seguro que deseas <strong>{0}</strong> el registro seleccionado? <br> *La fecha de <b>cese</b> será igual a la fecha <b>actual</b>", estado ? "desactivar" : "activar");
+        }
+        bootbox.confirm(msg, function (result) {
+            if (result) {
+                var params = {
+                    id: id,
+                    estado: !estado
+                };
+                $.ajax({
+                    type: 'POST',
+                    contentType: 'application/json; charset=utf-8',
+                    url: PAGE_URL + "/CambiarEstado",
+                    dataType: "json",
+                    data: JSON.stringify(params),
+                    success: function (dataObject, textStatus) {
+                        if (textStatus == "success") {
+                            MostrarAlerta("alertBox", "alert-success", String.Format("Se cambió con éxito el estado del registro."));
+                            $table.bootstrapTable('refresh');
+                        }
+                    },
+                    error: function (xhr, ajaxOptions, thrownError) {
+                        var error = JSON.parse(xhr.responseText);
+                        MostrarAlertaSinFade("alertBox", "alert-danger", String.Format("<strong>Error!</strong> {0}", error.Message));
+                    },
+                    complete: function (data) {
+                    }
+                });
+            }
+        });
+    }
+</script>

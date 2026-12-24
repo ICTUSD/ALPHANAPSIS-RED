@@ -1,0 +1,11 @@
+[Datos Generales]
+Título="Se ha producido un error en la aplicación"
+Detalle="Se ha producido un error en un componente de la aplicación."
+Acciones="Revise el log de errores para un mayor detalle del mismo, y para que pueda iniciar acciones para su pronta corrección."
+[Datos Adicionales]
+Exception.Type="NullReferenceException"
+Exception.Message="Referencia a objeto no establecida como instancia de un objeto."
+Exception.Source="CLINICA.BancoSangre.Servicios"
+Exception.StackTrace="   en CLINICA.BancoSangre.Servicios.Bussiness.EvaluacionProvider.ActualizarTipoEvaluacionEGB(Int32 evaluacionId, String usuarioActual, Nullable`1 tipoEvaluacionId, Nullable`1 fechaTipoEvaluacion, String numeroLoteCandidato, String numeroLoteDonante, Boolean cambioLote) en C:\Work\Projects\AlphanapsisBS_H\ClinicaHD\CLINICA.BancoSangre.Servicios\Bussiness\EvaluacionProvider.cs:línea 101"
+
+
